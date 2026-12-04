@@ -182,6 +182,15 @@ for (const sha of order) {
       email: git('show', '-s', '--format=%ae', sha).trim(),
       date: git('show', '-s', '--format=%aI', sha).trim(),
     },
+    // Without this GitHub fills the committer with the token's own user, so a
+    // rebased/amended commit (author != committer) would be attributed to the
+    // pusher. GPG signatures cannot travel through the API; git log --show-signature
+    // will report them as unsigned after a replay.
+    committer: {
+      name: git('show', '-s', '--format=%cn', sha).trim(),
+      email: git('show', '-s', '--format=%ce', sha).trim(),
+      date: git('show', '-s', '--format=%cI', sha).trim(),
+    },
   })
   remoteCommitFor.set(sha, result.sha)
   sent.commit += 1
