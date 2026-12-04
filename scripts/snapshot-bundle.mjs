@@ -12,16 +12,28 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const [origin, ...flags] = process.argv.slice(2)
+const usage = 'usage: node scripts/snapshot-bundle.mjs "http://127.0.0.1:<port>/?token=<token>" [--html <saved-page.html>]'
 if (origin === undefined) {
-  console.error('usage: node scripts/snapshot-bundle.mjs "http://127.0.0.1:<port>/?token=<token>" [--html <saved-page.html>]')
+  console.error(usage)
   process.exit(2)
 }
 const htmlFlag = flags.indexOf('--html')
+const htmlPath = htmlFlag >= 0 ? flags[htmlFlag + 1] : undefined
+if (htmlFlag >= 0 && (htmlPath === undefined || htmlPath.startsWith('--'))) {
+  console.error(`--html needs a saved page path\n${usage}`)
+  process.exit(2)
+}
 
-const base = new URL(origin)
+let base
+try {
+  base = new URL(origin)
+} catch {
+  console.error(`not a URL: ${origin}\n${usage}`)
+  process.exit(2)
+}
 const html =
   htmlFlag >= 0
-    ? readFileSync(flags[htmlFlag + 1], 'utf8')
+    ? readFileSync(htmlPath, 'utf8')
     : await (await fetch(base, { redirect: 'follow' })).text()
 
 // The page preloads one or more combined "plugins/??<id>/client.js,...&rev=..."

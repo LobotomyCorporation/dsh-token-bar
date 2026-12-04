@@ -5,16 +5,33 @@
 // data API reaches the same objects, so this replays the local history as
 // blobs -> trees -> commits and then points the branch at the NEW remote SHA.
 //
-// Usage: node scripts/push-via-api.mjs <owner/repo> [--ref main] [--dry-run]
+// Usage: node scripts/push-via-api.mjs <owner/repo> [--ref <branch>] [--dry-run] [--force]
+//
+// The branch is only moved with a force update when every commit the remote
+// already carries is also in the local history (same tree + subject), so a
+// remote commit that is missing locally is never overwritten. Pass --force
+// to drop that check deliberately.
 import { execFileSync, spawnSync } from 'node:child_process'
 
-const repo = process.argv[2]
-const dryRun = process.argv.includes('--dry-run')
-const refIndex = process.argv.indexOf('--ref')
-const ref = refIndex > 0 ? process.argv[refIndex + 1] : 'main'
+const args = process.argv.slice(2)
+const repo = args[0]
+const dryRun = args.includes('--dry-run')
+const force = args.includes('--force')
+
+function flagValue(name, fallback) {
+  const at = args.indexOf(name)
+  if (at < 0) return fallback
+  const value = args[at + 1]
+  if (value === undefined || value.startsWith('--')) {
+    console.error(`usage: ${name} needs a value`)
+    process.exit(2)
+  }
+  return value
+}
+const ref = flagValue('--ref', 'main')
 
 if (repo === undefined || repo.startsWith('--')) {
-  console.error('usage: node scripts/push-via-api.mjs <owner/repo> [--ref main] [--dry-run]')
+  console.error('usage: node scripts/push-via-api.mjs <owner/repo> [--ref main] [--dry-run] [--force]')
   process.exit(2)
 }
 
@@ -56,20 +73,27 @@ if (dryRun) {
 // tree + subject instead, walking the branch that is already there. Without
 // this every run would replay the whole history as fresh commits.
 const remoteByKey = new Map() // "<tree>|<subject>" -> remote sha
+const remoteShas = new Set() // every remote commit on the branch, all parents included
 let remoteTip = null
 try {
-  remoteTip = JSON.parse(
-    execFileSync('gh', ['api', `repos/${repo}/git/ref/heads/${ref}`], { encoding: 'utf8' }),
-  ).object.sha
-  let cursor = remoteTip
-  while (cursor) {
-    const commit = JSON.parse(execFileSync('gh', ['api', `repos/${repo}/git/commits/${cursor}`], { encoding: 'utf8' }))
+  remoteTip = ghCall('GET', `repos/${repo}/git/ref/heads/${ref}`).object.sha
+  // Walk every parent, not only the first: a merge's second parent line holds
+  // commits that would otherwise be replayed as duplicates.
+  const pending = [remoteTip]
+  const seen = new Set()
+  while (pending.length > 0) {
+    const cursor = pending.pop()
+    if (cursor === undefined || seen.has(cursor)) continue
+    seen.add(cursor)
+    const commit = ghCall('GET', `repos/${repo}/git/commits/${cursor}`)
     remoteByKey.set(`${commit.tree.sha}|${commit.message.split('\n')[0]}`, commit.sha)
-    cursor = commit.parents?.[0]?.sha ?? null
+    remoteShas.add(commit.sha)
+    for (const parent of commit.parents ?? []) pending.push(parent.sha)
   }
   console.log(`remote ${ref} at ${remoteTip.slice(0, 7)}; ${remoteByKey.size} commits already there`)
-} catch {
-  console.log(`no ${ref} branch yet`)
+} catch (error) {
+  if (remoteTip !== null) throw error // the branch exists but cannot be read: do not guess
+  console.log(`no ${ref} branch yet (${String(error.message).slice(0, 120)})`)
 }
 
 /** Remote sha of a local commit, reusing an identical one when present. */
@@ -141,11 +165,18 @@ for (const sha of order) {
   const treeSha = git('show', '-s', '--format=%T', sha).trim()
   const parentLine = git('show', '-s', '--format=%P', sha).trim()
   const parents = parentLine === '' ? [] : parentLine.split(' ')
+  // A parent that was never replayed has no SHA the API knows about. Sending the
+  // local SHA instead makes GitHub answer 422 with a confusing "not found".
+  const remoteParents = parents.map((p) => {
+    const remote = remoteCommitFor.get(p)
+    if (remote === undefined) throw new Error(`parent ${p.slice(0, 7)} of ${sha.slice(0, 7)} was not replayed`)
+    return remote
+  })
 
   const result = ghCall('POST', `repos/${repo}/git/commits`, {
     message: git('show', '-s', '--format=%B', sha),
     tree: pushTree(treeSha),
-    parents: parents.map((p) => remoteCommitFor.get(p) ?? p),
+    parents: remoteParents,
     author: {
       name: git('show', '-s', '--format=%an', sha).trim(),
       email: git('show', '-s', '--format=%ae', sha).trim(),
@@ -172,8 +203,20 @@ if (remoteTip === null) {
 } else if (sent.commit === 0) {
   console.log(`${ref} carries no new commits; leaving it at ${remoteTip.slice(0, 7)}`)
 } else {
+  // Force only when the remote branch is fully contained in the local history:
+  // every remote commit must have been matched by a local one. Otherwise the
+  // remote holds work this clone does not have, and a force would erase it.
+  const replayed = new Set(remoteCommitFor.values())
+  const orphaned = [...remoteShas].filter((sha) => !replayed.has(sha))
+  if (orphaned.length > 0 && !force) {
+    console.error(
+      `refusing to force-move ${ref}: ${orphaned.length} remote commit(s) are not in the local history (e.g. ${orphaned[0].slice(0, 7)}).` +
+        ' Fetch them first, or pass --force to overwrite.',
+    )
+    process.exit(1)
+  }
   ghCall('PATCH', `repos/${repo}/git/refs/heads/${ref}`, { sha: headRemote, force: true })
-  console.log(`moved ${ref}: ${remoteTip.slice(0, 7)} -> ${headRemote.slice(0, 7)}`)
+  console.log(`moved ${ref}: ${remoteTip.slice(0, 7)} -> ${headRemote.slice(0, 7)}${orphaned.length > 0 ? ' (forced)' : ''}`)
 }
 
 ghCall('PATCH', `repos/${repo}`, { default_branch: ref })
