@@ -79,7 +79,7 @@ dsh plugin --profile web remove dsh-token-bar
 
 | 组件 | 支持 |
 |---|---|
-| DSH | `>=0.2.0-rc.1 <0.3.0-0`，在 `0.2.0-rc.2` 上实测 |
+| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`，在 `0.2.0-rc.2` 上实测，`0.3.0-rc.2` 接口核对 |
 | Node.js | `>=20` |
 | 界面 | DSH Web（依赖 `conversation.chat.assistant-actions` 插槽） |
 | 系统 | macOS / Linux / Windows（纯 JavaScript） |

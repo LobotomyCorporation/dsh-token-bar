@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.5
+
+Released 2026-12-15; compatibility declaration for DSH 0.3.0-rc.2, no runtime
+changes.
+
+- **Declares support for DSH 0.3.0-rc.2.** `engines.dsh` and
+  `dsh.compatibility.dsh` now read
+  `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`, keeping the existing 0.2.x
+  range while admitting the 0.3.0-rc.2 runtime and later 0.3.x releases.
+- **No client changes were needed.** The `conversation.chat.assistant-actions`
+  slot, `useChat`, `turn-tail` location data, token-usage field names, the
+  `__ModuleLoader__` handshake and the `data-actions-reveal` / `data-clock`
+  selectors are unchanged in DSH 0.3.0-rc.2; the newly optional cache buckets
+  already collapse to zero through `num()`.
+- **Docs.** Both README compatibility tables now record the new range; the
+  0.3.0-rc.2 support is noted as checked against its client APIs.
+
 ## 0.2.4
 
 Released 2026-11-19; one fix, honestly told.

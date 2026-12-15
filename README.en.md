@@ -75,7 +75,7 @@ Restart `dsh web` afterwards for it to take effect. Uninstall with `dsh plugin -
 
 | Component | Supported |
 |---|---|
-| DSH | `>=0.2.0-rc.1 <0.3.0-0`, verified on `0.2.0-rc.2` |
+| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`, verified on `0.2.0-rc.2`; client APIs checked against `0.3.0-rc.2` |
 | Node.js | `>=20` |
 | UI | DSH Web (needs the `conversation.chat.assistant-actions` slot) |
 | OS | macOS / Linux / Windows (pure JavaScript) |
