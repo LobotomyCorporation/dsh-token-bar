@@ -311,6 +311,77 @@ assert(
   renderSeat({ messageId: 'msg-steer', useChat: steeredUseChat }) === null,
   'the steering message itself keeps no strip',
 )
+
+// -- Current DSH: snapshot.nodes / assistant-step (no legacy) -----------------
+// DSH 0.3.0-rc.2 removed ChatSnapshot.legacy. The current store exposes every
+// materialized node as a keyed assistant-step whose data.finalNode carries the
+// durable message id, so replies before the closing one must still resolve.
+let nodeScans = 0
+const keyedSnapshot = {
+  order: ['msg-user-current', 'msg-before-current', 'msg-after-current'],
+  nodes: {
+    values: () => {
+      nodeScans += 1
+      return [
+        { kind: 'user', data: { turn: 9 }, messageId: 'msg-user-current' },
+        {
+          kind: 'assistant-step',
+          data: { status: 'settled', turn: 9, step: 1, finalNode: { messageId: 'msg-before-current', turn: 9 } },
+        },
+        // A synthetic interruption fallback owns no durable message id.
+        { kind: 'assistant-step', data: { status: 'interrupted', turn: 9, step: 2 } },
+        {
+          kind: 'assistant-step',
+          data: { status: 'settled', turn: 9, step: 2, finalNode: { messageId: 'msg-after-current', turn: 9 } },
+        },
+        // Duplicate ids must not replace the first writer's usage.
+        {
+          kind: 'assistant-step',
+          data: { status: 'settled', turn: 9, step: 2, finalNode: { messageId: 'msg-after-current', turn: 9 } },
+        },
+        {
+          kind: 'assistant-step',
+          data: { status: 'settled', turn: 10, step: 1, finalNode: { messageId: 'msg-next-current', turn: 10 } },
+        },
+      ]
+    },
+  },
+  timeline: {
+    turns: new Map([
+      [
+        9,
+        {
+          turn: 9,
+          data: {
+            get: (key) =>
+              key === 'turn-tail'
+                ? { closing: { finalNode: { messageId: 'msg-after-current', turn: 9 } }, tokenUsage: turnUsage }
+                : undefined,
+          },
+        },
+      ],
+    ]),
+  },
+}
+const keyedUseChat = (selector) => selector(keyedSnapshot)
+const keyedBefore = renderSeat({ messageId: 'msg-before-current', useChat: keyedUseChat })
+assert(findAll(keyedBefore, 'dsh-tb-root').length === 1, 'current snapshot.nodes: the reply before steering shows the strip')
+const keyedAfter = renderSeat({ messageId: 'msg-after-current', useChat: keyedUseChat })
+assert(findAll(keyedAfter, 'dsh-tb-root').length === 1, 'current snapshot.nodes: the closing reply shows the strip')
+assert(
+  findAll(keyedBefore, 'dsh-tb-pct').map((node) => String(node.props.children)).join() ===
+    findAll(keyedAfter, 'dsh-tb-pct').map((node) => String(node.props.children)).join(),
+  'current snapshot.nodes: both replies of the Turn print the same per-Turn figures',
+)
+assert(
+  renderSeat({ messageId: 'msg-next-current', useChat: keyedUseChat }) === null,
+  'current snapshot.nodes: a reply of a Turn with no turn-tail keeps no strip',
+)
+assert(
+  renderSeat({ messageId: 'msg-user-current', useChat: keyedUseChat }) === null,
+  'current snapshot.nodes: a user node never gets a strip',
+)
+assert(nodeScans === 1, `current snapshot.nodes: the node store is read once per snapshot, not per reply (${nodeScans} scans)`)
 assert(
   renderSeat({
     messageId: 'msg-1',

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.6
+
+Released 2026-12-29; restores the strip on every assistant step under current
+DSH and declares support for DSH 0.4.0-rc.2.
+
+- **Fixes missing strips in multi-step Turns.** DSH 0.3.0-rc.2 removed
+  `ChatSnapshot.legacy`; 0.2.5 only widened the version range. The per-Turn
+  index now reads `snapshot.nodes` for `assistant-step` entries and maps
+  `data.finalNode.messageId` to the Turn's `tokenUsage`, so replies before a
+  steering message or before tool calls show the same strip as the closing
+  reply. The old `legacy.nodes` walk remains as a fallback for older hosts.
+- **Declares support for DSH 0.4.0-rc.2.** `engines.dsh` and
+  `dsh.compatibility.dsh` append `|| >=0.4.0-rc.2 <0.5.0-0`; the slot,
+  `useChat`, turn-tail data and theme tokens used here are unchanged.
+- **Tests.** The offline render test now covers a current keyed-node snapshot
+  without `legacy` (including a synthetic node without a message id and a
+  duplicate id) and asserts the store is scanned once per snapshot.
+
 ## 0.2.5
 
 Released 2026-12-15; compatibility declaration for DSH 0.3.0-rc.2, no runtime

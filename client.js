@@ -13,8 +13,11 @@
  * `tokenUsage` — the same figure the shipped "本轮用量" popover prints — and
  * the conversation nodes name every durable assistant reply of the Turn, so a
  * reply interrupted by a mid-turn steering message keeps the same strip as the
- * closing reply. The session-wide `tokenUsage` projection is deliberately NOT
- * used; mixing the two grains beside each other misreads.
+ * closing reply. Current DSH exposes those replies as `assistant-step` nodes
+ * through `snapshot.nodes`; 0.2.6 reads that store and keeps the removed
+ * `legacy.nodes` shape only as a fallback for old snapshots. The session-wide
+ * `tokenUsage` projection is deliberately NOT used; mixing the two grains
+ * beside each other misreads.
  *
  * SEGMENT ORDER follows the legend dots that trail the strip:
  * grey (uncached input) → yellow (cache read) → green (output). The strip is
@@ -266,9 +269,27 @@ window.__ModuleLoader__.load({
           if (typeof number === 'number') usageByTurn.set(number, usage)
         }
       }
-      const nodes = snapshot.legacy?.nodes
-      if (Array.isArray(nodes)) {
-        for (const node of nodes) {
+      // Current DSH (0.3.0-rc.2+) removed `snapshot.legacy`. A durable reply is
+      // an `assistant-step` whose `data.finalNode` carries the message id the
+      // assistant-actions seat receives; `data.turn` owns the Turn's usage.
+      const store = snapshot.nodes
+      if (store !== null && typeof store === 'object' && typeof store.values === 'function') {
+        for (const node of store.values()) {
+          if (node === null || typeof node !== 'object' || node.kind !== 'assistant-step') continue
+          const messageId = node.data?.finalNode?.messageId
+          if (messageId === undefined || messageId === null || index.has(messageId)) continue
+          const number =
+            typeof node.data?.turn === 'number' ? node.data.turn : node.data?.finalNode?.turn
+          const usage = usageByTurn.get(number)
+          if (usage === undefined || usage === null) continue
+          index.set(messageId, usage)
+        }
+      }
+      // Fallback for snapshots produced before 0.3.0-rc.2. Kept so an older
+      // host still renders; current hosts never reach this branch.
+      const legacyNodes = snapshot.legacy?.nodes
+      if (Array.isArray(legacyNodes)) {
+        for (const node of legacyNodes) {
           // Only a durable assistant reply owns an icon row; a synthetic
           // interruption fallback carries no id and stays unindexed.
           if (node === null || typeof node !== 'object' || node.kind !== 'assistant') continue
