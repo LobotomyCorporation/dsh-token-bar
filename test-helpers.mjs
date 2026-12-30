@@ -10,7 +10,7 @@ const end = source.indexOf('    return {\n      inject:')
 if (bucketsAt < 0 || start < 0 || end < 0) throw new Error('helper block not found')
 
 const helpers = new Function(
-  `${source.slice(bucketsAt, end)}\nreturn { BUCKETS, MIN_SEGMENT_PX, TRACK_PX, formatTokens, cacheHit, segmentsOf, percentLabel, titleOf }`,
+  `${source.slice(bucketsAt, end)}\nreturn { BUCKETS, MIN_SEGMENT_PX, TRACK_PX, formatTokens, cacheHit, segmentsOf, percentLabel, describeUsage }`,
 )()
 
 const assert = (cond, message) => {
@@ -26,6 +26,7 @@ assert(helpers.BUCKETS[0].key === 'uncachedInputTokens', 'strip starts with unca
 assert(helpers.BUCKETS[1].key === 'cacheReadTokens', 'strip keeps cache read in the middle (yellow)')
 assert(helpers.BUCKETS[2].key === 'outputTokens', 'strip ends with output (green)')
 assert(helpers.BUCKETS[0].label === '未缓存输入' && helpers.BUCKETS[1].label === '缓存读取' && helpers.BUCKETS[2].label === '输出', 'legend labels follow the same order')
+assert(helpers.BUCKETS.length === 4 && helpers.BUCKETS[3].key === 'cacheWriteTokens' && helpers.BUCKETS[3].label === '缓存写入', 'cache write is the optional fourth bucket')
 
 // Every bucket colour must resolve from a --dsw-* theme token — never a
 // hard-coded hex. The grey is deliberately the static bluish-500 ramp step:
@@ -64,8 +65,15 @@ assert(oneSided.length === 2 && oneSided[0].key === 'cacheReadTokens', 'a zero b
 assert(helpers.cacheHit({ uncachedInputTokens: 221, cacheReadTokens: 41728, cacheWriteTokens: 0, outputTokens: 845 }) === '99.5', 'cacheHit = reads / prompt side')
 assert(helpers.cacheHit({ uncachedInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 9, outputTokens: 9 }) === '0', 'a cache write with no read is a 0% hit')
 
-const title = helpers.titleOf('本轮用量', usage, segments)
-assert(title.startsWith('本轮用量\n缓存命中 99.7%'), 'tooltip names the Turn, then the hit share')
-assert(title.includes('缓存读取 6.5M · 99.6%'), 'tooltip carries exact figure and percentage')
+const withWrite = helpers.segmentsOf({ uncachedInputTokens: 100, cacheReadTokens: 200, cacheWriteTokens: 100, outputTokens: 100 })
+assert(withWrite.length === 4 && withWrite[3].key === 'cacheWriteTokens', 'a billed cache write joins the bar instead of vanishing from the total')
+assert(withWrite.every((segment) => segment.px >= helpers.MIN_SEGMENT_PX), 'four slices keep the visible minimum')
+assert(Math.abs(withWrite.reduce((sum, segment) => sum + segment.px, 0) - helpers.TRACK_PX) < 1e-9, 'four slices still fill the track exactly')
+
+const label = helpers.describeUsage('本轮用量', usage, segments)
+assert(label.startsWith('本轮用量：未缓存输入 16.7K，0.3%'), 'accessible description names the Turn and its first bucket')
+assert(label.includes('缓存读取 6.5M，99.6%'), 'description carries compact figure and percentage')
+assert(label.includes('缓存率 99.7%') && label.endsWith('总消耗 6.5M'), 'description ends with cache rate and total')
+assert(!label.includes('\n'), 'description is one line for the button accessible name')
 
 console.log('\nall token-bar helper assertions passed')

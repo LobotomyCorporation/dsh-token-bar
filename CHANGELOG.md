@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.7
+
+Released 2026-12-30; click-to-open usage details, accessibility polish, and
+release-visible docs fixes.
+
+- **Click for the full breakdown.** The strip is now a real `<button>`
+  instead of a `role="img"` element with a native `title` tooltip. Clicking
+  (or Enter/Space) opens a detail popover: cache rate, per-bucket token counts,
+  shares and total. It portals to `document.body`, aligns to the trigger's
+  right edge, prefers the space above, and flips below when needed. Escape, an
+  outside click, or focus leaving closes it; only one bar's panel stays open at
+  a time, and Escape returns focus to the trigger. Hover, keyboard focus and
+  the open state get a theme-coloured outline plus a soft halo.
+- **Optional cache-write bucket.** Current routes report 0, so it stays
+  hidden. When a provider bills cache writes, it joins the strip, legend and
+  detail rows as a blue fourth bucket instead of vanishing from the total.
+- **Exact 132px track math.** The 1px gap between slices is gone, so the 6px
+  floor and the 132px total width both hold and the last slice is no longer
+  clipped by a couple of pixels.
+- **Tests and docs.** The served-bundle suite covers the popover, keyboard and
+  ARIA states, portal/CSS placement, the four-bucket path and current
+  `snapshot.nodes` snapshots; `verify-module.js` was regenerated from DSH
+  0.4.0-rc.2 and the full suite passes. Both README compatibility tables now
+  escape `||` so GitHub renders the complete DSH range, and the README hover
+  wording was replaced with the click-to-open behavior.
+
 ## 0.2.6
 
 Released 2026-12-30; restores the strip on every assistant step under current

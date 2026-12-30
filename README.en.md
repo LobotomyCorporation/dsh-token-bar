@@ -21,7 +21,7 @@ DSH already has the answer somewhere: open the usage bubble at the end of a repl
 
 So this plugin draws them instead. Three figures become one three-slice strip: a near-total cache hit reads as an almost solid yellow bar; an invalidated prefix makes the grey slice bulge at a glance; an unusually long answer eats visibly into the green. A written legend sits beside it — dot, name, percentage, always on screen. No hovering, no memorising what colour means what; glance and move on.
 
-Exact numbers remain the popover's job: both read the same source. The strip is the shape, the popover is the detail; neither competes with the other.
+Exact numbers also come from that same `tokenUsage`: clicking the strip opens a detail popover (cache rate, per-bucket token counts and shares) sourced exactly like DSH's own usage bubble. The strip owns the shape and the always-on legend; the popover owns the drill-down numbers; neither competes with the other.
 
 ## What it looks like, and why
 
@@ -35,9 +35,9 @@ Exact numbers remain the popover's job: both read the same source. The strip is 
 
 **Type sits one notch below body copy** — `calc(var(--dsh-content-font-size-secondary, 13px) - 1px)` — and tracks the shell's font setting. Every colour comes from a `--dsw-*` theme token, so light and dark follow the shell with nothing hard-coded. The whole strip centres vertically on the icon row without stretching it.
 
-Hovering shows the full breakdown: cache hit rate plus every bucket's token count (abbreviated K/M) and share. Glance normally; hover when you want to drill in.
+Clicking the strip (or focusing it and pressing Enter/Space) opens the full breakdown: cache hit rate plus every bucket's token count (abbreviated K/M) and share. The panel aligns with the strip's right edge and prefers the space above it, flipping below when there is not enough room; Escape, an outside click, or another click on the strip closes it. Hover, keyboard focus and the open state all get a theme-coloured outline and a soft halo. Glance normally; open it when you want to drill in.
 
-> Cache write has no slice: this route reports a constant 0 for it, and a permanently empty slice would only be noise.
+> Cache write is an optional fourth slice: this route reports a constant 0, so it stays out of the strip and legend; if a provider does bill cache writes, it appears as a blue fourth slice in the strip, legend and detail rows, and the total stays complete.
 
 ## Where the numbers come from
 

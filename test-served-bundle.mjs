@@ -8,8 +8,15 @@ import { readFileSync } from 'node:fs'
 function element(type, props, ...children) {
   return { $$el: true, type, key: props?.key ?? null, props: { ...props, children } }
 }
+// A render-local hook pair: a test may pass the same state object to a second
+// render to simulate a click and see the popover open. Effects are no-ops; the
+// markup contract is what this offline test covers (the browser test covers
+// placement, dismissal and real React behaviour).
+let renderHooks = { values: [], cursor: 0, id: 0 }
+let nextHookId = 0
 const React = {
   createElement: element,
+  Fragment: Symbol.for('react.fragment'),
   useMemo(fn) {
     return fn()
   },
@@ -17,14 +24,42 @@ const React = {
     return fn
   },
   useState(init) {
-    const v = [typeof init === 'function' ? init() : init]
-    return [v[0], (x) => void (v[0] = x)]
+    const slot = renderHooks.cursor++
+    if (!(slot in renderHooks.values)) {
+      renderHooks.values[slot] = typeof init === 'function' ? init() : init
+    }
+    const state = renderHooks
+    return [
+      state.values[slot],
+      (next) => {
+        state.values[slot] = typeof next === 'function' ? next(state.values[slot]) : next
+      },
+    ]
+  },
+  useRef(init) {
+    const slot = renderHooks.cursor++
+    if (!(slot in renderHooks.values)) renderHooks.values[slot] = { current: init }
+    return renderHooks.values[slot]
+  },
+  useId() {
+    const slot = renderHooks.cursor++
+    if (!(slot in renderHooks.values)) {
+      renderHooks.values[slot] = `dsh-tb-popover-${renderHooks.id}-${slot}`
+    }
+    return renderHooks.values[slot]
   },
   useEffect() {},
+  useLayoutEffect() {},
 }
 
+const createPortal = (children, container) => ({
+  $$portal: true,
+  children: Array.isArray(children) ? children : [children],
+  container,
+})
 const requireStub = (id) => {
   if (id === 'react') return React
+  if (id === 'react-dom') return { createPortal }
   throw new Error(`unexpected module ${id}`)
 }
 
@@ -68,10 +103,14 @@ assert(Array.isArray(loaded.exports.inject) && loaded.exports.inject.includes('s
 // -- Slot registry double ----------------------------------------------------
 const registrations = []
 const appended = []
+const bodyStub = { tag: 'body' }
 globalThis.document = {
+  body: bodyStub,
   getElementById: () => null,
   createElement: (tag) => ({ tag, setAttribute() {}, remove() {} }),
   head: { appendChild: (el) => appended.push(el) },
+  addEventListener() {},
+  removeEventListener() {},
 }
 const ctx = {
   effect(fn) {
@@ -146,7 +185,10 @@ const messageProps = { messageId: 'msg-1', useChat }
  * gate that defers to an inner component, so resolve function layers until a
  * host element (or null) appears.
  */
-function renderSeat(props) {
+function renderSeat(props, hookState) {
+  const state = hookState ?? { values: [], cursor: 0, id: ++nextHookId }
+  renderHooks = state
+  renderHooks.cursor = 0
   let node = bar.Component(props)
   while (node !== null && typeof node === 'object' && node.$$el && typeof node.type === 'function') {
     node = node.type(node.props)
@@ -159,6 +201,13 @@ const tree = renderSeat(messageProps)
 /** Collect every element with a className containing `fragment`. */
 function findAll(node, fragment, out = []) {
   if (node === null || typeof node !== 'object') return out
+  if (node.$$portal) {
+    for (const child of node.children ?? []) {
+      if (Array.isArray(child)) for (const item of child) findAll(item, fragment, out)
+      else findAll(child, fragment, out)
+    }
+    return out
+  }
   if (!node.$$el) return out
   if (typeof node.type === 'function') {
     const rendered = node.type(node.props)
@@ -171,6 +220,25 @@ function findAll(node, fragment, out = []) {
   for (const child of node.props?.children ?? []) {
     if (Array.isArray(child)) for (const item of child) findAll(item, fragment, out)
     else findAll(child, fragment, out)
+  }
+  return out
+}
+
+/** Collect only elements whose className is exactly `cls` (no prefix matches). */
+function exact(node, cls) {
+  return findAll(node, cls).filter((el) => el.props.className === cls)
+}
+
+const textOf = (node) => (Array.isArray(node?.props?.children) ? node.props.children.join('') : String(node?.props?.children ?? ''))
+function findPortals(node, out = []) {
+  if (node === null || typeof node !== 'object') return out
+  if (node.$$portal) {
+    out.push(node)
+    return out
+  }
+  for (const child of node.props?.children ?? []) {
+    if (Array.isArray(child)) for (const item of child) findPortals(item, out)
+    else findPortals(child, out)
   }
   return out
 }
@@ -216,13 +284,14 @@ assert(
 )
 
 const root = findAll(tree, 'dsh-tb-root')[0]
-const title = String(root.props.title)
-assert(title.startsWith('\u672c\u8f6e\u7528\u91cf'), 'hover title names THIS TURN, not the session')
-assert(title.includes('\u7f13\u5b58\u547d\u4e2d 99.7%'), 'per-Turn cache hit matches the shipped popover (99.7%)')
-assert(
-  title.includes('\u7f13\u5b58\u8bfb\u53d6 6.5M'),
-  'per-Turn cache read matches the shipped popover (6,492,288)',
-)
+assert(root.type === 'button' && root.props.type === 'button', 'the strip is a real button, reachable with Tab and Enter/Space')
+assert(root.props.title === undefined, 'the native hover tooltip is gone; details open on click')
+assert(root.props['aria-haspopup'] === 'dialog' && root.props['aria-expanded'] === false, 'the closed button announces a collapsed dialog')
+const rootLabel = String(root.props['aria-label'])
+assert(rootLabel.startsWith('本轮用量：未缓存输入 16.7K，0.3%'), 'accessible name names THIS TURN and its first bucket')
+assert(rootLabel.includes('缓存读取 6.5M，99.6%'), 'accessible name carries the cache read figure')
+assert(rootLabel.includes('缓存率 99.7%') && rootLabel.endsWith('总消耗 6.5M'), 'accessible name ends with cache rate and total')
+assert(exact(tree, 'dsh-tb-panel').length === 0, 'the detail layer stays closed until the strip is clicked')
 
 // The stylesheet must hand the tail row's font down and keep the strip inline.
 const css = appended.map((el) => el.textContent).join('\n')
@@ -236,6 +305,19 @@ assert(/\.dsh-tb-root\{[^}]*display:inline-flex/.test(css), 'root stays inline b
 assert(/\.dsh-tb-root\{[^}]*flex:none/.test(css), 'root never stretches the caption row')
 assert(/\.dsh-tb-track\{[^}]*width:132px/.test(css), 'track is the widened 132px strip')
 assert(/\.dsh-tb-seg\{[^}]*min-width:6px/.test(css), 'CSS guarantees the 6px floor as a backstop')
+assert(/\.dsh-tb-track\{[^}]*gap:0/.test(css), 'the track has no inter-slice gap that steals width from the last slice')
+assert(
+  /\.dsh-tb-root:focus-visible,\.dsh-tb-root\[aria-expanded=true\]\{[^}]*outline-color:var\(--dsw-alias-label-primary\)[^}]*box-shadow:0 0 0 5px/.test(css),
+  'focus and the open state get a theme-coloured outline plus a soft halo',
+)
+assert(
+  /@media \(hover:hover\)\{[^}]*\.dsh-tb-root:hover\{[^}]*outline-color:var\(--dsw-alias-label-primary\)[^}]*box-shadow:0 0 0 5px/.test(css),
+  'hover gives the same selected ring, only on hover-capable devices',
+)
+assert(/\.dsh-tb-panel\{[^}]*position:fixed/.test(css), 'the popover floats in viewport coordinates')
+assert(/\.dsh-tb-panel\{[^}]*border-radius:18px/.test(css), 'the popover uses the softer 18px radius')
+assert(/\.dsh-tb-panel\{[^}]*background:var\(--dsw-specific-menu\)/.test(css), 'popover surface follows the shell menu theme')
+assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-panel\{animation:none\}/.test(css), 'reduced-motion users lose the entry animation')
 assert(/\.dsh-tb-root\{[^}]*align-self:center/.test(css), 'root centres on the icon row baseline')
 assert(/\.dsh-tb-root\{[^}]*flex:none/.test(css), 'root never stretches the icon row')
 assert(!/margin-top:auto/.test(css), 'the own-line auto margins are gone now that the row centres it')
@@ -257,6 +339,63 @@ assert(
   renderSeat({ messageId: 'msg-nodata', useChat }) === null,
   'a Turn whose turn-tail data is absent renders nothing',
 )
+
+// -- Click opens the detail popover through a portal -------------------------
+const popState = { values: [], cursor: 0, id: ++nextHookId }
+const closedTree = renderSeat(messageProps, popState)
+assert(exact(closedTree, 'dsh-tb-panel').length === 0, 'a fresh render starts closed')
+exact(closedTree, 'dsh-tb-root')[0].props.onClick()
+const openTree = renderSeat(messageProps, popState)
+const openTrigger = exact(openTree, 'dsh-tb-root')[0]
+const panel = exact(openTree, 'dsh-tb-panel')[0]
+assert(panel && panel.type === 'div' && panel.props.role === 'dialog', 'clicking the strip opens a dialog')
+assert(panel.props['aria-label'] === '本轮用量详情', 'the dialog is labelled for assistive tech')
+const portal = findPortals(openTree)[0]
+assert(portal && portal.container === bodyStub && portal.children.includes(panel), 'the dialog portals to document.body, clear of chat-row clipping')
+assert(openTrigger.props['aria-expanded'] === true && openTrigger.props['aria-controls'] === panel.props.id, 'the open trigger points at the dialog')
+assert(panel.props.id === popState.values[4] && panel.props.ref === popState.values[3], 'panel id and ref are stable across the open state')
+assert(panel.props.style.visibility === 'hidden', 'the panel waits for measurement before its first paint')
+assert(textOf(exact(openTree, 'dsh-tb-title')[0]) === '本轮用量', 'popover header names the Turn')
+assert(textOf(exact(openTree, 'dsh-tb-subtitle')[0]) === '当前回复', 'popover subtitle says this is the current reply')
+assert(exact(openTree, 'dsh-tb-avatar-bar').length === 3, 'the avatar is three decorative mini bars')
+const panelSegs = exact(openTree, 'dsh-tb-panel-seg')
+assert(panelSegs.length === 3 && panelSegs.every((seg) => Number(seg.props.style.flexGrow) > 0), 'the detail strip has one weighted slice per bucket')
+assert(
+  Math.abs(panelSegs.reduce((sum, seg) => sum + Number(seg.props.style.flexGrow), 0) - 1) < 1e-9,
+  'detail slice weights sum to one',
+)
+assert(
+  exact(openTree, 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出',
+  'detail rows list every non-zero bucket in strip order',
+)
+assert(
+  exact(openTree, 'dsh-tb-row-value').map(textOf).join('|') === '16.7K|6.5M|7.4K',
+  'detail rows print compact token counts',
+)
+assert(
+  exact(openTree, 'dsh-tb-row-pct').map(textOf).join('|') === '0.3%|99.6%|0.1%',
+  'detail rows print the same shares as the inline legend',
+)
+const summaryRows = exact(openTree, 'dsh-tb-summary-row')
+assert(
+  summaryRows.map((row) => textOf(row.props.children[0]) + '=' + textOf(row.props.children[1])).join('|') === '缓存率=99.7%|总消耗=6.5M',
+  'summary prints cache rate and formatted total',
+)
+openTrigger.props.onClick()
+const closedAgain = renderSeat(messageProps, popState)
+assert(exact(closedAgain, 'dsh-tb-panel').length === 0, 'a second click closes the dialog')
+assert(exact(closedAgain, 'dsh-tb-root')[0].props['aria-expanded'] === false, 'the trigger returns to collapsed')
+
+// A Turn that billed a cache write shows it everywhere instead of losing it.
+const writeUsage = { uncachedInputTokens: 100, cacheReadTokens: 200, cacheWriteTokens: 100, outputTokens: 100, totalTokens: 500 }
+const writeState = { values: [], cursor: 0, id: ++nextHookId }
+const writeClosed = renderSeat({ messageId: 'msg-1', useChat: () => writeUsage }, writeState)
+assert(exact(writeClosed, 'dsh-tb-seg').length === 4, 'a non-zero cache write adds a fourth inline slice')
+exact(writeClosed, 'dsh-tb-root')[0].props.onClick()
+const writeOpen = renderSeat({ messageId: 'msg-1', useChat: () => writeUsage }, writeState)
+assert(exact(writeOpen, 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出|缓存写入', 'cache write gets its own detail row')
+assert(exact(writeOpen, 'dsh-tb-panel-seg').length === 4, 'cache write gets its own detail slice')
+assert(textOf(exact(writeOpen, 'dsh-tb-summary-row')[1].props.children[1]) === '500', 'total includes the cache write')
 assert(
   renderSeat({ messageId: 'msg-missing', useChat }) === null,
   'a message id outside the loaded Turns renders nothing',
@@ -487,7 +626,7 @@ const boundary = renderSeat({
   }),
 })
 assert(
-  String(findAll(boundary, 'dsh-tb-root')[0].props.title).includes('未缓存输入 1.0M'),
+  String(findAll(boundary, 'dsh-tb-root')[0].props['aria-label']).includes('未缓存输入 1.0M'),
   '999,950 tokens read as 1.0M, never 1000.0K',
 )
 
