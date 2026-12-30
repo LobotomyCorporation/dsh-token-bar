@@ -2,7 +2,7 @@
 
 ## 0.2.6
 
-Released 2026-12-29; restores the strip on every assistant step under current
+Released 2026-12-30; restores the strip on every assistant step under current
 DSH and declares support for DSH 0.4.0-rc.2.
 
 - **Fixes missing strips in multi-step Turns.** DSH 0.3.0-rc.2 removed

@@ -35,7 +35,7 @@ DSH 官方其实已经给了答案：每条回复末尾的用量气泡点开，�
 
 **字号比正文小一号**：`calc(var(--dsh-content-font-size-secondary, 13px) - 1px)`，跟着 DSH 设置里的字号一起缩放。配色全部走 `--dsw-*` 主题 token，浅色深色自动跟随，不硬编码任何颜色。整条在图标行里垂直居中，不撑高那一行。
 
-悬停给出本轮完整明细：缓存命中率，加上每一段的精确 token 数与占比。平时扫一眼，想抠数字的时候再悬停。
+悬停给出本轮完整明细：缓存命中率，加上每一段的 token 数（按 K/M 简写）与占比。平时扫一眼，想抠数字的时候再悬停。
 
 > 缓存写入没有单独成段——当前路由上这个值恒为 0，画出来只会是一条永远为空的段。
 
@@ -56,12 +56,11 @@ DSH 官方其实已经给了答案：每条回复末尾的用量气泡点开，�
 已发布到 npm：[dsh-token-bar](https://www.npmjs.com/package/dsh-token-bar)
 
 ```sh
-# 从 npm 安装（推荐）
+# 从 npm 安装到 DSH 的 web profile（推荐）
 dsh plugin --profile web add dsh-token-bar
-
-# 或直接用 npm 装进项目
-npm i dsh-token-bar
 ```
+
+`dsh plugin ... add` 才会把插件注册进 profile；单独执行 `npm i dsh-token-bar` 只会安装一个依赖，不会启用插件。
 
 开发时也可以直接指向本地目录：
 
@@ -79,7 +78,7 @@ dsh plugin --profile web remove dsh-token-bar
 
 | 组件 | 支持 |
 |---|---|
-| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0`，在 `0.2.0-rc.2`、`0.4.0-rc.2` 上实测 |
+| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0`，在 `0.2.0-rc.2`、`0.4.0-rc.2` 上实测，`0.3.0-rc.2` 完成接口核对 |
 | Node.js | `>=20` |
 | 界面 | DSH Web（依赖 `conversation.chat.assistant-actions` 插槽） |
 | 系统 | macOS / Linux / Windows（纯 JavaScript） |
@@ -91,12 +90,14 @@ npm run check   # 语法检查
 npm test        # 纯函数测试 + 渲染测试
 ```
 
-`npm test` 默认验证**源码** `client.js`。想验证浏览器实际收到的那份构建产物，从运行中的 `dsh web` 抽一份快照再跑一遍：
+`npm test` 在没有 `verify-module.js` 时验证**源码** `client.js`。想验证浏览器实际收到的那份构建产物，从运行中的 `dsh web` 抽一份快照再跑一遍：
 
 ```sh
 node scripts/snapshot-bundle.mjs "http://127.0.0.1:3080/?token=<启动时打印的 token>"
-npm test        # 检测到 verify-module.js 后，自动改为测试服务端下发的产物
+npm test        # 检测到 verify-module.js 后，优先测试服务端下发的产物
 ```
+
+删掉 `verify-module.js` 即可回到源码测试；改完源码后别让旧快照留在工作区，否则测试的仍是旧产物。
 
 ### 网络受限时推送
 

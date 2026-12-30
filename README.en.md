@@ -35,7 +35,7 @@ Exact numbers remain the popover's job: both read the same source. The strip is 
 
 **Type sits one notch below body copy** — `calc(var(--dsh-content-font-size-secondary, 13px) - 1px)` — and tracks the shell's font setting. Every colour comes from a `--dsw-*` theme token, so light and dark follow the shell with nothing hard-coded. The whole strip centres vertically on the icon row without stretching it.
 
-Hovering shows the full breakdown: cache hit rate plus every bucket's exact token count and share. Glance normally; hover when you want to be precise.
+Hovering shows the full breakdown: cache hit rate plus every bucket's token count (abbreviated K/M) and share. Glance normally; hover when you want to drill in.
 
 > Cache write has no slice: this route reports a constant 0 for it, and a permanently empty slice would only be noise.
 
@@ -56,12 +56,11 @@ Credit to [dsh-token-counter](https://github.com/OkliaoliO/dsh-token-counter) fo
 Published to npm: [dsh-token-bar](https://www.npmjs.com/package/dsh-token-bar)
 
 ```sh
-# from npm (recommended)
+# from npm into the DSH web profile (recommended)
 dsh plugin --profile web add dsh-token-bar
-
-# or install it into your project with npm
-npm i dsh-token-bar
 ```
+
+Only `dsh plugin ... add` registers the plugin in the profile; plain `npm i dsh-token-bar` just installs a dependency and does not enable it.
 
 Point it at a local directory while developing:
 
@@ -75,7 +74,7 @@ Restart `dsh web` afterwards for it to take effect. Uninstall with `dsh plugin -
 
 | Component | Supported |
 |---|---|
-| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0`, verified on `0.2.0-rc.2` and `0.4.0-rc.2` |
+| DSH | `>=0.2.0-rc.1 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0`, verified on `0.2.0-rc.2` and `0.4.0-rc.2`; client APIs checked on `0.3.0-rc.2` |
 | Node.js | `>=20` |
 | UI | DSH Web (needs the `conversation.chat.assistant-actions` slot) |
 | OS | macOS / Linux / Windows (pure JavaScript) |
@@ -87,12 +86,14 @@ npm run check   # syntax
 npm test        # pure helpers + render
 ```
 
-`npm test` verifies the **source** `client.js` by default. To verify the build the browser actually receives, snapshot it from a running `dsh web` and run again:
+Without a `verify-module.js` in the workspace, `npm test` verifies the **source** `client.js`. To verify the build the browser actually receives, snapshot it from a running `dsh web` and run again:
 
 ```sh
 node scripts/snapshot-bundle.mjs "http://127.0.0.1:3080/?token=<token printed at startup>"
 npm test        # with verify-module.js present, tests the served bundle instead
 ```
+
+When `verify-module.js` is present, `npm test` prefers the served bundle; delete it to go back to testing the source. Remove a stale snapshot after editing the source, or the tests will keep checking the old build.
 
 ### Pushing when github.com is unreachable
 
