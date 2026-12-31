@@ -1242,11 +1242,27 @@ try {
   assert(currencyOptions.filter((option) => option.props['aria-selected']).map((option) => option.props['data-currency']).join('|') === 'USD', 'the list marks exactly the current currency as selected')
   assert(currencyOptions.filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'USD' && openedTrigger.props['aria-activedescendant'] === `${openedMenus[0].props.id}-opt-USD`, 'the open trigger points at the current row for keyboard and screen readers')
 
+  // Mouse: hovering highlights a row, and leaving the list clears that transient
+  // highlight without closing the list or changing the selected currency.
+  currencyOptions.find((option) => option.props['data-currency'] === 'KRW').props.onPointerEnter()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'KRW', 'hovering a currency row moves the active highlight to that row')
+  currencyMenu(currencyTree)[0].props.onPointerLeave({ pointerType: 'mouse' })
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyMenu(currencyTree).length === 1 && currencyOptionNodes(currencyTree).every((option) => option.props['data-active'] !== 'true') && currencyTrigger(currencyTree)[0].props['aria-expanded'] === true, 'leaving the currency list clears the hover highlight but keeps the list and trigger open')
+  assert(currencyTrigger(currencyTree)[0].props['aria-activedescendant'] === undefined && currencyMenu(currencyTree)[0].props['aria-activedescendant'] === undefined, 'the cleared list drops aria-activedescendant from both the trigger and the listbox')
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['aria-selected']).map((option) => option.props['data-currency']).join('|') === 'USD', 'clearing hover never changes the selected currency check mark')
+  currencyOptions.find((option) => option.props['data-currency'] === 'CNY').props.onPointerEnter()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'CNY', 're-entering the list restores hover highlight under the pointer')
+  currencyMenu(currencyTree)[0].props.onPointerLeave({ pointerType: 'mouse' })
+  currencyTree = renderSeat(messageProps, currencyState)
+
   // Keyboard: arrows move the active row, wrap at the ends, and Enter commits.
   const keyEvent = (key) => ({ key, preventDefault() {} })
-  openedTrigger.props.onKeyDown(keyEvent('ArrowDown'))
+  currencyTrigger(currencyTree)[0].props.onKeyDown(keyEvent('ArrowDown'))
   currencyTree = renderSeat(messageProps, currencyState)
-  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'AUD', 'ArrowDown wraps from USD to the first row, AUD')
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'AUD', 'ArrowDown restarts from the selected USD after hover is cleared and wraps to AUD')
   currencyTrigger(currencyTree)[0].props.onKeyDown(keyEvent('End'))
   currencyTree = renderSeat(messageProps, currencyState)
   assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'USD', 'End moves the active row to the last currency')

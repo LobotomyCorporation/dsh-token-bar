@@ -716,7 +716,7 @@ window.__ModuleLoader__.load({
       useEffect(() => subscribeCurrency((next) => setCurrencyState(currencyOf(next).code)), [])
       const [currencyOpen, setCurrencyOpen] = useState(false)
       const [currencyPlacement, setCurrencyPlacement] = useState(null)
-      const [currencyActive, setCurrencyActive] = useState(0)
+      const [currencyActive, setCurrencyActive] = useState(null)
       const currencyTriggerRef = useRef(null)
       const currencyMenuRef = useRef(null)
       const currencyOpenRef = useRef(false)
@@ -759,6 +759,7 @@ window.__ModuleLoader__.load({
         currencyOpenRef.current = false
         setCurrencyOpen(false)
         setCurrencyPlacement(null)
+        setCurrencyActive(null)
       }
       const openCurrencyMenu = () => {
         cancelClose()
@@ -793,7 +794,13 @@ window.__ModuleLoader__.load({
             return
           }
           const delta = key === 'ArrowDown' ? 1 : -1
-          setCurrencyActive((index) => (index + delta + CURRENCIES.length) % CURRENCIES.length)
+          setCurrencyActive((index) => {
+            // Pointer hover is cleared when the pointer leaves the list; the next
+            // keyboard step then restarts from the currently selected currency.
+            const base = index ?? CURRENCIES.findIndex((item) => item.code === currency)
+            const from = base < 0 ? 0 : base
+            return (from + delta + CURRENCIES.length) % CURRENCIES.length
+          })
           return
         }
         if (key === 'Home' || key === 'End') {
@@ -1383,7 +1390,7 @@ window.__ModuleLoader__.load({
         )
 
         const currentCurrency = currencyOf(currency)
-        const activeCurrency = CURRENCIES[currencyActive] ?? currentCurrency
+        const activeCurrency = currencyActive === null ? null : CURRENCIES[currencyActive] ?? null
         const currencyControl = h(
           'span',
           { className: 'dsh-tb-currency' },
@@ -1398,7 +1405,7 @@ window.__ModuleLoader__.load({
               'aria-haspopup': 'listbox',
               'aria-expanded': currencyOpen,
               'aria-controls': currencyOpen ? currencyMenuId : undefined,
-              'aria-activedescendant': currencyOpen ? `${currencyMenuId}-opt-${activeCurrency.code}` : undefined,
+              'aria-activedescendant': currencyOpen && activeCurrency !== null ? `${currencyMenuId}-opt-${activeCurrency.code}` : undefined,
               title: '按固定汇率换算，非实时汇率',
               onClick: toggleCurrencyMenu,
               onKeyDown: onCurrencyKeyDown,
@@ -1455,13 +1462,16 @@ window.__ModuleLoader__.load({
                     id: currencyMenuId,
                     role: 'listbox',
                     'aria-label': '计价货币',
-                    'aria-activedescendant': `${currencyMenuId}-opt-${activeCurrency.code}`,
+                    'aria-activedescendant': activeCurrency !== null ? `${currencyMenuId}-opt-${activeCurrency.code}` : undefined,
                     className: 'dsh-tb-currency-menu',
                     onPointerEnter: (event) => {
                       if (hoverable(event)) cancelClose()
                     },
                     onPointerLeave: (event) => {
-                      if (hoverable(event)) scheduleClose()
+                      if (hoverable(event)) {
+                        setCurrencyActive(null)
+                        scheduleClose()
+                      }
                     },
                     style: {
                       left: currencyPlacement === null ? 0 : currencyPlacement.left,
