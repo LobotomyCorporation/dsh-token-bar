@@ -123,17 +123,11 @@ window.__ModuleLoader__.load({
  .dsh-tb-summary dd{margin:0;color:var(--dsw-alias-label-primary);font-size:${FONT_SIZE};font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
  .dsh-tb-help{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary);font-family:inherit;font-size:9px;font-weight:600;line-height:1;cursor:help;appearance:none}
  .dsh-tb-help::before{content:'';position:absolute;inset:-5px;border-radius:50%}
- .dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after,.dsh-tb-pricing-label::after{content:attr(data-tip);position:absolute;left:-4px;bottom:calc(100% + 9px);z-index:5;width:max-content;max-width:228px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:400;line-height:18px;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
+ .dsh-tb-tip{box-sizing:border-box;position:fixed;z-index:1300;width:max-content;max-width:min(260px,calc(100vw - 16px));padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:400;line-height:18px;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
+ .dsh-tb-tip[data-open=true]{opacity:1;visibility:visible;transform:translateY(0)}
  .dsh-tb-help:hover{color:var(--dsw-alias-label-secondary)}
  .dsh-tb-help:focus-visible{color:var(--dsw-alias-label-secondary);outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
- .dsh-tb-help:hover::after,.dsh-tb-help:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
- .dsh-tb-price::after{left:50%;transform:translateX(-50%) translateY(2px)}
- .dsh-tb-pricing-label::after{left:-4px;bottom:auto;top:calc(100% + 9px);transform:translateY(-2px)}
- .dsh-tb-price:hover::after,.dsh-tb-price:focus-visible::after{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
-  .dsh-tb-pricing-label:hover::after,.dsh-tb-pricing-label:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
   .dsh-tb-pricing-label:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
-  .dsh-tb-avg::after{left:auto;right:-4px;transform:translateY(2px)}
-  .dsh-tb-avg:hover::after,.dsh-tb-avg:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
   .dsh-tb-avg:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
  .dsh-tb-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-top:4px}
  .dsh-tb-note{flex:0 1 auto;min-width:0;color:var(--dsw-alias-label-tertiary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 3px);line-height:16px;text-align:left}
@@ -181,7 +175,7 @@ window.__ModuleLoader__.load({
 [data-actions-reveal=hover] [data-clock=end]:has(.dsh-tb-root[aria-expanded=true]){opacity:1}
 }
  @media (forced-colors:active){.dsh-tb-root:focus-visible{outline-color:Highlight}}
- @media (prefers-reduced-motion:reduce){.dsh-tb-seg,.dsh-tb-panel-seg,.dsh-tb-switch-thumb{transition:none}.dsh-tb-panel{animation:none}.dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after,.dsh-tb-pricing-label::after{transition:none}.dsh-tb-currency-chevron,.dsh-tb-scope-chevron{transition:none}.dsh-tb-currency-menu,.dsh-tb-scope-menu{animation:none}}
+ @media (prefers-reduced-motion:reduce){.dsh-tb-seg,.dsh-tb-panel-seg,.dsh-tb-switch-thumb{transition:none}.dsh-tb-panel{animation:none}.dsh-tb-tip{transition:none}.dsh-tb-currency-chevron,.dsh-tb-scope-chevron{transition:none}.dsh-tb-currency-menu,.dsh-tb-scope-menu{animation:none}}
 `
 
     /**
@@ -1183,6 +1177,46 @@ window.__ModuleLoader__.load({
       const [placement, setPlacement] = useState(null)
       const triggerRef = useRef(null)
       const panelRef = useRef(null)
+      // Tooltips live in a body portal (fixed coordinates, clamped to the viewport)
+      // instead of ::after inside the panel: the panel scrolls and clips on both
+      // axes, which cut the leading "缓存输入" off the widest price tip.
+      const hideTip = () => {
+        setTip(null)
+        setTipPos(null)
+      }
+      const showTip = (event, text) => {
+        if (!open || !text) return
+        const node = event?.currentTarget
+        if (!node || typeof node.getBoundingClientRect !== 'function') return
+        const rect = node.getBoundingClientRect()
+        setTipPos(null)
+        setTip((previous) =>
+          previous !== null && previous.text === text && previous.rect.left === rect.left &&
+          previous.rect.top === rect.top && previous.rect.width === rect.width && previous.rect.height === rect.height
+            ? previous
+            : { text, rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height } },
+        )
+      }
+      const tipFocus = (event, text) => {
+        const node = event?.currentTarget
+        // Mirror the old :focus-visible rule: a pointer click on a price row
+        // should not leave a tip open; keyboard focus should.
+        if (typeof node?.matches === 'function' && !node.matches(':focus-visible')) return
+        showTip(event, text)
+      }
+      const tipLeave = (event) => {
+        const node = event?.currentTarget
+        // A keyboard-focused anchor keeps its tip when the pointer merely
+        // passes over and leaves, matching the old :focus-visible rule.
+        if (typeof node?.matches === 'function' && node.matches(':focus-visible')) return
+        hideTip()
+      }
+      const tipHandlers = (text) => ({
+        onPointerEnter: (event) => showTip(event, text),
+        onPointerLeave: tipLeave,
+        onFocus: (event) => tipFocus(event, text),
+        onBlur: hideTip,
+      })
       const panelId = useId()
       const closeTimer = useRef(null)
       // Escape moves focus back to the trigger; that focus event must close,
@@ -1629,6 +1663,35 @@ window.__ModuleLoader__.load({
         document.getElementById(`${scopeMenuId}-opt-${option.value}`)?.scrollIntoView?.({ block: 'nearest' })
       }, [scopeOpen, scopeActive, scopeMenuId])
 
+      // Declared after the pre-existing hooks so positional hook-slot tests and
+      // hot-reload state keep their original layout; tooltip state is independent.
+      const [tip, setTip] = useState(null)
+      const [tipPos, setTipPos] = useState(null)
+      const tipRef = useRef(null)
+
+      // A tooltip belongs to the view it was opened from: switching view, scope,
+      // currency or closing the panel must not leave an orphaned floating tip.
+      useEffect(() => {
+        setTip(null)
+        setTipPos(null)
+      }, [open, mode, currency, statsScope])
+
+      // Measure the portalled tip once it mounts, then clamp it inside the
+      // viewport and flip it below the anchor when there is no room above.
+      useLayoutEffect(() => {
+        if (tip === null) return
+        const node = tipRef.current
+        if (!node || typeof node.getBoundingClientRect !== 'function') return
+        const box = node.getBoundingClientRect()
+        const vw = window.innerWidth
+        const vh = window.innerHeight
+        const center = tip.rect.left + tip.rect.width / 2
+        const left = Math.max(8, Math.min(center - box.width / 2, vw - box.width - 8))
+        let top = tip.rect.top - box.height - 8
+        if (top < 8) top = Math.min(vh - box.height - 8, tip.rect.bottom + 8)
+        top = Math.max(8, top)
+        setTipPos((prev) => (prev !== null && prev.left === left && prev.top === top ? prev : { left, top }))
+      }, [tip])
 
       const selectMode = (next) => {
         if (!VIEW_MODES.includes(next)) return
@@ -1893,6 +1956,7 @@ window.__ModuleLoader__.load({
                     className: 'dsh-tb-help',
                     'aria-label': perfHelp.tps,
                     'data-tip': perfHelp.tps,
+                    ...tipHandlers(perfHelp.tps),
                   },
                   '?',
                 ),
@@ -1913,6 +1977,7 @@ window.__ModuleLoader__.load({
                     className: 'dsh-tb-help',
                     'aria-label': perfHelp.ttft,
                     'data-tip': perfHelp.ttft,
+                    ...tipHandlers(perfHelp.ttft),
                   },
                   '?',
                 ),
@@ -1969,6 +2034,7 @@ window.__ModuleLoader__.load({
                         tabIndex: 0,
                         'data-tip': pricingPeriodTip(pricing),
                         'aria-label': pricingPeriodTip(pricing),
+                        ...tipHandlers(pricingPeriodTip(pricing)),
                       }),
                     },
                     period === null ? '定价' : period.label,
@@ -1990,6 +2056,7 @@ window.__ModuleLoader__.load({
                             tabIndex: 0,
                             'data-tip': item.tip,
                             'aria-label': item.tip,
+                            ...tipHandlers(item.tip),
                           },
                           h(
                             'span',
@@ -2010,6 +2077,7 @@ window.__ModuleLoader__.load({
                         tabIndex: 0,
                         'data-tip': '每百万 token 的平均价格',
                         'aria-label': '每百万 token 的平均价格',
+                        ...tipHandlers('每百万 token 的平均价格'),
                       },
                       h('span', { className: 'dsh-tb-avg-label' }, '平均单价'),
                       h('span', { className: 'dsh-tb-avg-value' }, formatMoney(averagePrice, currency)),
@@ -2295,6 +2363,9 @@ window.__ModuleLoader__.load({
                   onPointerLeave: (event) => {
                     if (hoverable(event)) scheduleClose()
                   },
+                  onScroll: () => {
+                    if (tip !== null) hideTip()
+                  },
                   style: {
                     left: placement === null ? 0 : placement.left,
                     top: placement === null ? 0 : placement.top,
@@ -2329,7 +2400,22 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsh-tb-stage' }, tokenView, costView),
               ),
               document.body,
-          ), currencyMenu, scopeMenu)
+          ), currencyMenu, scopeMenu, tip === null
+            ? null
+            : createPortal(
+                h(
+                  'div',
+                  {
+                    ref: tipRef,
+                    role: 'tooltip',
+                    className: 'dsh-tb-tip',
+                    'data-open': tipPos === null ? 'false' : 'true',
+                    style: tipPos === null ? { left: 0, top: 0 } : { left: tipPos.left, top: tipPos.top },
+                  },
+                  tip.text,
+                ),
+                document.body,
+              ))
       }
       const panel = open ? renderPanel() : null
 

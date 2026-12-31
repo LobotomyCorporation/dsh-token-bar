@@ -401,18 +401,17 @@ assert(/\.dsh-tb-panel\{[^}]*background:var\(--dsw-specific-menu\)/.test(css), '
 assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-panel\{animation:none\}/.test(css), 'reduced-motion users lose the entry animation')
 assert(/\.dsh-tb-help\{[^}]*width:12px;height:12px;[^}]*font-size:9px/.test(css), 'the help mark is a smaller 12px button')
 assert(/\.dsh-tb-help::before\{content:'';position:absolute;inset:-5px/.test(css), 'the tiny help mark keeps a larger transparent hit area')
-assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after,\.dsh-tb-pricing-label::after\{content:attr\(data-tip\);[^}]*border-radius:12px[^}]*background:var\(--dsw-specific-menu\)/.test(css), 'the replacement tooltip is a rounded theme surface like the panel, shared by help marks and price items')
-assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after,\.dsh-tb-pricing-label::after\{[^}]*box-shadow:var\(--dsw-elevation-prominent/.test(css), 'the tooltip carries the panel elevation')
-assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after,\.dsh-tb-pricing-label::after\{[^}]*font-size:12px;font-weight:400;line-height:18px/.test(css), 'tooltip text uses the compact 12px/18px rhythm')
-assert(/\.dsh-tb-help:hover::after,\.dsh-tb-help:focus-visible::after\{opacity:1;visibility:visible/.test(css), 'the help tooltip opens for hover and keyboard focus')
-assert(/\.dsh-tb-price::after\{left:50%;transform:translateX\(-50%\) translateY\(2px\)\}/.test(css), 'price tooltips centre on their own price item')
-assert(/\.dsh-tb-price:hover::after,\.dsh-tb-price:focus-visible::after\{opacity:1;visibility:visible;transform:translateX\(-50%\) translateY\(0\)\}/.test(css), 'a price tooltip opens on hover and keyboard focus, like LobeHub\'s Tooltip')
-assert(/\.dsh-tb-price\{position:relative[^}]*display:inline-flex/.test(css), 'each price item is the tooltip anchor')
-assert(/\.dsh-tb-avg\{position:relative/.test(css) && /\.dsh-tb-avg::after\{left:auto;right:-4px;transform:translateY\(2px\)\}/.test(css) && /\.dsh-tb-avg:hover::after,\.dsh-tb-avg:focus-visible::after\{opacity:1;visibility:visible;transform:translateY\(0\)\}/.test(css), 'the average unit price is its own tooltip anchor, right-aligned so it stays inside the card')
-assert(/\.dsh-tb-pricing-label\{position:relative[^}]*flex:none/.test(css) && /\.dsh-tb-pricing-label:hover::after,\.dsh-tb-pricing-label:focus-visible::after\{opacity:1;visibility:visible;transform:translateY\(0\)\}/.test(css) && /\.dsh-tb-pricing-label:focus-visible\{outline:2px solid/.test(css), 'the peak/off-peak label explains itself on hover and keyboard focus, using the same tooltip surface')
+assert(/\.dsh-tb-tip\{[^}]*position:fixed;z-index:1300;width:max-content;max-width:min\(260px,calc\(100vw - 16px\)\)[^}]*border-radius:12px;background:var\(--dsw-specific-menu\)/.test(css), 'tooltips are body-portalled fixed surfaces, rounded and themed like the panel')
+assert(/\.dsh-tb-tip\{[^}]*box-shadow:var\(--dsw-elevation-prominent/.test(css), 'the tooltip carries the panel elevation')
+assert(/\.dsh-tb-tip\{[^}]*font-size:12px;font-weight:400;line-height:18px/.test(css), 'tooltip text uses the compact 12px/18px rhythm')
+assert(/\.dsh-tb-tip\{[^}]*pointer-events:none/.test(css) && /\.dsh-tb-tip\[data-open=true\]\{opacity:1;visibility:visible;transform:translateY\(0\)\}/.test(css), 'the portalled tip is visible when open and never steals pointer events')
+assert(!/\.dsh-tb-(help|price|avg|pricing-label)::after/.test(css) && !css.includes('content:attr(data-tip)'), 'no tooltip is a panel-clipped pseudo-element any more')
+assert(/\.dsh-tb-price\{position:relative[^}]*display:inline-flex/.test(css), 'each price item stays an inline-flex anchor')
+assert(/\.dsh-tb-avg\{[^}]*justify-content:flex-end/.test(css), 'the average unit price keeps its right-aligned meta slot')
+assert(/\.dsh-tb-pricing-label\{position:relative[^}]*flex:none/.test(css) && /\.dsh-tb-pricing-label:focus-visible\{outline:2px solid/.test(css), 'the peak/off-peak label keeps its keyboard focus ring')
 assert(/\.dsh-tb-price-icon\{display:block;flex:none;width:12px;height:12px/.test(css), 'price icons are 12px inline SVGs matching the reference model card')
-assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after,\.dsh-tb-pricing-label::after\{transition:none\}/.test(css), 'reduced-motion users lose the tooltip transition')
-assert(!/\.dsh-tb-meta\{[^}]*overflow:hidden/.test(css) && !/\.dsh-tb-pricing\{[^}]*overflow:hidden/.test(css), 'the meta line no longer clips the price tooltip')
+assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-tip\{transition:none\}/.test(css), 'reduced-motion users lose the tooltip transition')
+assert(!/\.dsh-tb-meta\{[^}]*overflow:hidden/.test(css) && !/\.dsh-tb-pricing\{[^}]*overflow:hidden/.test(css), 'the meta line itself does not clip its price row')
 assert(/\.dsh-tb-avatar\{[^}]*width:32px;height:32px;[^}]*border-radius:9px/.test(css), 'the model avatar is a rounded pixel tile')
 assert(/\.dsh-tb-vendor-icon\{display:block;width:26px;height:26px;flex:none\}/.test(css), 'the inline SVG vendor mark scales inside the tile')
 assert(/\.dsh-tb-row\{[^}]*grid-template-columns:6px minmax\(0,1fr\) auto;/.test(css), 'detail rows are dot, name, value, like the reference')
@@ -542,6 +541,7 @@ assert(
   'help buttons expose the same wording to assistive tech',
 )
 assert(helpButtons.every((node) => node.props['aria-hidden'] === undefined), 'help buttons stay focusable and readable instead of decorative')
+assert(helpButtons.every((node) => typeof node.props.onPointerEnter === 'function' && typeof node.props.onPointerLeave === 'function' && typeof node.props.onFocus === 'function' && typeof node.props.onBlur === 'function'), 'help buttons drive the portalled tooltip from pointer hover and keyboard focus')
 assert(
   exact(openTree, 'dsh-tb-summary-row').every((row) => row.props.children[0].props.title === undefined),
   'no native title tooltip remains on the summary labels',
@@ -641,6 +641,34 @@ assert(
   priceItems.every((node) => typeof node.props['aria-label'] === 'string' && node.props['aria-label'] === node.props['data-tip']),
   'price tooltips expose the same wording to assistive tech',
 )
+assert(
+  priceItems.every((node) => typeof node.props.onPointerEnter === 'function' && typeof node.props.onPointerLeave === 'function' && typeof node.props.onFocus === 'function' && typeof node.props.onBlur === 'function'),
+  'each price item opens and closes the portalled tooltip through hover and focus handlers',
+)
+const tipRect = { left: 892, top: 403, right: 931, bottom: 419, width: 39, height: 16 }
+const tipTarget = { getBoundingClientRect: () => tipRect }
+priceItems[0].props.onPointerEnter({ currentTarget: tipTarget })
+const tipOpenTree = renderSeat(messageProps, popState)
+const tipNodes = exact(tipOpenTree, 'dsh-tb-tip')
+assert(
+  tipNodes.length === 1 && tipNodes[0].props.role === 'tooltip' && deepText(tipNodes[0]) === '缓存输入 高峰 $0.0056/M · 空闲 $0.0028/M',
+  'hovering the first price item shows the full cached-input tip from a body portal',
+)
+assert(
+  findPortals(tipOpenTree).some((portal) => portal.container === bodyStub && (Array.isArray(portal.children) ? portal.children : [portal.children]).some((child) => child?.props?.className === 'dsh-tb-tip')),
+  'the tooltip is portalled to body, outside the panel clip, not rendered inside the panel',
+)
+assert(exact(costTree, 'dsh-tb-panel').length === 1 && exact(tipOpenTree, 'dsh-tb-panel').length === 1, 'the tooltip does not duplicate or disturb the dialog')
+exact(tipOpenTree, 'dsh-tb-price')[0].props.onPointerLeave()
+const tipGoneTree = renderSeat(messageProps, popState)
+assert(exact(tipGoneTree, 'dsh-tb-tip').length === 0, 'leaving the price item dismisses its tooltip')
+exact(tipGoneTree, 'dsh-tb-price')[0].props.onFocus({ currentTarget: { ...tipTarget, matches: () => false } })
+assert(exact(renderSeat(messageProps, popState), 'dsh-tb-tip').length === 0, 'a pointer click focus does not leave a tip open')
+exact(tipGoneTree, 'dsh-tb-price')[0].props.onFocus({ currentTarget: { ...tipTarget, matches: () => true } })
+const tipFocusTree = renderSeat(messageProps, popState)
+assert(exact(tipFocusTree, 'dsh-tb-tip').length === 1 && deepText(exact(tipFocusTree, 'dsh-tb-tip')[0]) === '缓存输入 高峰 $0.0056/M · 空闲 $0.0028/M', 'keyboard focus (:focus-visible) opens the same tooltip')
+exact(tipFocusTree, 'dsh-tb-price')[0].props.onBlur()
+assert(exact(renderSeat(messageProps, popState), 'dsh-tb-tip').length === 0, 'blur dismisses the keyboard tooltip')
 const priceIcons = exact(costTree, 'dsh-tb-price-icon')
 assert(priceIcons.length === 3, 'cached input, input and output each get their own icon')
 assert(
