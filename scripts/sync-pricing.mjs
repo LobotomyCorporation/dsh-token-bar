@@ -24,24 +24,59 @@ function num(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null
 }
 
-function runtimeRates(tier, tiers = []) {
+// Return the sibling 5-minute cache tier that belongs to this standard tier.
+// Published ids come in several families:
+//   standard -> cache-5m, standard-le100k -> cache-5m-le100k,
+//   cn-std-b1 -> cn-cache-write-5m-b1.
+function cacheTierFor(tier, tiers = []) {
+  let candidateId = null
+  if (tier.id === 'standard') candidateId = 'cache-5m'
+  else if (/^standard[-_]/.test(tier.id)) candidateId = 'cache-5m-' + tier.id.replace(/^standard[-_]/, '')
+  else if (/^cn-std-b\d+$/.test(tier.id)) candidateId = tier.id.replace(/^cn-std-/, 'cn-cache-write-5m-')
+  return candidateId === null ? null : tiers.find((candidate) => candidate.id === candidateId) ?? null
+}
+
+function billsCacheWriteAsInput(tiers = []) {
+  return tiers.some((tier) => typeof tier.notes === 'string' && /按(?:普通|未命中)?输入价计费/.test(tier.notes))
+}
+
+function standardTier(tiers = []) {
+  return tiers.find((tier) => tier.id === 'standard') ??
+    tiers.find((tier) => tier.kind === 'standard') ??
+    tiers.find((tier) => tier.id.startsWith('standard-') || tier.id.startsWith('standard_')) ??
+    tiers.find((tier) => tier.id === 'cn-std-b1') ??
+    null
+}
+
+function validSchedule(schedule) {
+  return schedule !== null && typeof schedule === 'object' &&
+    (schedule.days === 'workdays' || schedule.days === 'daily') &&
+    (schedule.holidays === 'china' || schedule.holidays === 'none') &&
+    Array.isArray(schedule.windows) && schedule.windows.length > 0 &&
+    schedule.windows.every((window) => Array.isArray(window) && window.length === 2 &&
+      window.every((minute) => Number.isInteger(minute) && minute >= 0 && minute <= 1440) &&
+      window[0] < window[1])
+}
+
+function runtimeRates(tier, tiers = [], options = {}) {
   const rates = tier?.rates
   if (rates === null || typeof rates !== 'object') return null
   const input = num(rates.input)
   const output = num(rates.output)
   if (input === null || output === null) return null
+  const cacheTier = cacheTierFor(tier, tiers)
   let cacheWrite = num(rates.cacheWrite)
-  if (cacheWrite === null && tier.id === 'standard') {
-    // Standard-tier panel billing assumes the provider's default cache TTL;
-    // cache-5m is the shortest/default TTL in the published tables.
-    const cache5m = tiers.find((candidate) => candidate.id === 'cache-5m')
-    cacheWrite = num(cache5m?.rates?.cacheWrite)
-  }
+  // Standard-tier panel billing assumes the provider's default 5-minute cache
+  // TTL; use that sibling tier when the standard row does not repeat the write
+  // price (Claude Haiku's length tiers, Qwen's cn-std-bN families).
+  if (cacheWrite === null) cacheWrite = num(cacheTier?.rates?.cacheWrite)
+  if (cacheWrite === null && options.cacheWriteAsInput) cacheWrite = input
   return {
     input,
-    // No published cache-read price means cached tokens are billed as normal
-    // input; a missing cache-write price means no separate write charge.
-    cacheRead: num(rates.cacheRead) ?? input,
+    // Prefer the standard tier's own published cache-read price; if it is not
+    // published, use the sibling 5-minute cache tier before falling back to
+    // normal input pricing.
+    cacheRead: num(rates.cacheRead) ?? num(cacheTier?.rates?.cacheRead) ?? input,
     cacheWrite: cacheWrite ?? 0,
     output,
   }
@@ -53,6 +88,7 @@ if (pricing.tables === null || typeof pricing.tables !== 'object') fail('tables 
 
 const runtimeTables = {}
 const seenIds = new Map()
+const seenPriceKeys = new Map()
 const skipped = []
 for (const [currency, table] of Object.entries(pricing.tables)) {
   if (!CURRENCY_CODES.includes(currency)) fail('unsupported currency table ' + currency)
@@ -74,27 +110,36 @@ for (const [currency, table] of Object.entries(pricing.tables)) {
         if (value !== null && value !== undefined && num(value) === null) fail(id + '/' + tier.id + ': bad rate ' + field)
       }
     }
+    if (model.peakSchedule !== undefined && !validSchedule(model.peakSchedule)) fail(id + ': peakSchedule is invalid')
     const peakTier = model.tiers.find((tier) => tier.id === 'peak')
     const offpeakTier = model.tiers.find((tier) => tier.id === 'offpeak')
-    const peak = peakTier ? runtimeRates(peakTier, model.tiers) : null
-    const offpeak = offpeakTier ? runtimeRates(offpeakTier, model.tiers) : null
+    const cacheWriteAsInput = billsCacheWriteAsInput(model.tiers)
+    const peak = peakTier ? runtimeRates(peakTier, model.tiers, { cacheWriteAsInput }) : null
+    const offpeak = offpeakTier ? runtimeRates(offpeakTier, model.tiers, { cacheWriteAsInput }) : null
     let entry = null
     if (peak !== null && offpeak !== null) {
-      entry = { name: model.name, peak, offpeak }
+      if (model.peakSchedule === undefined) fail(id + ': peak/off-peak models need peakSchedule')
+      entry = { name: model.name, peak, offpeak, schedule: model.peakSchedule }
     } else {
-      const primary = model.tiers.find((tier) => tier.id === 'standard') ??
-        model.tiers.find((tier) => tier.kind === 'standard') ??
-        model.tiers.find((tier) => tier.id.startsWith('standard-') || tier.id.startsWith('standard_')) ??
-        model.tiers[0]
-      const rates = runtimeRates(primary, model.tiers)
+      // Never fall back to an arbitrary tier (for example a retired batch-only
+      // row): panel billing only ships published standard or peak/off-peak rates.
+      const primary = standardTier(model.tiers)
+      const rates = primary === null ? null : runtimeRates(primary, model.tiers, { cacheWriteAsInput })
       if (rates !== null) entry = { name: model.name, peak: rates, offpeak: rates }
     }
     if (entry === null) {
       skipped.push(currency + '/' + id)
       continue
     }
-    const aliases = Array.isArray(model.aliases) ? model.aliases.filter((alias) => typeof alias === 'string' && alias.trim().length > 0) : []
+    const aliases = Array.isArray(model.aliases)
+      ? model.aliases.filter((alias) => typeof alias === 'string' && alias.trim().length > 0 && !/\s/.test(alias.trim()))
+      : []
     if (aliases.length > 0) entry.aliases = aliases
+    for (const key of [model.id, ...aliases]) {
+      const normalized = String(key).split('/').pop().trim().toLowerCase()
+      if (seenPriceKeys.has(normalized)) fail('duplicate normalized price key ' + normalized + ' (' + seenPriceKeys.get(normalized) + ' and ' + model.id + ')')
+      seenPriceKeys.set(normalized, model.id)
+    }
     models[model.id] = entry
   }
   runtimeTables[currency] = {
@@ -137,14 +182,15 @@ function symbolOf(currency) {
 
 function readmeRow(model) {
   const tiers = model.tiers
-  const standard = tiers.find((tier) => tier.id === 'standard' || tier.kind === 'standard') ?? tiers.find((tier) => tier.id.startsWith('standard-') || tier.id.startsWith('standard_'))
-  const peak = tiers.find((tier) => tier.id === 'peak')
-  const primary = standard ?? peak ?? tiers.find((tier) => num(tier.rates?.input) !== null && num(tier.rates?.output) !== null) ?? tiers[0]
-  let cacheWrite = num(primary.rates?.cacheWrite)
-  if (cacheWrite === null && primary.id === 'standard') {
-    const cache5m = tiers.find((tier) => tier.id === 'cache-5m')
-    cacheWrite = num(cache5m?.rates?.cacheWrite)
-  }
+  const standard = standardTier(tiers)
+  const primary = standard ?? tiers.find((tier) => tier.id === 'peak')
+  if (primary === null) return null
+  const cacheTier = cacheTierFor(primary, tiers)
+  // README shows published prices (never the runtime's input-price fallback);
+  // when a standard row omits a cache price, show the sibling 5-minute cache
+  // tier's published value if one exists, otherwise a dash.
+  const cacheRead = num(primary.rates?.cacheRead) ?? num(cacheTier?.rates?.cacheRead)
+  const cacheWrite = num(primary.rates?.cacheWrite) ?? num(cacheTier?.rates?.cacheWrite)
   const suffix = standard ? '' : primary.id === 'peak' ? 'zh:高峰价|en:peak rate' : 'zh:' + (primary.label ?? primary.id) + '|en:' + (primary.label ?? primary.id)
   return {
     name: model.name,
@@ -152,7 +198,7 @@ function readmeRow(model) {
     releaseDate: model.releaseDate,
     suffix,
     input: num(primary.rates?.input),
-    cacheRead: num(primary.rates?.cacheRead),
+    cacheRead,
     output: num(primary.rates?.output),
     cacheWrite,
   }
@@ -180,7 +226,7 @@ function markdownPricingTables(lang) {
   const parts = []
   for (const [currency, table] of Object.entries(pricing.tables)) {
     if (!CURRENCY_CODES.includes(currency)) continue
-    const rows = table.models.map((model) => ({ model, row: readmeRow(model) }))
+    const rows = table.models.filter((model) => model.featured === true).map((model) => ({ model, row: readmeRow(model) })).filter(({ row }) => row !== null)
     rows.sort((left, right) => {
       const a = left.row.releaseDate
       const b = right.row.releaseDate

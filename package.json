@@ -1,6 +1,6 @@
 {
   "name": "dsh-token-bar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "A token usage strip and detail panel for DeepSeek Harness: per-turn and session statistics, cache/cost breakdown, vendor pixel marks, native peak/off-peak pricing and display currencies in every completed reply.",
   "keywords": [

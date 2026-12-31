@@ -34,8 +34,10 @@ for (const [currency, table] of Object.entries(pricing.tables)) {
     check(Array.isArray(model.tiers) && model.tiers.length > 0, model.id + ' has at least one billing tier')
     const keys = [model.id, ...(model.aliases ?? [])]
     for (const key of keys) {
-      check(!seenKeys.has(key), 'model key ' + key + ' is unique')
-      seenKeys.set(key, model.id)
+      check(typeof key === 'string' && key.trim().length > 0 && !/\s/.test(key.trim()), 'alias ' + key + ' has no whitespace')
+      const normalized = String(key).split('/').pop().trim().toLowerCase()
+      check(!seenKeys.has(normalized), 'normalized model key ' + normalized + ' is unique')
+      seenKeys.set(normalized, model.id)
     }
     for (const tier of model.tiers) {
       tierCount += 1
@@ -60,7 +62,16 @@ const start = source.indexOf('const PRICE_TABLES = ') + 'const PRICE_TABLES = '.
 const end = source.indexOf('\n    // <dsh-pricing:end>')
 const runtime = JSON.parse(source.slice(start, end))
 const runtimeModels = Object.values(runtime).reduce((sum, table) => sum + Object.keys(table.models).length, 0)
-check(runtimeModels === modelCount, 'client.js PRICE_TABLES ships every model in pricing.json (' + runtimeModels + ')')
+check(runtimeModels === modelCount - 1, 'client.js PRICE_TABLES ships every model with a standard or peak/off-peak price (' + runtimeModels + ')')
+check(runtime.CNY.models['hy4-preview'] === undefined, 'a retired batch-only model is not shipped as standard pricing')
+check(runtime.USD.models['claude-haiku-5-5']?.peak?.cacheWrite === 0.125, 'Claude Haiku cache-write price comes from its sibling cache-5m-le100k tier')
+check(runtime.CNY.models['qwen3.5-plus']?.peak?.cacheRead === 0.08 && runtime.CNY.models['qwen3.5-plus']?.peak?.cacheWrite === 1, 'Qwen missing cache-read/write prices come from its explicit cache tier')
+check(runtime.CNY.models['qwen3.7-flash']?.peak?.cacheRead === 0.04 && runtime.CNY.models['qwen3.7-flash']?.peak?.cacheWrite === 0.25, 'Qwen keeps its published cache-read price and fills cache-write from the cache tier')
+check(runtime.CNY.models['deepseek-flash']?.peak?.cacheWrite === 2 && runtime.CNY.models['deepseek-flash']?.offpeak?.cacheWrite === 1, 'DeepSeek cache writes billed as input follow each peak/off-peak input rate')
+check(runtime.CNY.models['doubao-seed-2-0-pro']?.peak?.cacheWrite === 3.2, 'Doubao cache writes billed as input use the standard input rate')
+check(runtime.CNY.models['ernie-5.5-flash-preview']?.schedule?.days === 'daily' && runtime.CNY.models['ernie-5.5-flash-preview']?.schedule?.windows?.[0]?.[0] === 480 && runtime.CNY.models['ernie-5.5-flash-preview']?.schedule?.windows?.[0]?.[1] === 1320, 'ERNIE carries its daily 08:00-22:00 Beijing schedule')
+check(runtime.CNY.models['deepseek-flash']?.schedule?.days === 'workdays' && runtime.CNY.models['deepseek-flash']?.schedule?.holidays === 'china', 'DeepSeek carries its workday/China-holiday schedule')
+check(runtime.CNY.models['deepseek-flash']?.aliases?.every((alias) => !/\s/.test(alias)), 'runtime aliases contain no unusable whitespace values')
 check(runtime.CNY.models['deepseek-flash']?.peak?.input === 2 && runtime.CNY.models['deepseek-flash']?.offpeak?.input === 1, 'DeepSeek peak/off-peak rates are generated correctly')
 check(runtime.CNY.models['deepseek-v4-flash'] === undefined, 'DeepSeek V4 Flash alias is not duplicated as a separate runtime row')
 const usdModels = runtime.USD.models
@@ -77,7 +88,8 @@ for (const [name, text] of [['README.md', zh], ['README.en.md', en]]) {
   const tableEnd = text.indexOf('<!-- dsh-pricing-tables:end -->')
   const body = text.slice(tableStart, tableEnd)
   const rows = body.split('\n').filter((line) => line.startsWith('| ') && !line.includes('---') && !line.startsWith('| # ') && !line.startsWith('| 序号 '))
-  check(rows.length === modelCount, name + ' lists every model (' + rows.length + ')')
+  const featuredCount = Object.values(pricing.tables).reduce((sum, table) => sum + table.models.filter((model) => model.featured === true).length, 0)
+  check(featuredCount === 37 && rows.length === featuredCount, name + ' lists only featured mainstream models (' + rows.length + ')')
   check(rows.filter((line) => line.split('|').length === 8).length === rows.length, name + ' table rows have six columns')
 }
 

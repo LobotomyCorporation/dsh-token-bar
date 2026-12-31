@@ -103,6 +103,7 @@ window.__ModuleLoader__.load({
  .dsh-tb-price{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
  .dsh-tb-price:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
  .dsh-tb-price-icon{display:block;flex:none;width:12px;height:12px;color:var(--dsw-alias-label-tertiary)}
+ .dsh-tb-price::before,.dsh-tb-pricing-label::before,.dsh-tb-avg::before,.dsh-tb-switch-btn::before{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
  .dsh-tb-stage{display:grid}
  .dsh-tb-view{grid-area:1/1;display:flex;flex-direction:column;min-width:0}
  .dsh-tb-view[aria-hidden=true]{visibility:hidden}
@@ -122,7 +123,7 @@ window.__ModuleLoader__.load({
  .dsh-tb-summary dt{display:inline-flex;align-items:center;gap:5px;color:var(--dsw-alias-label-secondary);font-size:${FONT_SIZE};line-height:18px}
  .dsh-tb-summary dd{margin:0;color:var(--dsw-alias-label-primary);font-size:${FONT_SIZE};font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
  .dsh-tb-help{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary);font-family:inherit;font-size:9px;font-weight:600;line-height:1;cursor:help;appearance:none}
- .dsh-tb-help::before{content:'';position:absolute;inset:-5px;border-radius:50%}
+ .dsh-tb-help::before{content:'';position:absolute;inset:-6px;border-radius:50%}
  .dsh-tb-tip{box-sizing:border-box;position:fixed;z-index:1300;width:max-content;max-width:min(260px,calc(100vw - 16px));padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:400;line-height:18px;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
  .dsh-tb-tip[data-open=true]{opacity:1;visibility:visible;transform:translateY(0)}
  .dsh-tb-help:hover{color:var(--dsw-alias-label-secondary)}
@@ -452,13 +453,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3.2,
               "cacheRead": 0.64,
-              "cacheWrite": 0,
+              "cacheWrite": 3.2,
               "output": 16
             },
             "offpeak": {
               "input": 3.2,
               "cacheRead": 0.64,
-              "cacheWrite": 0,
+              "cacheWrite": 3.2,
               "output": 16
             },
             "aliases": [
@@ -470,13 +471,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.6,
               "cacheRead": 0.12,
-              "cacheWrite": 0,
+              "cacheWrite": 0.6,
               "output": 3.6
             },
             "offpeak": {
               "input": 0.6,
               "cacheRead": 0.12,
-              "cacheWrite": 0,
+              "cacheWrite": 0.6,
               "output": 3.6
             },
             "aliases": [
@@ -489,13 +490,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.2,
               "cacheRead": 0.04,
-              "cacheWrite": 0,
+              "cacheWrite": 0.2,
               "output": 2
             },
             "offpeak": {
               "input": 0.2,
               "cacheRead": 0.04,
-              "cacheWrite": 0,
+              "cacheWrite": 0.2,
               "output": 2
             },
             "aliases": [
@@ -508,13 +509,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3.2,
               "cacheRead": 0.64,
-              "cacheWrite": 0,
+              "cacheWrite": 3.2,
               "output": 16
             },
             "offpeak": {
               "input": 3.2,
               "cacheRead": 0.64,
-              "cacheWrite": 0,
+              "cacheWrite": 3.2,
               "output": 16
             },
             "aliases": [
@@ -525,14 +526,14 @@ window.__ModuleLoader__.load({
             "name": "通义千问 Qwen3.5-Plus",
             "peak": {
               "input": 0.8,
-              "cacheRead": 0.8,
-              "cacheWrite": 0,
+              "cacheRead": 0.08,
+              "cacheWrite": 1,
               "output": 4.8
             },
             "offpeak": {
               "input": 0.8,
-              "cacheRead": 0.8,
-              "cacheWrite": 0,
+              "cacheRead": 0.08,
+              "cacheWrite": 1,
               "output": 4.8
             },
             "aliases": [
@@ -604,14 +605,14 @@ window.__ModuleLoader__.load({
             "name": "通义千问 Qwen3.5-Flash",
             "peak": {
               "input": 0.2,
-              "cacheRead": 0.2,
-              "cacheWrite": 0,
+              "cacheRead": 0.02,
+              "cacheWrite": 0.25,
               "output": 2
             },
             "offpeak": {
               "input": 0.2,
-              "cacheRead": 0.2,
-              "cacheWrite": 0,
+              "cacheRead": 0.02,
+              "cacheWrite": 0.25,
               "output": 2
             },
             "aliases": [
@@ -667,14 +668,14 @@ window.__ModuleLoader__.load({
             "name": "通义千问 Qwen3.6-Plus",
             "peak": {
               "input": 2,
-              "cacheRead": 2,
-              "cacheWrite": 0,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
               "output": 12
             },
             "offpeak": {
               "input": 2,
-              "cacheRead": 2,
-              "cacheWrite": 0,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
               "output": 12
             },
             "aliases": [
@@ -715,14 +716,14 @@ window.__ModuleLoader__.load({
             "name": "通义千问 Qwen3.6-Flash",
             "peak": {
               "input": 1.2,
-              "cacheRead": 1.2,
-              "cacheWrite": 0,
+              "cacheRead": 0.12,
+              "cacheWrite": 1.5,
               "output": 7.2
             },
             "offpeak": {
               "input": 1.2,
-              "cacheRead": 1.2,
-              "cacheWrite": 0,
+              "cacheRead": 0.12,
+              "cacheWrite": 1.5,
               "output": 7.2
             },
             "aliases": [
@@ -764,14 +765,28 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 9,
               "cacheRead": 0.3,
-              "cacheWrite": 0,
+              "cacheWrite": 9,
               "output": 27
             },
             "offpeak": {
               "input": 4.5,
               "cacheRead": 0.15,
-              "cacheWrite": 0,
+              "cacheWrite": 4.5,
               "output": 13.5
+            },
+            "schedule": {
+              "days": "workdays",
+              "windows": [
+                [
+                  540,
+                  720
+                ],
+                [
+                  840,
+                  1080
+                ]
+              ],
+              "holidays": "china"
             }
           },
           "ernie-5.1": {
@@ -794,13 +809,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 12,
               "cacheRead": 2.4,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             },
             "offpeak": {
               "input": 12,
               "cacheRead": 2.4,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             },
             "aliases": [
@@ -814,13 +829,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 2,
               "cacheRead": 0.4,
-              "cacheWrite": 0,
+              "cacheWrite": 2.5,
               "output": 8
             },
             "offpeak": {
               "input": 2,
               "cacheRead": 0.4,
-              "cacheWrite": 0,
+              "cacheWrite": 2.5,
               "output": 8
             },
             "aliases": [
@@ -840,10 +855,7 @@ window.__ModuleLoader__.load({
               "cacheRead": 0.42,
               "cacheWrite": 0,
               "output": 8.4
-            },
-            "aliases": [
-              "minimax m3"
-            ]
+            }
           },
           "glm-5.2": {
             "name": "智谱 GLM-5.2",
@@ -865,13 +877,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 6,
               "cacheRead": 1.2,
-              "cacheWrite": 0,
+              "cacheWrite": 6,
               "output": 30
             },
             "offpeak": {
               "input": 6,
               "cacheRead": 1.2,
-              "cacheWrite": 0,
+              "cacheWrite": 6,
               "output": 30
             },
             "aliases": [
@@ -884,13 +896,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3,
               "cacheRead": 0.6,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             },
             "offpeak": {
               "input": 3,
               "cacheRead": 0.6,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             },
             "aliases": [
@@ -902,13 +914,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3,
               "cacheRead": 0.15,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             },
             "offpeak": {
               "input": 3,
               "cacheRead": 0.15,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             }
           },
@@ -947,13 +959,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.2,
               "cacheRead": 0.04,
-              "cacheWrite": 0,
+              "cacheWrite": 0.25,
               "output": 0.8
             },
             "offpeak": {
               "input": 0.2,
               "cacheRead": 0.04,
-              "cacheWrite": 0,
+              "cacheWrite": 0.25,
               "output": 0.8
             },
             "aliases": [
@@ -965,13 +977,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 12,
               "cacheRead": 1.5,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             },
             "offpeak": {
               "input": 12,
               "cacheRead": 1.5,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             },
             "aliases": [
@@ -984,13 +996,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 12,
               "cacheRead": 1.5,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             },
             "offpeak": {
               "input": 12,
               "cacheRead": 1.5,
-              "cacheWrite": 0,
+              "cacheWrite": 15,
               "output": 36
             }
           },
@@ -999,13 +1011,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3,
               "cacheRead": 0.6,
-              "cacheWrite": 0,
+              "cacheWrite": 3.75,
               "output": 12
             },
             "offpeak": {
               "input": 3,
               "cacheRead": 0.6,
-              "cacheWrite": 0,
+              "cacheWrite": 3.75,
               "output": 12
             }
           },
@@ -1029,13 +1041,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.8,
               "cacheRead": 0.1,
-              "cacheWrite": 0,
+              "cacheWrite": 1.25,
               "output": 2.7
             },
             "offpeak": {
               "input": 0.8,
               "cacheRead": 0.1,
-              "cacheWrite": 0,
+              "cacheWrite": 1.25,
               "output": 2.7
             }
           },
@@ -1054,34 +1066,33 @@ window.__ModuleLoader__.load({
               "output": 2.8
             }
           },
-          "hy4-preview": {
-            "name": "Hy4 preview",
-            "peak": {
-              "input": 3,
-              "cacheRead": 0.15,
-              "cacheWrite": 0,
-              "output": 9
-            },
-            "offpeak": {
-              "input": 3,
-              "cacheRead": 0.15,
-              "cacheWrite": 0,
-              "output": 9
-            }
-          },
           "deepseek-flash": {
             "name": "DeepSeek V4.1 Flash",
             "peak": {
               "input": 2,
               "cacheRead": 0.04,
-              "cacheWrite": 0,
+              "cacheWrite": 2,
               "output": 8
             },
             "offpeak": {
               "input": 1,
               "cacheRead": 0.02,
-              "cacheWrite": 0,
+              "cacheWrite": 1,
               "output": 4
+            },
+            "schedule": {
+              "days": "workdays",
+              "windows": [
+                [
+                  540,
+                  720
+                ],
+                [
+                  840,
+                  1080
+                ]
+              ],
+              "holidays": "china"
             },
             "aliases": [
               "deepseek-v4-flash",
@@ -1094,13 +1105,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.8,
               "cacheRead": 0.16,
-              "cacheWrite": 0,
+              "cacheWrite": 0.8,
               "output": 2.7
             },
             "offpeak": {
               "input": 0.8,
               "cacheRead": 0.16,
-              "cacheWrite": 0,
+              "cacheWrite": 0.8,
               "output": 2.7
             },
             "aliases": [
@@ -1120,10 +1131,7 @@ window.__ModuleLoader__.load({
               "cacheRead": 0.1,
               "cacheWrite": 0,
               "output": 4
-            },
-            "aliases": [
-              "minimax m3.1 flash"
-            ]
+            }
           },
           "kimi-k3.1-pro": {
             "name": "Kimi K3.1 Pro",
@@ -1183,6 +1191,16 @@ window.__ModuleLoader__.load({
               "cacheRead": 0.1,
               "cacheWrite": 0,
               "output": 4
+            },
+            "schedule": {
+              "days": "daily",
+              "windows": [
+                [
+                  480,
+                  1320
+                ]
+              ],
+              "holidays": "none"
             }
           },
           "ernie-light-dt-1.0": {
@@ -1208,13 +1226,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 10,
               "cacheRead": 2,
-              "cacheWrite": 0,
+              "cacheWrite": 12.5,
               "output": 30
             },
             "offpeak": {
               "input": 10,
               "cacheRead": 2,
-              "cacheWrite": 0,
+              "cacheWrite": 12.5,
               "output": 30
             }
           },
@@ -1300,23 +1318,20 @@ window.__ModuleLoader__.load({
               "cacheRead": 0.3,
               "cacheWrite": 0,
               "output": 20
-            },
-            "aliases": [
-              "minimax m4"
-            ]
+            }
           },
           "qwen4-35b-a3b": {
             "name": "通义千问 Qwen4-35B-A3B",
             "peak": {
               "input": 0.4,
               "cacheRead": 0.02,
-              "cacheWrite": 0,
+              "cacheWrite": 0.5,
               "output": 2.4
             },
             "offpeak": {
               "input": 0.4,
               "cacheRead": 0.02,
-              "cacheWrite": 0,
+              "cacheWrite": 0.5,
               "output": 2.4
             }
           },
@@ -1343,13 +1358,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 3,
               "cacheRead": 0.15,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             },
             "offpeak": {
               "input": 3,
               "cacheRead": 0.15,
-              "cacheWrite": 0,
+              "cacheWrite": 3,
               "output": 15
             },
             "aliases": [
@@ -1369,10 +1384,7 @@ window.__ModuleLoader__.load({
               "cacheRead": 0.02,
               "cacheWrite": 0,
               "output": 2
-            },
-            "aliases": [
-              "hy4 flash"
-            ]
+            }
           },
           "kimi-k3.2-flash": {
             "name": "Kimi K3.2 Flash",
@@ -2232,13 +2244,13 @@ window.__ModuleLoader__.load({
             "peak": {
               "input": 0.1,
               "cacheRead": 0.01,
-              "cacheWrite": 0,
+              "cacheWrite": 0.125,
               "output": 0.5
             },
             "offpeak": {
               "input": 0.1,
               "cacheRead": 0.01,
-              "cacheWrite": 0,
+              "cacheWrite": 0.125,
               "output": 0.5
             }
           },
@@ -2602,6 +2614,24 @@ window.__ModuleLoader__.load({
     ]
     const PRICE_FIELDS = ['input', 'cacheRead', 'cacheWrite', 'output']
 
+    /** Used only for legacy/synthetic entries without a generated schedule. */
+    const DEFAULT_PEAK_SCHEDULE = { days: 'workdays', windows: [[540, 720], [840, 1080]], holidays: 'china' }
+
+    function normalizePeakSchedule(schedule) {
+      if (schedule === null || typeof schedule !== 'object') return null
+      if (schedule.days !== 'workdays' && schedule.days !== 'daily') return null
+      if (schedule.holidays !== 'china' && schedule.holidays !== 'none') return null
+      if (!Array.isArray(schedule.windows) || schedule.windows.length === 0) return null
+      const windows = []
+      for (const window of schedule.windows) {
+        if (!Array.isArray(window) || window.length !== 2) return null
+        const [from, to] = window
+        if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > 1440 || from >= to) return null
+        windows.push([from, to])
+      }
+      return { days: schedule.days, windows, holidays: schedule.holidays }
+    }
+
     /** Built from both tables: every canonical model id and alias maps to one record. */
     const PRICE_INDEX = (() => {
       const index = new Map()
@@ -2610,6 +2640,11 @@ window.__ModuleLoader__.load({
           const peak = normalizePriceRates(entry.peak)
           const offpeak = normalizePriceRates(entry.offpeak)
           if (peak === null || offpeak === null) continue
+          const uniform = samePriceRates(peak, offpeak)
+          const schedule = uniform ? DEFAULT_PEAK_SCHEDULE : normalizePeakSchedule(entry.schedule)
+          if (schedule === null) {
+            throw new Error('Invalid peak schedule for ' + currency + '/' + model)
+          }
           const record = {
             model,
             name: entry.name ?? model,
@@ -2617,12 +2652,18 @@ window.__ModuleLoader__.load({
             tableCurrency: currency,
             peak,
             offpeak,
-            uniform: samePriceRates(peak, offpeak),
+            uniform,
+            schedule,
             updatedAt: table.updatedAt ?? '',
             source: table.source ?? '',
           }
           for (const key of [model, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]) {
-            index.set(priceKey(key), record)
+            const normalized = priceKey(key)
+            if (normalized.length === 0 || /\s/.test(normalized)) continue
+            if (index.has(normalized)) {
+              throw new Error('Duplicate pricing key ' + normalized + ' (' + index.get(normalized).model + ' and ' + model + ')')
+            }
+            index.set(normalized, record)
           }
         }
       }
@@ -2645,20 +2686,28 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * DeepSeek's published schedule: Mon-Fri 09:00-12:00 and 14:00-18:00
-     * Beijing time, excluding Chinese public holidays, are peak; everything
-     * else is off-peak. Returns null when the timestamp or its holiday year is
-     * unknown, so callers can use a clearly labelled conservative fallback.
+     * Apply a model's own published peak schedule in Beijing time. DeepSeek
+     * uses workday windows with Chinese public holidays excluded; Baidu ERNIE
+     * uses a daily 08:00-22:00 window with no weekday/holiday exclusion.
+     * Returns null when the timestamp or a required holiday year is unknown,
+     * so callers can use a clearly labelled conservative peak fallback.
      */
-    function peakAt(ms) {
+    function peakAt(ms, schedule = DEFAULT_PEAK_SCHEDULE) {
       if (typeof ms !== 'number' || !Number.isFinite(ms)) return null
       const clock = beijingClock(ms)
-      const holidays = CHINA_HOLIDAYS.get(clock.year)
-      if (holidays === undefined) return null
-      if (clock.weekday === 0 || clock.weekday === 6) return false
-      if (holidays.has(clock.date)) return false
-      return (clock.minutes >= 9 * 60 && clock.minutes < 12 * 60) ||
-        (clock.minutes >= 14 * 60 && clock.minutes < 18 * 60)
+      if (schedule.days === 'workdays') {
+        if (clock.weekday === 0 || clock.weekday === 6) return false
+        if (schedule.holidays === 'china') {
+          const holidays = CHINA_HOLIDAYS.get(clock.year)
+          if (holidays === undefined) return null
+          if (holidays.has(clock.date)) return false
+        }
+      } else if (schedule.holidays === 'china') {
+        const holidays = CHINA_HOLIDAYS.get(clock.year)
+        if (holidays === undefined) return null
+        if (holidays.has(clock.date)) return false
+      }
+      return schedule.windows.some(([from, to]) => clock.minutes >= from && clock.minutes < to)
     }
 
     /** Human-readable explanation for the active pricing slot. */
@@ -2694,7 +2743,7 @@ window.__ModuleLoader__.load({
       let peak = true
       let estimated = false
       if (!record.uniform) {
-        const detected = peakAt(startedAt)
+        const detected = peakAt(startedAt, record.schedule)
         peak = detected !== false // unknown time uses peak, the conservative estimate
         estimated = detected === null
       }
@@ -2711,6 +2760,7 @@ window.__ModuleLoader__.load({
         isPeak: peak,
         estimated,
         uniform: record.uniform,
+        schedule: record.schedule,
         table: record,
       }
     }
@@ -2881,6 +2931,69 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Keep preferences in step across tabs. Only validated stored values are
+     * accepted; a removed key falls back to the same first-run default the
+     * initial readers use. A single window listener serves every mounted strip.
+     */
+    let preferenceStorageSyncInstalled = false
+    function installPreferenceStorageSync() {
+      if (preferenceStorageSyncInstalled) return
+      if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return
+      preferenceStorageSyncInstalled = true
+      window.addEventListener('storage', (event) => {
+        if (!event) return
+        if (event.key === CURRENCY_STORAGE_KEY) {
+          const code = event.newValue
+          if (code === null) {
+            rememberedCurrency = null
+            const fallback = initialCurrency()
+            for (const listener of [...CURRENCY_LISTENERS]) {
+              try { listener(fallback) } catch {}
+            }
+          } else if (CURRENCY_BY_CODE.has(code) && code !== rememberedCurrency) {
+            rememberedCurrency = code
+            for (const listener of [...CURRENCY_LISTENERS]) {
+              try { listener(code) } catch {}
+            }
+          }
+          return
+        }
+        if (event.key === MODE_STORAGE_KEY) {
+          const mode = event.newValue
+          if (mode === null) {
+            rememberedMode = null
+            const fallback = initialMode()
+            for (const listener of [...MODE_LISTENERS]) {
+              try { listener(fallback) } catch {}
+            }
+          } else if (VIEW_MODES.includes(mode) && mode !== rememberedMode) {
+            rememberedMode = mode
+            for (const listener of [...MODE_LISTENERS]) {
+              try { listener(mode) } catch {}
+            }
+          }
+          return
+        }
+        if (event.key === STATS_SCOPE_STORAGE_KEY) {
+          const scope = event.newValue
+          if (scope === null) {
+            rememberedScope = null
+            const fallback = initialScope()
+            for (const listener of [...STATS_SCOPE_LISTENERS]) {
+              try { listener(fallback) } catch {}
+            }
+          } else if (STATS_SCOPES.some((item) => item.value === scope) && scope !== rememberedScope) {
+            rememberedScope = scope
+            for (const listener of [...STATS_SCOPE_LISTENERS]) {
+              try { listener(scope) } catch {}
+            }
+          }
+        }
+      })
+    }
+    installPreferenceStorageSync()
+
+    /**
      * LobeHub's three rate marks, drawn as inline Lucide SVGs (ISC): cached
      * input is CircleFadingArrowUp, input ArrowUpFromDot, output
      * ArrowDownToDot. Each entry lists the icon's paths and dot centres.
@@ -3002,14 +3115,29 @@ window.__ModuleLoader__.load({
       return target.rate / native.rate
     }
 
-    /** Tooltip for the active pricing period; names the native table and estimate boundary. */
+    /** Format a schedule's Beijing-time windows as HH:MM-HH:MM. */
+    function pricingWindowsText(schedule) {
+      const format = (minutes) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')
+      return schedule.windows.map(([from, to]) => format(from) + '–' + format(to)).join('、')
+    }
+
+    /** Tooltip for the active pricing period; names the native table, model schedule and estimate boundary. */
     function pricingPeriodTip(pricing) {
       if (pricing === null) return ''
       const nativeLabel = currencyOf(pricing.nativeCurrency).label
       if (pricing.uniform) return `该模型按${nativeLabel}标准价估算，没有峰谷差价`
       if (pricing.estimated) return `未取得本轮请求时间或该年份节假日未收录，暂按${nativeLabel}高峰价保守估算`
-      if (pricing.isPeak) return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的高峰时段，周一至周五 09:00–12:00、14:00–18:00（不含法定节假日）`
-      return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的空闲时段，高峰以外（含周末、法定节假日）按高峰价一半计`
+      const schedule = pricing.schedule ?? DEFAULT_PEAK_SCHEDULE
+      const windows = pricingWindowsText(schedule)
+      const daily = schedule.days === 'daily'
+      const peakRule = daily
+        ? `每天 ${windows}（周末与法定节假日不例外）`
+        : `周一至周五 ${windows}（不含法定节假日）`
+      const offPeakRule = daily
+        ? `每天 ${windows} 以外`
+        : '高峰以外（含周末、法定节假日）'
+      if (pricing.isPeak) return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的高峰时段，${peakRule}`
+      return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的空闲时段，${offPeakRule}按高峰价一半计`
     }
 
     /** Footer note: which native table priced the Turn and whether FX was applied. */
@@ -3271,7 +3399,8 @@ window.__ModuleLoader__.load({
         const node = event?.currentTarget
         if (!node || typeof node.getBoundingClientRect !== 'function') return
         const rect = node.getBoundingClientRect()
-        setTipPos(null)
+        // Keep the measured position when the same anchor is already showing:
+        // keyboard focus followed by pointerenter must not blank an open tip.
         setTip((previous) =>
           previous !== null && previous.text === text && previous.rect.left === rect.left &&
           previous.rect.top === rect.top && previous.rect.width === rect.width && previous.rect.height === rect.height
@@ -3294,8 +3423,26 @@ window.__ModuleLoader__.load({
         hideTip()
       }
       const tipHandlers = (text) => ({
-        onPointerEnter: (event) => showTip(event, text),
-        onPointerLeave: tipLeave,
+        // Touch has no hover: ignore synthetic hover events, and toggle the
+        // tip on tap so price/unit explanations stay readable on phones.
+        onPointerEnter: (event) => {
+          if (event?.pointerType === 'touch') return
+          showTip(event, text)
+        },
+        onPointerLeave: (event) => {
+          if (event?.pointerType === 'touch') return
+          tipLeave(event)
+        },
+        onPointerDown: (event) => {
+          if (event?.pointerType !== 'touch') return
+          event.stopPropagation?.()
+          const current = event.currentTarget
+          const rect = current?.getBoundingClientRect?.()
+          const showing = tip !== null && tip.text === text && rect !== undefined &&
+            tip.rect.left === rect.left && tip.rect.top === rect.top
+          if (showing) hideTip()
+          else showTip(event, text)
+        },
         onFocus: (event) => tipFocus(event, text),
         onBlur: hideTip,
       })
@@ -3310,6 +3457,10 @@ window.__ModuleLoader__.load({
       const switchRef = useRef(null)
       const dragRef = useRef(null)
       const suppressClick = useRef(false)
+      const releaseDragWindowListeners = () => {
+        dragRef.windowCleanup?.()
+        dragRef.windowCleanup = null
+      }
       const [currency, setCurrencyState] = useState(initialCurrency)
       useEffect(() => subscribeCurrency((next) => setCurrencyState(currencyOf(next).code)), [])
       const [currencyOpen, setCurrencyOpen] = useState(false)
@@ -3412,6 +3563,7 @@ window.__ModuleLoader__.load({
         cancelClose()
         closeTimer.current = setTimeout(() => {
           closeTimer.current = null
+          if (panelRef.pointerInside) return
           setOpen(false)
         }, 180)
       }
@@ -3485,7 +3637,10 @@ window.__ModuleLoader__.load({
         }
       }
 
-      useEffect(() => () => cancelClose(), [])
+      useEffect(() => () => {
+        cancelClose()
+        releaseDragWindowListeners()
+      }, [])
 
       // Exactly one popover may own the screen; opening this one closes any
       // sibling before it appears.
@@ -3575,6 +3730,60 @@ window.__ModuleLoader__.load({
           document.removeEventListener('focusin', onFocusIn)
           document.removeEventListener('keydown', onKeyDown, true)
         }
+      }, [open])
+
+      // Keyboard/click focus enters the dialog once its placement is known;
+      // hover-only opening deliberately leaves focus where the user had it.
+      useEffect(() => {
+        if (!open || placement === null) return
+        if (panelRef.focusEntered) return
+        panelRef.focusEntered = true
+        const panel = panelRef.current
+        if (panel === null || document.activeElement !== triggerRef.current) return
+        const focusable = typeof panel.querySelectorAll === 'function'
+          ? [...panel.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+            .filter((node) => typeof node.closest !== 'function' || !node.closest('[aria-hidden="true"]'))
+          : []
+        ;(focusable[0] ?? panel).focus?.({ preventScroll: true })
+      }, [open, placement])
+
+      // Focus trap: Tab cycles inside the dialog instead of walking out and
+      // closing it. Portalled currency/scope menus keep focus on their trigger.
+      useEffect(() => {
+        if (!open) {
+          panelRef.focusEntered = false
+          return undefined
+        }
+        const onTab = (event) => {
+          if (event.key !== 'Tab') return
+          const panel = panelRef.current
+          if (panel === null) return
+          const focusable = typeof panel.querySelectorAll === 'function'
+            ? [...panel.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+              .filter((node) => typeof node.closest !== 'function' || !node.closest('[aria-hidden="true"]'))
+            : []
+          if (focusable.length === 0) {
+            event.preventDefault?.()
+            panel.focus?.({ preventScroll: true })
+            return
+          }
+          const active = document.activeElement
+          const index = focusable.indexOf(active)
+          if (index < 0) {
+            event.preventDefault?.()
+            focusable[event.shiftKey ? focusable.length - 1 : 0].focus?.({ preventScroll: true })
+            return
+          }
+          if (event.shiftKey && index === 0) {
+            event.preventDefault?.()
+            focusable[focusable.length - 1].focus?.({ preventScroll: true })
+          } else if (!event.shiftKey && index === focusable.length - 1) {
+            event.preventDefault?.()
+            focusable[0].focus?.({ preventScroll: true })
+          }
+        }
+        document.addEventListener('keydown', onTab, true)
+        return () => document.removeEventListener('keydown', onTab, true)
       }, [open])
 
       // Fixed-position placement in viewport pixels. Prefer above the trigger
@@ -3788,6 +3997,7 @@ window.__ModuleLoader__.load({
         if (event.button !== undefined && event.button !== 0) return
         const element = switchRef.current
         if (element === null) return
+        releaseDragWindowListeners()
         const width = element.getBoundingClientRect?.().width ?? 0
         const travel = width > 0 ? (width - 4) / 2 : 50
         dragRef.current = {
@@ -3805,11 +4015,32 @@ window.__ModuleLoader__.load({
         // the pointerup to the switch, so the label button under the pointer
         // never receives its click and tapping Token/cost would do nothing.
         // Capture only once a real drag crosses the snap threshold.
+        // Window listeners catch a release/cancel that happens outside the
+        // switch before capture begins, so the thumb cannot stay stuck.
+        if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+          const onWindowUp = (next) => {
+            const current = dragRef.current
+            if (current === null || (next.pointerId !== undefined && current.pointerId !== undefined && next.pointerId !== current.pointerId)) return
+            endSwitchDrag(next)
+          }
+          const onWindowCancel = (next) => {
+            const current = dragRef.current
+            if (current === null || (next.pointerId !== undefined && current.pointerId !== undefined && next.pointerId !== current.pointerId)) return
+            cancelSwitchDrag(next)
+          }
+          window.addEventListener('pointerup', onWindowUp, true)
+          window.addEventListener('pointercancel', onWindowCancel, true)
+          dragRef.windowCleanup = () => {
+            window.removeEventListener('pointerup', onWindowUp, true)
+            window.removeEventListener('pointercancel', onWindowCancel, true)
+          }
+        }
         setDrag({ active: true, dragging: false, offset: 0 })
       }
       const onSwitchPointerMove = (event) => {
         const state = dragRef.current
         if (state === null) return
+        if (event.pointerId !== undefined && state.pointerId !== undefined && event.pointerId !== state.pointerId) return
         const delta = event.clientX - state.startX
         state.moved = Math.max(state.moved, Math.abs(delta))
         if (!state.captured && state.moved >= state.threshold) {
@@ -3827,7 +4058,9 @@ window.__ModuleLoader__.load({
       const endSwitchDrag = (event) => {
         const state = dragRef.current
         if (state === null) return
+        if (event?.pointerId !== undefined && state.pointerId !== undefined && event.pointerId !== state.pointerId) return
         dragRef.current = null
+        releaseDragWindowListeners()
         if (state.captured) {
           try {
             switchRef.current?.releasePointerCapture?.(state.pointerId)
@@ -3857,6 +4090,21 @@ window.__ModuleLoader__.load({
         }
         setDrag({ active: false, dragging: false, offset: 0 })
       }
+      const cancelSwitchDrag = (event) => {
+        const state = dragRef.current
+        if (state === null) return
+        if (event?.pointerId !== undefined && state.pointerId !== undefined && event.pointerId !== state.pointerId) return
+        dragRef.current = null
+        releaseDragWindowListeners()
+        if (state.captured) {
+          try {
+            switchRef.current?.releasePointerCapture?.(state.pointerId)
+          } catch {}
+        }
+        // A cancelled pointer is not a selection: snap back to the mode the
+        // drag started from without swallowing the next deliberate click.
+        setDrag({ active: false, dragging: false, offset: 0 })
+      }
       const onSwitchKeyDown = (event) => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End') {
           event.preventDefault?.()
@@ -3882,10 +4130,13 @@ window.__ModuleLoader__.load({
           'aria-expanded': open,
           'aria-controls': open ? panelId : undefined,
           onPointerEnter: (event) => {
+            panelRef.pointerInside = true
             if (hoverable(event)) show()
           },
           onPointerLeave: (event) => {
-            if (hoverable(event)) scheduleClose()
+            if (!hoverable(event)) return
+            panelRef.pointerInside = false
+            scheduleClose()
           },
           onFocus: onTriggerFocus,
           onBlur: (event) => {
@@ -3974,7 +4225,7 @@ window.__ModuleLoader__.load({
             onPointerDown: onSwitchPointerDown,
             onPointerMove: onSwitchPointerMove,
             onPointerUp: endSwitchDrag,
-            onPointerCancel: endSwitchDrag,
+            onPointerCancel: cancelSwitchDrag,
             onKeyDown: onSwitchKeyDown,
           },
           h('span', {
@@ -4437,13 +4688,26 @@ window.__ModuleLoader__.load({
                   ref: panelRef,
                   id: panelId,
                   role: 'dialog',
+                  'aria-modal': 'true',
+                  tabIndex: -1,
                   'aria-label': `${name}详情`,
                   className: 'dsh-tb-panel',
                   onPointerEnter: (event) => {
+                    panelRef.pointerInside = true
                     if (hoverable(event)) cancelClose()
                   },
                   onPointerLeave: (event) => {
-                    if (hoverable(event)) scheduleClose()
+                    if (!hoverable(event)) return
+                    panelRef.pointerInside = false
+                    scheduleClose()
+                  },
+                  onPointerDown: (event) => {
+                    cancelClose()
+                    const target = event?.target
+                    const anchor = typeof target?.closest === 'function'
+                      ? target.closest('.dsh-tb-price,.dsh-tb-pricing-label,.dsh-tb-avg')
+                      : null
+                    if (tip !== null && anchor === null) hideTip()
                   },
                   onScroll: () => {
                     if (tip !== null) hideTip()

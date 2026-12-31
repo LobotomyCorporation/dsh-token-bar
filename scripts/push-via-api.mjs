@@ -228,7 +228,6 @@ if (remoteTip === null) {
   console.log(`moved ${ref}: ${remoteTip.slice(0, 7)} -> ${headRemote.slice(0, 7)}${orphaned.length > 0 ? ' (forced)' : ''}`)
 }
 
-ghCall('PATCH', `repos/${repo}`, { default_branch: ref })
 console.log(
   `pushed ${sent.commit} new commits (${sent.reused} reused), ${sent.tree} trees, ${sent.blob} blobs to ${repo}#${ref}`,
 )

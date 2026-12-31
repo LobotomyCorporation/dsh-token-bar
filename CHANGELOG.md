@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1
+
+Released 2026-12-31. Full audit of pricing, costing and panel interaction,
+with a rewritten cost/pricing guide and a mainstream-only README price list.
+
+- **Per-model peak/off-peak schedules.** DeepSeek V4 Pro and V4.1 Flash keep their Beijing workday schedule (09:00–12:00 and 14:00–18:00, Chinese public holidays excluded). ERNIE 5.5 Flash Preview now uses its official every-day schedule: 08:00–22:00 is peak, 22:00–08:00 is off-peak, and weekends/holidays follow the same daily windows. Other models stay on standard pricing. Tooltips name each model’s actual windows instead of assuming DeepSeek’s workday rule.
+- **Correct cache pricing fallbacks.** Runtime rates now look up a sibling 5-minute cache tier for `standard-*` and `cn-std-b*` primary tiers, so Claude Haiku cache writes and Qwen cache reads/writes use the published cache prices instead of zero or the ordinary input rate. When a tier’s notes say cache writes are billed as ordinary/uncached input (DeepSeek, Doubao), writes follow the corresponding input rate; otherwise an unpublished write price is zero. DeepSeek peak/off-peak input rates flow into its cache-write estimate.
+- **Only real standard tiers are shipped.** The “first tier” fallback was removed: retired or Batch-only records such as `hy4-preview` no longer leak into runtime pricing as standard rates. 127 of 128 catalog models are priced in the panel. Scheduling definitions are validated; an invalid one fails fast.
+- **Price index hardening.** Canonical ids and aliases are normalized and checked for collisions at load time. Four aliases containing whitespace were removed because they could never match. Non-standard Batch, long-context, regional, Fast/Flex/Priority and longer-TTL tiers remain documented in `pricing.json` but are not auto-applied to ordinary usage.
+- **Panel interaction and accessibility fixes.** Focus now enters the dialog and Tab cycles through its visible controls with Escape returning to the trigger; clicking non-focusable panel content no longer closes it; touch pricing tooltips toggle on tap; keyboard tooltips no longer disappear when the pointer enters; a cancelled or off-switch pointer drag can no longer get stuck or commit the opposite mode; preferences pushed by another tab update mounted strips via `storage` events (invalid values ignored, nothing written back). Small help, price, average-price and switch targets gained larger touch hit areas.
+- **README pricing guide rewritten.** Both READMEs now explain the official-price-only data set (14 vendors, 128 models, 862 tiers; Meta has no verifiable first-party token price), where the full data lives, how featured models are selected, per-model peak/off-peak rules, the billing clock and holiday coverage, fixed display currencies and first-use derivation, preference memory, cache/alias accounting, and remaining estimates. The generated tables now list only 37 featured mainstream models (20 CNY + 17 USD) sorted by release date; all records remain in `pricing.json`, and every standard-priced model remains in `PRICE_TABLES`.
+- **Tests.** Added regressions for pointer cancellation, cross-tab preference sync, cache-write/read fallback records, DeepSeek and ERNIE peak windows, retired-tier exclusion, featured table counts and price-index validation. The Playwright browser audit (F1–F8) passed against the built panel; `npm run check` and `npm test` pass.
+
 ## 1.0.0
 
 Released 2026-12-31. First stable release, bundling the native capsule hover,

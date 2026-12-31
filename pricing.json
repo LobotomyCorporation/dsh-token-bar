@@ -12,7 +12,10 @@
     "rates 字段为每百万 token 的官方原生币种价格（input 输入、cacheRead 缓存读取、cacheWrite 缓存写入、output 输出）；null 表示官方未公布该档位该字段价格，不表示免费。",
     "速度/服务档位（standard、batch、flex、fast、priority、long-context、background、regional、cache-5m、cache-1h、peak/offpeak 等）在 tiers 中逐条列出，tier.condition 与 notes 写明适用条件。",
     "releaseDate 为 null 表示官方未给出具体日期；status=current 表示目前仍在官方价目表/路由中，retired 仅用于官方仍保留价格但已停售的模型。",
-    "官方来源、发布日期来源、上下文窗口与未核实项分别记录在每个模型的 source/releaseDateSource/contextWindow 及顶层 gaps；抓取与核对日期为 2026-12-31。"
+    "官方来源、发布日期来源、上下文窗口与未核实项分别记录在每个模型的 source/releaseDateSource/contextWindow 及顶层 gaps；抓取与核对日期为 2026-12-31。",
+    "featured=true 表示 README 定价表展示的主流模型；完整收录仍在 pricing.json 与 PRICE_TABLES 中。",
+    "cacheWrite=null 且对应档位 notes 明确写为“按普通/未命中输入价计费”时，运行时按该档 input 价格计算缓存写入；其余 null 表示未公布单独写价，运行时不计写费。",
+    "peakSchedule 为分模型峰谷规则（北京时间，分钟区间左闭右开）：days=workdays 仅工作日且按 holidays=china 排除法定节假日；days=daily 每天生效。"
   ],
   "gaps": [
     "[openai] 发布日无法核实故未纳入 models（附官方价）：gpt-5.5-cyber-preview（Specialized Standard 短上下文 input $12.50 / output $75 / 缓存读 $1.25，30m/12h 写入为 \"-\"，长上下文为 \"-\"）与 gpt-rosalind-discovery（input $5 / output $25 / 缓存读 $0.50，无写入价，长上下文为 \"-\"）；两者均为受限访问模型，官方未给出发布日。",
@@ -406,7 +409,6 @@
         {
           "id": "glm-4.7-flash",
           "name": "智谱 GLM-4.7-Flash",
-          "aliases": [],
           "releaseDate": "2026-01-19",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -445,7 +447,6 @@
         {
           "id": "glm-5",
           "name": "智谱 GLM-5",
-          "aliases": [],
           "releaseDate": "2026-02-12",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -1192,7 +1193,6 @@
         {
           "id": "qwen3.5-122b-a10b",
           "name": "通义千问 Qwen3.5-122B-A10B",
-          "aliases": [],
           "releaseDate": "2026-02-23",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -1243,7 +1243,6 @@
         {
           "id": "qwen3.5-27b",
           "name": "通义千问 Qwen3.5-27B",
-          "aliases": [],
           "releaseDate": "2026-02-23",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -1294,7 +1293,6 @@
         {
           "id": "qwen3.5-35b-a3b",
           "name": "通义千问 Qwen3.5-35B-A3B",
-          "aliases": [],
           "releaseDate": "2026-02-23",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -1345,7 +1343,6 @@
         {
           "id": "qwen3.5-397b-a17b",
           "name": "通义千问 Qwen3.5-397B-A17B",
-          "aliases": [],
           "releaseDate": "2026-02-23",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -1593,7 +1590,6 @@
         {
           "id": "glm-5-turbo",
           "name": "智谱 GLM-5-Turbo",
-          "aliases": [],
           "releaseDate": "2026-03-15",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -1656,7 +1652,6 @@
         {
           "id": "minimax-m2.7",
           "name": "MiniMax-M2.7",
-          "aliases": [],
           "releaseDate": "2026-03-18",
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "retired",
@@ -1682,7 +1677,6 @@
         {
           "id": "minimax-m2.7-highspeed",
           "name": "MiniMax-M2.7-highspeed",
-          "aliases": [],
           "releaseDate": "2026-03-18",
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "retired",
@@ -1845,7 +1839,6 @@
         {
           "id": "glm-5.1",
           "name": "智谱 GLM-5.1",
-          "aliases": [],
           "releaseDate": "2026-04-07",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -1908,7 +1901,6 @@
         {
           "id": "qwen3.6-35b-a3b",
           "name": "通义千问 Qwen3.6-35B-A3B",
-          "aliases": [],
           "releaseDate": "2026-04-16",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -2108,7 +2100,6 @@
         {
           "id": "kimi-k2.6",
           "name": "Kimi K2.6",
-          "aliases": [],
           "releaseDate": "2026-04-20",
           "releaseDateSource": "https://www.kimi.com/en/blog/kimi-k2-6",
           "status": "current",
@@ -2146,7 +2137,6 @@
         {
           "id": "qwen3.6-27b",
           "name": "通义千问 Qwen3.6-27B",
-          "aliases": [],
           "releaseDate": "2026-04-22",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -2185,7 +2175,6 @@
         {
           "id": "deepseek-v4-pro",
           "name": "DeepSeek V4 Pro",
-          "aliases": [],
           "releaseDate": "2026-04-24",
           "releaseDateSource": "https://api-docs.deepseek.com/zh-cn/news/news260424/",
           "status": "current",
@@ -2218,12 +2207,26 @@
             }
           ],
           "notes": "V4 预览版于 2026-04-24 上线（deepseek-v4-pro）；V4-Pro 正式版（DeepSeek-V4-Pro-0813）于 2026-08-13 上线，峰谷定价自 2026-08-17 00:00 起生效。2026-09-10 公告改为继续提供 V4 Pro API、计费方式不变。不支持图像理解；1M 上下文、最大输出 384K。",
-          "vendorId": "deepseek"
+          "vendorId": "deepseek",
+          "featured": true,
+          "peakSchedule": {
+            "days": "workdays",
+            "windows": [
+              [
+                540,
+                720
+              ],
+              [
+                840,
+                1080
+              ]
+            ],
+            "holidays": "china"
+          }
         },
         {
           "id": "ernie-5.1",
           "name": "ERNIE 5.1",
-          "aliases": [],
           "releaseDate": "2026-05-09",
           "releaseDateSource": "https://ernie.baidu.com/zh/research/posts/ernie-5.1-0508-release/",
           "status": "current",
@@ -2256,7 +2259,8 @@
             }
           ],
           "notes": "价格页模型名 ERNIE 5.1、版本 ERNIE-5.1，模型列表调用参数 ernie-5.1。128K 上下文、最大输入 119K、最大输出 64K。官方中英文产品动态页均标注 2026年5月9日（URL slug 0508），正文称“今天，文心 5.1 正式上线”。官方千帆AI应用开发者中心价格页（2026-12-15，单位元/千 tokens：0.004/0.018、0.006/0.022）折算后与主价格页一致。",
-          "vendorId": "baidu"
+          "vendorId": "baidu",
+          "featured": true
         },
         {
           "id": "qwen3.7-max",
@@ -2532,14 +2536,12 @@
           ],
           "notes": "思考/非思考同价（输出单价 8/24 为思考+回答总输出）。定价页显示北京原价并标注“限时 8 折”（折后 1.6/6.4 与 4.8/19.2），此处记录原价。快照 qwen3.7-plus-2026-05-26 同原价、无折扣标注。国际/美国/日本部署按两档计费（≤256K、256K–1M）。",
           "nameEn": "Qwen3.7-Plus",
-          "vendorId": "alibaba"
+          "vendorId": "alibaba",
+          "featured": true
         },
         {
           "id": "minimax-m3",
           "name": "MiniMax-M3",
-          "aliases": [
-            "minimax m3"
-          ],
           "releaseDate": "2026-06-01",
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "current",
@@ -2601,7 +2603,6 @@
         {
           "id": "glm-5.2",
           "name": "智谱 GLM-5.2",
-          "aliases": [],
           "releaseDate": "2026-06-16",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -2688,7 +2689,8 @@
             }
           ],
           "notes": "价格为火山方舟 cn-beijing 按量后付费刊例价（人民币元/百万 tokens），不含资源包/TPM 保障包/订阅套餐。 2026-06-23 Seed 2.1 发布并同步上线方舟（260628 版本）；当前主版本 260915 上下文升至 1024K、最大输入 1024K、最大输出 256K（早期 260628 为 256K）。无音频输入价；官方未列低延迟档；无缓存写入费、按存储时长计费。",
-          "vendorId": "doubao"
+          "vendorId": "doubao",
+          "featured": true
         },
         {
           "id": "doubao-seed-2-1-turbo",
@@ -2757,7 +2759,6 @@
         {
           "id": "doubao-seed-evolving",
           "name": "Doubao-Seed-Evolving",
-          "aliases": [],
           "releaseDate": "2026-06-23",
           "releaseDateSource": "https://seed.bytedance.com/zh/blog/seed2-1-officially-released-advancing-ai-productivity",
           "status": "current",
@@ -2783,7 +2784,6 @@
         {
           "id": "hy3",
           "name": "Hy3",
-          "aliases": [],
           "releaseDate": "2026-07-06",
           "releaseDateSource": "https://www.tencent.com/zh-cn/tencent-hunyuan-officially-releases-hy3-advancing-agent-capabilities-and-deeper-product-integration/",
           "status": "retired",
@@ -2821,7 +2821,6 @@
         {
           "id": "kimi-k3",
           "name": "Kimi K3",
-          "aliases": [],
           "releaseDate": "2026-07-17",
           "releaseDateSource": "https://www.kimi.com/news/kimi-k3",
           "status": "current",
@@ -2902,7 +2901,8 @@
             }
           ],
           "notes": "上一代旗舰，2026-07-17 上线，2.8 万亿参数、原生视觉理解、1M 上下文；不按上下文长度分段，无峰谷分时价；Batch 自 2026年10月起支持。",
-          "vendorId": "moonshot"
+          "vendorId": "moonshot",
+          "featured": true
         },
         {
           "id": "qwen3.7-flash",
@@ -3225,12 +3225,12 @@
           ],
           "notes": "主调用 ID qwen3.8-max 的功能等同快照 qwen3.8-max-0902。官方定价页单列 qwen3.8-max-0902：12/36，含缓存，但未标 Batch（模型文档中主 ID 支持 Batch File）；快照与别名登记为别名。上下文 100 万，最大输入 991,808，最大输出 131,072。",
           "nameEn": "Qwen3.8-Max",
-          "vendorId": "alibaba"
+          "vendorId": "alibaba",
+          "featured": true
         },
         {
           "id": "qwen3.8-2.4t-a95b",
           "name": "通义千问 Qwen3.8-2.4T-A95B",
-          "aliases": [],
           "releaseDate": "2026-08-12",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -3281,7 +3281,6 @@
         {
           "id": "qwen3.8-27b",
           "name": "通义千问 Qwen3.8-27B",
-          "aliases": [],
           "releaseDate": "2026-08-17",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -3332,7 +3331,6 @@
         {
           "id": "glm-5.3",
           "name": "智谱 GLM-5.3",
-          "aliases": [],
           "releaseDate": "2026-08-19",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -3371,7 +3369,6 @@
         {
           "id": "qwen3.8-flash",
           "name": "通义千问 Qwen3.8-Flash",
-          "aliases": [],
           "releaseDate": "2026-08-26",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -3477,12 +3474,12 @@
           ],
           "notes": "上下文 100 万。定价页含限时优惠提示，此处为模型文档原价；新加坡/法兰克福/美国/香港部署均为 1.094/3.427（官方标注国际/欧盟/美国/中国香港价）。",
           "nameEn": "Qwen3.8-Flash",
-          "vendorId": "alibaba"
+          "vendorId": "alibaba",
+          "featured": true
         },
         {
           "id": "glm-5.3-flash",
           "name": "智谱 GLM-5.3-Flash",
-          "aliases": [],
           "releaseDate": "2026-08-26",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -3516,12 +3513,12 @@
           ],
           "notes": "2026-08-26 上线。原生多模态（图片/视频/文件/文本输入，文本输出），总参 320B 激活 18B。2026-11-24 至 2027-01-31 活动期间 GLM Coding Plan 抵扣系数 50%（订阅套餐优惠，不计入 API 价格）。缓存存储限时免费。",
           "nameEn": "Zhipu GLM-5.3-Flash",
-          "vendorId": "zhipu"
+          "vendorId": "zhipu",
+          "featured": true
         },
         {
           "id": "hy4-preview",
           "name": "Hy4 preview",
-          "aliases": [],
           "releaseDate": "2026-08-28",
           "releaseDateSource": "https://hy.tencent.ai/research/hy4-preview",
           "status": "retired",
@@ -3584,7 +3581,22 @@
             }
           ],
           "notes": "2026-09-10 发布 DeepSeek-V4.1-Flash（API 模型名改为 deepseek-flash）；2026-10-17 更新至 V4.1-Flash-1017、2026-12-14 更新至 V4.1-Flash-1214，官方均说明价格不变。支持非思考/思考模式与图像理解，1M 上下文、最大输出 384K。旧模型名 deepseek-v4-flash、deepseek-v4-flash-vision-exp 仍可调用，但请求由 V4.1-Flash-1214 提供服务并按本 Flash 价格计费。",
-          "vendorId": "deepseek"
+          "vendorId": "deepseek",
+          "featured": true,
+          "peakSchedule": {
+            "days": "workdays",
+            "windows": [
+              [
+                540,
+                720
+              ],
+              [
+                840,
+                1080
+              ]
+            ],
+            "holidays": "china"
+          }
         },
         {
           "id": "doubao-seed-2-1-lite",
@@ -3648,14 +3660,12 @@
             }
           ],
           "notes": "价格为火山方舟 cn-beijing 按量后付费刊例价（人民币元/百万 tokens），不含资源包/TPM 保障包/订阅套餐。 2026-09-15 新发布（260915）；全模态（文本/视觉/音频），上下文 1024K、最大输入 1024K、最大输出 256K。低延迟档输入/缓存/输出约为常规 2 倍（低延迟表值直接采用）。",
-          "vendorId": "doubao"
+          "vendorId": "doubao",
+          "featured": true
         },
         {
           "id": "minimax-m3.1-flash",
           "name": "MiniMax-M3.1-Flash",
-          "aliases": [
-            "minimax m3.1 flash"
-          ],
           "releaseDate": "2026-10-19",
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "current",
@@ -3676,12 +3686,12 @@
             }
           ],
           "notes": "原生多模态 Frontier Coding 模型，1M 上下文，最大输出 256K，思考深度可调，输出 200+ TPS。官方计费示例：(新增输入×1 + 缓存命中×0.10 + 输出×4)/1,000,000。",
-          "vendorId": "minimax"
+          "vendorId": "minimax",
+          "featured": true
         },
         {
           "id": "kimi-k3.1-pro",
           "name": "Kimi K3.1 Pro",
-          "aliases": [],
           "releaseDate": "2026-10-24",
           "releaseDateSource": "https://www.kimi.com/news/kimi-k3-1-pro",
           "status": "current",
@@ -3762,12 +3772,12 @@
             }
           ],
           "notes": "K3.1 系列首个模型，2026-10-24 发布，3 万亿级参数，1M 上下文，支持视觉输入；不按上下文长度分段，无峰谷分时价。",
-          "vendorId": "moonshot"
+          "vendorId": "moonshot",
+          "featured": true
         },
         {
           "id": "kimi-k3.1-pro-highspeed",
           "name": "Kimi K3.1 Pro Highspeed",
-          "aliases": [],
           "releaseDate": "2026-10-24",
           "releaseDateSource": "https://www.kimi.com/news/kimi-k3-1-pro",
           "status": "current",
@@ -3817,7 +3827,6 @@
         {
           "id": "hy4",
           "name": "Hy4",
-          "aliases": [],
           "releaseDate": "2026-11-04",
           "releaseDateSource": "https://www.tencent.com/zh-cn/tencent-launches-hy4-joining-the-ranks-of-the-worlds-leading-open-source-ai-models/",
           "status": "current",
@@ -3862,12 +3871,12 @@
             }
           ],
           "notes": "2026-11-04 发布，770B 总参数/49B 激活，1M 上下文/最大输入 960K/最大输出 64K，支持深度思考、结构化输出、Function Calling、Cache、图片理解。原限时 5 折至 2026-12-31，价格页页首注明延长至 2027-03-31 23:59:59。",
-          "vendorId": "tencent"
+          "vendorId": "tencent",
+          "featured": true
         },
         {
           "id": "ernie-5.5-flash-preview",
           "name": "ERNIE 5.5 Flash Preview",
-          "aliases": [],
           "releaseDate": "2026-11-11",
           "releaseDateSource": "https://ernie.baidu.com/zh/release/ernie-5-5-flash-preview/",
           "status": "current",
@@ -3900,7 +3909,18 @@
             }
           ],
           "notes": "官方价格页模型名 ERNIE-5.5-Flash，版本/API 模型名 ERNIE-5.5-Flash-Preview（模型列表调用参数 ernie-5.5-flash-preview）。2026-11-11 发布并在千帆上线；1M 上下文、最大输入 1M、最大输出 1M（新品页称默认输出 64K）；280B 总参数/14B 激活。2026-11-12 至 2026-11-30 23:59:59 限时 5 折（高峰 1/0.1/4，空闲 0.5/0.05/2），已到期，现按原价。缓存写入未公布；批量无价。",
-          "vendorId": "baidu"
+          "vendorId": "baidu",
+          "featured": true,
+          "peakSchedule": {
+            "days": "daily",
+            "windows": [
+              [
+                480,
+                1320
+              ]
+            ],
+            "holidays": "none"
+          }
         },
         {
           "id": "ernie-light-dt-1.0",
@@ -3933,7 +3953,6 @@
         {
           "id": "qwen4-max",
           "name": "通义千问 Qwen4-Max",
-          "aliases": [],
           "releaseDate": "2026-11-16",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -4027,12 +4046,12 @@
           ],
           "notes": "2026-11-16 正式发布（preview 2026-11-11，11-25 下线）。Qwen4 系列显式缓存按公式：5m 创建=输入单价125%=12.5，1h 创建=200%=20；读取缓存官方写“见模型定价”，上下文缓存页口径为输入单价20%（隐式与显式读取同按该折扣），故 cacheRead=2。Batch File/ Batch Chat 见官方模型文档。",
           "nameEn": "Qwen4-Max",
-          "vendorId": "alibaba"
+          "vendorId": "alibaba",
+          "featured": true
         },
         {
           "id": "glm-5.4",
           "name": "智谱 GLM-5.4",
-          "aliases": [],
           "releaseDate": "2026-11-23",
           "releaseDateSource": "https://docs.bigmodel.cn/cn/update/new-releases",
           "status": "current",
@@ -4066,7 +4085,8 @@
           ],
           "notes": "2026-11-23 新一代旗舰模型上线，2026-12-02 模型 API 上线（OpenAI Chat Completion / Response、Anthropic Message）。原生图像/视频/文件/文本输入，输出为文本；Loop Transformer 架构，标准 API 端点默认开启保留式思考。缓存存储限时免费。",
           "nameEn": "Zhipu GLM-5.4",
-          "vendorId": "zhipu"
+          "vendorId": "zhipu",
+          "featured": true
         },
         {
           "id": "hy-mt3-lite",
@@ -4155,9 +4175,6 @@
         {
           "id": "minimax-m4",
           "name": "MiniMax-M4",
-          "aliases": [
-            "minimax m4"
-          ],
           "releaseDate": "2026-12-03",
           "releaseDateSource": "https://www.minimax.cn/blog/m4",
           "status": "current",
@@ -4178,12 +4195,12 @@
             }
           ],
           "notes": "2.74T 总参数、66B 激活的原生多模态旗舰模型，支持文本/图片/视频输入，1M 上下文，最大输出 256K，强制 adaptive 思考（effort 可调）。国际站有 US Hosting 区域加价档（USD），本文件只收人民币国内按量价。",
-          "vendorId": "minimax"
+          "vendorId": "minimax",
+          "featured": true
         },
         {
           "id": "qwen4-35b-a3b",
           "name": "通义千问 Qwen4-35B-A3B",
-          "aliases": [],
           "releaseDate": "2026-12-04",
           "releaseDateSource": "https://help.aliyun.com/zh/model-studio/newly-released-models",
           "status": "current",
@@ -4321,14 +4338,12 @@
             }
           ],
           "notes": "价格为火山方舟 cn-beijing 按量后付费刊例价（人民币元/百万 tokens），不含资源包/TPM 保障包/订阅套餐。 2026-12-15 新发布（261215）；上下文 1024K、最大输入 1024K、最大输出 256K；常规价与 Seed-Evolving 相同。支持常规/低优/批量，官方未列低延迟档。",
-          "vendorId": "doubao"
+          "vendorId": "doubao",
+          "featured": true
         },
         {
           "id": "hy4-flash",
           "name": "Hy4.1 flash",
-          "aliases": [
-            "hy4 flash"
-          ],
           "releaseDate": "2026-12-24",
           "releaseDateSource": "https://mp.weixin.qq.com/s/ZnBUBrqW7HYNx5DiYKc2cg",
           "status": "current",
@@ -4349,12 +4364,12 @@
             }
           ],
           "notes": "官方价格页模型名 Hy4.1 flash，API model=hy4-flash。官方 TokenHub 产品页说明“Hy4 flash 模型静默升级为 Hy4.1 flash”；同 ID 前代 Hy4 flash 于 2026-11-16 发布、同价 0.5/2/0.02（2026-11-30 前曾限时 5 折），故本表只列当前 Hy4.1 flash，releaseDate=2026-12-24。1M 上下文/最大输入 960K/最大输出 64K；支持深度思考（保留式思考）、结构化输出、Function Calling、Cache、图片理解。",
-          "vendorId": "tencent"
+          "vendorId": "tencent",
+          "featured": true
         },
         {
           "id": "kimi-k3.2-flash",
           "name": "Kimi K3.2 Flash",
-          "aliases": [],
           "releaseDate": "2026-12-25",
           "releaseDateSource": "https://www.kimi.com/news/kimi-k3-2-flash",
           "status": "current",
@@ -4399,12 +4414,12 @@
             }
           ],
           "notes": "Kimi 首个 Flash 模型，2026-12-25 上线；1,048,576 tokens 上下文，原生图片/视频输入；不支持 Batch API（批量定价表未列）；无 highspeed 版本；无峰谷分时价。",
-          "vendorId": "moonshot"
+          "vendorId": "moonshot",
+          "featured": true
         },
         {
           "id": "kimi-k2.7-code",
           "name": "Kimi K2.7 Code",
-          "aliases": [],
           "releaseDate": null,
           "releaseDateSource": "https://platform.kimi.com/docs/changelog/index",
           "status": "current",
@@ -4442,7 +4457,6 @@
         {
           "id": "kimi-k2.7-code-highspeed",
           "name": "Kimi K2.7 Code Highspeed",
-          "aliases": [],
           "releaseDate": null,
           "releaseDateSource": "https://platform.kimi.com/docs/changelog/index",
           "status": "current",
@@ -4468,7 +4482,6 @@
         {
           "id": "minimax-m2.5",
           "name": "MiniMax-M2.5",
-          "aliases": [],
           "releaseDate": null,
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "retired",
@@ -4494,7 +4507,6 @@
         {
           "id": "minimax-m2.5-highspeed",
           "name": "MiniMax-M2.5-highspeed",
-          "aliases": [],
           "releaseDate": null,
           "releaseDateSource": "https://platform.minimax.cn/docs/release-notes/models",
           "status": "retired",
@@ -4520,7 +4532,6 @@
         {
           "id": "minimax-m4-highspeed",
           "name": "MiniMax-M4-Highspeed",
-          "aliases": [],
           "releaseDate": null,
           "releaseDateSource": null,
           "status": "current",
@@ -4554,7 +4565,6 @@
         {
           "id": "gpt-5.2-codex",
           "name": "GPT-5.2-Codex",
-          "aliases": [],
           "releaseDate": "2026-01-14",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "retired",
@@ -4580,7 +4590,6 @@
         {
           "id": "claude-opus-4-6",
           "name": "Claude Opus 4.6",
-          "aliases": [],
           "releaseDate": "2026-02-05",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
           "status": "current",
@@ -4702,7 +4711,6 @@
         {
           "id": "claude-sonnet-4-6",
           "name": "Claude Sonnet 4.6",
-          "aliases": [],
           "releaseDate": "2026-02-17",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
           "status": "current",
@@ -4936,7 +4944,6 @@
         {
           "id": "gpt-5.3-codex",
           "name": "GPT-5.3-Codex",
-          "aliases": [],
           "releaseDate": "2026-02-24",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -4969,7 +4976,8 @@
             }
           ],
           "notes": "2026-02-24 官方 changelog 发布。官方模型页标注 Deprecated（仍列价、仍可调用，非 Shut down）；Responses API only；支持 Standard 与 Fast（全上下文单一价），官方未列 Batch/Flex/长上下文档；无缓存写入价。",
-          "vendorId": "openai"
+          "vendorId": "openai",
+          "featured": true
         },
         {
           "id": "gpt-5.4",
@@ -5571,7 +5579,8 @@
             }
           ],
           "notes": "官方定价页记录：slug mistral-small-4-0-26-03，v26.03，GA，releasedAt 2026-03-16；contextWindow 256,000。标准价 $0.15/$0.60；官方价目表缓存输入列显示 “-”，按官方 Prompt caching 文档默认 10% 规则计算 cacheRead=$0.015，其余档位按官方倍率推算并在档位 notes 写明。",
-          "vendorId": "mistral"
+          "vendorId": "mistral",
+          "featured": true
         },
         {
           "id": "gpt-5.4-mini",
@@ -5716,7 +5725,6 @@
         {
           "id": "claude-opus-4-7",
           "name": "Claude Opus 4.7",
-          "aliases": [],
           "releaseDate": "2026-04-16",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
           "status": "current",
@@ -6210,12 +6218,12 @@
             }
           ],
           "notes": "1M 上下文；prompt ≥200K 整单按长上下文档。官方新闻未单列 4.3 发布日，2026-04-30 取官方模型页在售状态及第三方目录一致的 API 上线日；官方 Bedrock 新闻（2026-06-17）确认 4.3 上 Bedrock。",
-          "vendorId": "xai"
+          "vendorId": "xai",
+          "featured": true
         },
         {
           "id": "gemini-3.1-flash-lite",
           "name": "Gemini 3.1 Flash-Lite",
-          "aliases": [],
           "releaseDate": "2026-05-07",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -6277,7 +6285,6 @@
         {
           "id": "claude-opus-4-8",
           "name": "Claude Opus 4.8",
-          "aliases": [],
           "releaseDate": "2026-05-28",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
           "status": "current",
@@ -6399,7 +6406,6 @@
         {
           "id": "claude-fable-5",
           "name": "Claude Fable 5",
-          "aliases": [],
           "releaseDate": "2026-06-09",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/fable-5/overview",
           "status": "current",
@@ -6521,7 +6527,6 @@
         {
           "id": "claude-mythos-5",
           "name": "Claude Mythos 5",
-          "aliases": [],
           "releaseDate": "2026-06-09",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/mythos-5/overview",
           "status": "current",
@@ -6643,7 +6648,6 @@
         {
           "id": "claude-sonnet-5",
           "name": "Claude Sonnet 5",
-          "aliases": [],
           "releaseDate": "2026-06-30",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
           "status": "current",
@@ -6765,7 +6769,6 @@
         {
           "id": "gpt-5.6-luna",
           "name": "GPT-5.6 Luna",
-          "aliases": [],
           "releaseDate": "2026-07-09",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -6995,7 +6998,6 @@
         {
           "id": "gpt-5.6-sol",
           "name": "GPT-5.6 Sol",
-          "aliases": [],
           "releaseDate": "2026-07-09",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -7225,7 +7227,6 @@
         {
           "id": "gpt-5.6-terra",
           "name": "GPT-5.6 Terra",
-          "aliases": [],
           "releaseDate": "2026-07-09",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -7539,12 +7540,12 @@
             }
           ],
           "notes": "官方新闻页日期 2026-07-16；API release notes 另载 7 月 8 日上线、7 月 17 日 EU 可用。500K 上下文；prompt ≥200K 整单按长上下文档。官方未公布美国区域端点价（目前仅 4.7/4.6）。",
-          "vendorId": "xai"
+          "vendorId": "xai",
+          "featured": true
         },
         {
           "id": "gemini-3.5-flash-lite",
           "name": "Gemini 3.5 Flash-Lite",
-          "aliases": [],
           "releaseDate": "2026-07-21",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -7606,7 +7607,6 @@
         {
           "id": "gemini-3.6-flash",
           "name": "Gemini 3.6 Flash",
-          "aliases": [],
           "releaseDate": "2026-07-21",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -7668,7 +7668,6 @@
         {
           "id": "claude-opus-5",
           "name": "Claude Opus 5",
-          "aliases": [],
           "releaseDate": "2026-07-24",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-5/overview",
           "status": "current",
@@ -7826,7 +7825,6 @@
         {
           "id": "gpt-5.6-cyber",
           "name": "GPT-5.6 Cyber",
-          "aliases": [],
           "releaseDate": "2026-08-07",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -7976,7 +7974,6 @@
         {
           "id": "gemini-3.7-flash",
           "name": "Gemini 3.7 Flash",
-          "aliases": [],
           "releaseDate": "2026-08-13",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "retired",
@@ -8038,7 +8035,6 @@
         {
           "id": "claude-fable-5-1",
           "name": "Claude Fable 5.1",
-          "aliases": [],
           "releaseDate": "2026-09-01",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
           "status": "current",
@@ -8160,7 +8156,6 @@
         {
           "id": "claude-mythos-5-1",
           "name": "Claude Mythos 5.1",
-          "aliases": [],
           "releaseDate": "2026-09-01",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
           "status": "current",
@@ -8282,7 +8277,6 @@
         {
           "id": "gemini-3.8-flash",
           "name": "Gemini 3.8 Flash",
-          "aliases": [],
           "releaseDate": "2026-09-02",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -8339,12 +8333,12 @@
             }
           ],
           "notes": "API 模型 ID `gemini-3.8-flash`；2026-09-02 正式可用（GA），官方模型页列 Stable。输入上下文 1,048,576 tokens、最大输出 65,536 tokens。支持 Batch/Flex/Priority。官方定价页对 Standard/Batch/Flex/Priority 均给出“至 2026-12-31”的限时价及 2027-01-01 起的调整价；本表 rates 记录 2026-12-31 当日有效的限时价，调整价写在各档 notes。提供免费档（仅部分服务档）；本表仅记录付费档。",
-          "vendorId": "google"
+          "vendorId": "google",
+          "featured": true
         },
         {
           "id": "gpt-6-astra",
           "name": "GPT-6 Astra",
-          "aliases": [],
           "releaseDate": "2026-09-03",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -8622,7 +8616,6 @@
         {
           "id": "gpt-rosalind-research",
           "name": "GPT-5.5 Rosalind Research",
-          "aliases": [],
           "releaseDate": "2026-09-08",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -8755,12 +8748,12 @@
             }
           ],
           "notes": "官方定价页 2026-12-17 更新。500K 上下文；prompt ≥200K 整单按长上下文档。美国区域端点 1.1× 已公布。Grok 4.7 Fast 仅限 Grok Build 套餐，无公开 API 按 token 价格。",
-          "vendorId": "xai"
+          "vendorId": "xai",
+          "featured": true
         },
         {
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
-          "aliases": [],
           "releaseDate": "2026-09-22",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
           "status": "current",
@@ -8918,7 +8911,6 @@
         {
           "id": "gpt-6-luna",
           "name": "GPT-6 Luna",
-          "aliases": [],
           "releaseDate": "2026-09-22",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -9239,12 +9231,12 @@
             }
           ],
           "notes": "2026-09-22 官方 changelog 发布。支持 Standard/Fast/Batch/Flex；无 Ultrafast 档。",
-          "vendorId": "openai"
+          "vendorId": "openai",
+          "featured": true
         },
         {
           "id": "gpt-6-sol",
           "name": "GPT-6 Sol",
-          "aliases": [],
           "releaseDate": "2026-09-22",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -9474,7 +9466,6 @@
         {
           "id": "claude-sonnet-5-5",
           "name": "Claude Sonnet 5.5",
-          "aliases": [],
           "releaseDate": "2026-09-28",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
           "status": "current",
@@ -9596,7 +9587,6 @@
         {
           "id": "gpt-6.1-sol",
           "name": "GPT-6.1 Sol",
-          "aliases": [],
           "releaseDate": "2026-09-29",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -9947,12 +9937,12 @@
             }
           ],
           "notes": "官方定价页记录：slug mistral-large-4-0，v26.10，GA；contextWindow 1,000,000。标准价 $0.70/$0.07/$2.10（GA 2026-11-05 起调价；此前预览价 $1.36/$0.14/$4.18，Launch 促销 $0.68/$0.07/$2.09 已结束，不采用）。官方记录 releasedAt 2026-10-05T12:00Z，技术文档写 Release Date 2026-10-06，取 2026-10-06。",
-          "vendorId": "mistral"
+          "vendorId": "mistral",
+          "featured": true
         },
         {
           "id": "claude-haiku-5-5",
           "name": "Claude Haiku 5.5",
-          "aliases": [],
           "releaseDate": "2026-10-07",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
           "status": "current",
@@ -10177,12 +10167,12 @@
             }
           ],
           "notes": "Claude Haiku 5.5（API 模型 ID `claude-haiku-5-5`）；官方模型页标记为 Latest，发布于 2026-10-07；1M token 上下文、最大输出 128K。按 prompt 长度分两档：≤100,000 tokens 与 >100,000 tokens；prompt 长度统计全部输入 token（含缓存读取与缓存写入），超阈后单次请求全部输入按高档计费。无 Fast mode。",
-          "vendorId": "anthropic"
+          "vendorId": "anthropic",
+          "featured": true
         },
         {
           "id": "gemini-4-argon",
           "name": "Gemini 4 Argon",
-          "aliases": [],
           "releaseDate": "2026-10-13",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "retired",
@@ -10244,7 +10234,6 @@
         {
           "id": "gpt-6.1-terra",
           "name": "GPT-6.1 Terra",
-          "aliases": [],
           "releaseDate": "2026-10-26",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -10565,12 +10554,12 @@
             }
           ],
           "notes": "2026-10-26 官方 changelog 发布。支持 Standard/Fast/Batch/Flex；无 Ultrafast 档。",
-          "vendorId": "openai"
+          "vendorId": "openai",
+          "featured": true
         },
         {
           "id": "gpt-6-rosalind",
           "name": "GPT-6 Rosalind Research",
-          "aliases": [],
           "releaseDate": "2026-10-30",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -10632,7 +10621,6 @@
         {
           "id": "gpt-6-cyber",
           "name": "GPT-6 Cyber",
-          "aliases": [],
           "releaseDate": "2026-11-05",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -10694,7 +10682,6 @@
         {
           "id": "claude-fable-5-2",
           "name": "Claude Fable 5.2",
-          "aliases": [],
           "releaseDate": "2026-11-09",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
           "status": "current",
@@ -10852,7 +10839,6 @@
         {
           "id": "claude-mythos-5-2",
           "name": "Claude Mythos 5.2",
-          "aliases": [],
           "releaseDate": "2026-11-09",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
           "status": "current",
@@ -11010,7 +10996,6 @@
         {
           "id": "gemini-4-carbon",
           "name": "Gemini Carbon",
-          "aliases": [],
           "releaseDate": "2026-11-10",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -11079,12 +11064,12 @@
             }
           ],
           "notes": "API 模型 ID `gemini-4-carbon`；2026-11-10 正式可用（GA）。统一 1M-token 上下文（1,048,576），默认同步输出上限 65,536 tokens，长解码（long decode）最高 1,048,576 tokens；thinking 等级 low/medium/high。官方：Carbon 不可用免费档；付费档计费含 thinking tokens。贡献者档为邀请制。",
-          "vendorId": "google"
+          "vendorId": "google",
+          "featured": true
         },
         {
           "id": "gemini-4-hydrogen",
           "name": "Gemini Hydrogen",
-          "aliases": [],
           "releaseDate": "2026-11-12",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -11146,7 +11131,6 @@
         {
           "id": "gpt-6.2-astra",
           "name": "GPT-6.2 Astra",
-          "aliases": [],
           "releaseDate": "2026-11-17",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -11472,7 +11456,6 @@
         {
           "id": "gpt-6.2-sol",
           "name": "GPT-6.2 Sol",
-          "aliases": [],
           "releaseDate": "2026-11-17",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -11793,12 +11776,12 @@
             }
           ],
           "notes": "2026-11-17 官方 changelog 发布。支持 Standard/Fast/Batch/Ultrafast；不支持 Flex。Batch 表价仅适用 Batch API。Ultrafast 为促销价。",
-          "vendorId": "openai"
+          "vendorId": "openai",
+          "featured": true
         },
         {
           "id": "gemini-4-neon",
           "name": "Gemini Neon",
-          "aliases": [],
           "releaseDate": "2026-11-18",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -11867,12 +11850,12 @@
             }
           ],
           "notes": "API 模型 ID `gemini-4-neon`；2026-11-18 正式可用（GA）。统一 1M-token 上下文（1,048,576），默认同步输出上限 65,536 tokens，长解码最高 1,048,576 tokens；thinking 等级 low/medium/high/xhigh。官方：Neon 不可用免费档；付费档计费含 thinking tokens。贡献者档为邀请制。",
-          "vendorId": "google"
+          "vendorId": "google",
+          "featured": true
         },
         {
           "id": "gpt-6.3-astra",
           "name": "GPT-6.3 Astra",
-          "aliases": [],
           "releaseDate": "2026-12-11",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",
@@ -12145,7 +12128,8 @@
             }
           ],
           "notes": "2026-12-11 官方 changelog 发布。支持 Standard/Fast/Batch；不支持 Ultrafast 与 Flex。Batch 表价仅适用 Batch API。区域处理与 FedRAMP 同时适用时总溢价 10%。",
-          "vendorId": "openai"
+          "vendorId": "openai",
+          "featured": true
         },
         {
           "id": "mistral-5-flash",
@@ -12302,7 +12286,6 @@
         {
           "id": "gemini-helium",
           "name": "Gemini Helium",
-          "aliases": [],
           "releaseDate": "2026-12-18",
           "releaseDateSource": "https://ai.google.dev/gemini-api/docs/changelog",
           "status": "current",
@@ -12359,12 +12342,12 @@
             }
           ],
           "notes": "API 模型 ID `gemini-helium`；2026-12-18 正式可用（GA）。统一 1M-token 上下文（1,048,576），默认同步输出上限 65,536 tokens，长解码最高 1,048,576 tokens；五个可配置 thinking 等级（minimal/low/medium/high/xhigh）。官方提供免费档（仅部分服务档）；本表仅记录付费档。",
-          "vendorId": "google"
+          "vendorId": "google",
+          "featured": true
         },
         {
           "id": "claude-opus-5-6",
           "name": "Claude Opus 5.6",
-          "aliases": [],
           "releaseDate": "2026-12-21",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
           "status": "current",
@@ -12517,12 +12500,12 @@
             }
           ],
           "notes": "Claude Opus 5.6（API 模型 ID `claude-opus-5-6`）；官方模型页标记为 Latest，发布于 2026-12-21；1M token 上下文、最大输出 128K；支持文本/图像输入、文本输出。支持 Fast mode（最高 2.5 倍输出速度，按 Fast 档计价）。",
-          "vendorId": "anthropic"
+          "vendorId": "anthropic",
+          "featured": true
         },
         {
           "id": "claude-sonnet-5-6",
           "name": "Claude Sonnet 5.6",
-          "aliases": [],
           "releaseDate": "2026-12-21",
           "releaseDateSource": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
           "status": "current",
@@ -12639,12 +12622,12 @@
             }
           ],
           "notes": "Claude Sonnet 5.6（API 模型 ID `claude-sonnet-5-6`）；官方模型页标记为 Latest，发布于 2026-12-21；1M token 上下文、最大输出 128K；支持文本/图像输入、文本输出。",
-          "vendorId": "anthropic"
+          "vendorId": "anthropic",
+          "featured": true
         },
         {
           "id": "gpt-6.2-cyber",
           "name": "GPT-6.2 Cyber",
-          "aliases": [],
           "releaseDate": "2026-12-21",
           "releaseDateSource": "https://developers.openai.com/api/docs/changelog",
           "status": "current",

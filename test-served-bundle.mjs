@@ -85,11 +85,12 @@ const requireStub = (id) => {
 
 // -- Module loader stub ------------------------------------------------------
 let loaded = null
+const windowListeners = new Map()
 globalThis.window = {
   innerWidth: 1440,
   innerHeight: 1000,
-  addEventListener() {},
-  removeEventListener() {},
+  addEventListener(type, listener) { windowListeners.set(type, listener) },
+  removeEventListener(type, listener) { if (windowListeners.get(type) === listener) windowListeners.delete(type) },
   __ModuleLoader__: {
     load({ id, factory }) {
       loaded = { id, exports: factory(requireStub) }
@@ -400,7 +401,8 @@ assert(/\.dsh-tb-panel\{[^}]*width:min\(320px,calc\(100vw - 24px\)\)/.test(css),
 assert(/\.dsh-tb-panel\{[^}]*background:var\(--dsw-specific-menu\)/.test(css), 'popover surface follows the shell menu theme')
 assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-panel\{animation:none\}/.test(css), 'reduced-motion users lose the entry animation')
 assert(/\.dsh-tb-help\{[^}]*width:12px;height:12px;[^}]*font-size:9px/.test(css), 'the help mark is a smaller 12px button')
-assert(/\.dsh-tb-help::before\{content:'';position:absolute;inset:-5px/.test(css), 'the tiny help mark keeps a larger transparent hit area')
+assert(/\.dsh-tb-help::before\{content:'';position:absolute;inset:-6px/.test(css), 'the tiny help mark keeps a 24px transparent hit area')
+assert(/\.dsh-tb-price::before,\.dsh-tb-pricing-label::before,\.dsh-tb-avg::before,\.dsh-tb-switch-btn::before\{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px\}/.test(css), 'short price rows and the switch slider get a 24px-tall transparent hit area')
 assert(/\.dsh-tb-tip\{[^}]*position:fixed;z-index:1300;width:max-content;max-width:min\(260px,calc\(100vw - 16px\)\)[^}]*border-radius:12px;background:var\(--dsw-specific-menu\)/.test(css), 'tooltips are body-portalled fixed surfaces, rounded and themed like the panel')
 assert(/\.dsh-tb-tip\{[^}]*box-shadow:var\(--dsw-elevation-prominent/.test(css), 'the tooltip carries the panel elevation')
 assert(/\.dsh-tb-tip\{[^}]*font-size:12px;font-weight:400;line-height:18px/.test(css), 'tooltip text uses the compact 12px/18px rhythm')
@@ -616,6 +618,14 @@ assert(popState.values[8] === 'token', 'a second click during the animation wins
 const retargeted = renderSeat(messageProps, popState)
 assert(exact(retargeted, 'dsh-tb-switch')[0].props['data-dragging'] === 'false', 'a click keeps transitions enabled to retarget smoothly')
 assert(String(exact(retargeted, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(0% + 0px))', 'the thumb ends on the latest selected option')
+switchEl.props.onPointerDown({ button: 0, pointerId: 9, clientX: 100 })
+switchEl.props.onPointerMove({ pointerId: 9, clientX: 130 })
+assert(popState.values[9].active === true, 'a long drag is active before pointercancel')
+switchEl.props.onPointerCancel({ pointerId: 9, clientX: 0 })
+assert(popState.values[8] === 'token', 'pointercancel keeps the option selected before the drag')
+assert(popState.values[9].active === false, 'pointercancel ends drag mode')
+switchEl.props.onPointerUp({ pointerId: 9, clientX: 130 })
+assert(popState.values[8] === 'token', 'a late pointerup after cancel does not commit the abandoned drag')
 switchEl.props.onPointerDown({ button: 0, pointerId: 8, clientX: 100 })
 switchEl.props.onPointerMove({ clientX: 121 })
 const movingLong = renderSeat(messageProps, popState)
@@ -1396,6 +1406,24 @@ try {
   currencyTree = chooseCurrency(currencyState, currencyTree, 'USD')
   assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'USD' && summaryOf(costViewOf(currencyTree)) === '缓存率=99.7%|总消耗=$0.049|tok/s=371.43|TTFT=2.00s', 'switching back to USD restores the original amounts')
   assert(textOf(exact(costViewOf(currencyTree), 'dsh-tb-note')[0]) === '人民币高峰价 · 固定汇率换算', 'switching back to USD restores the converted estimate note')
+  // Another tab writes preferences: the storage event updates this mounted strip
+  // without a reload, while invalid values are ignored and nothing is written back.
+  const storageListener = windowListeners.get('storage')
+  assert(typeof storageListener === 'function', 'one window storage listener synchronises preferences across tabs')
+  const writesBeforeStorageEvent = storageWrites.length
+  storageListener({ key: currencyStorageKey, newValue: 'AUD' })
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'AUD', 'a storage event for another currency updates the mounted strip')
+  storageListener({ key: currencyStorageKey, newValue: 'NOT-A-CURRENCY' })
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'AUD', 'an invalid cross-tab currency is ignored')
+  storageListener({ key: currencyStorageKey, newValue: 'USD' })
+  storageListener({ key: modeStorageKey, newValue: 'token' })
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(exact(currencyTree, 'dsh-tb-switch-btn')[0].props['aria-checked'] === true, 'a cross-tab view-mode change updates the mounted strip')
+  assert(storageWrites.length === writesBeforeStorageEvent, 'synchronising from another tab never writes preferences back')
+  storageListener({ key: modeStorageKey, newValue: 'cost' })
+  currencyTree = renderSeat(messageProps, currencyState)
 } finally {
   if (hadLocalStorage) window.localStorage = previousLocalStorage
   else delete window.localStorage
@@ -1417,6 +1445,18 @@ const pricedPropsAt = (startTime, extra = {}) => ({
 const costTreeAt = (startTime, extra = {}) => {
   const state = { values: [], cursor: 0, id: ++nextHookId }
   const props = pricedPropsAt(startTime, extra)
+  exact(renderSeat(props, state), 'dsh-tb-root')[0].props.onClick()
+  const open = renderSeat(props, state)
+  exact(open, 'dsh-tb-switch-btn')[1].props.onClick()
+  return { tree: renderSeat(props, state), state, props }
+}
+const costTreeWithUsageAt = (usage, startTime, extra = {}) => {
+  const state = { values: [], cursor: 0, id: ++nextHookId }
+  const props = {
+    messageId: 'msg-1',
+    useChat: (selector) => selector({ timeline: { turns: new Map([[3, turnOf('msg-1', usage, 3, startTime)]]) } }),
+    ...extra,
+  }
   exact(renderSeat(props, state), 'dsh-tb-root')[0].props.onClick()
   const open = renderSeat(props, state)
   exact(open, 'dsh-tb-switch-btn')[1].props.onClick()
@@ -1504,6 +1544,19 @@ const beforeSpringFestival = costTreeAt(Date.parse('2027-02-04T02:00:00Z')) // T
 assert(pricingLabelOf(beforeSpringFestival.tree) === '高峰', 'a normal Thursday before the 2027 Spring Festival is peak')
 const springFestival = costTreeAt(Date.parse('2027-02-08T02:00:00Z')) // Monday inside the 2027 holiday
 assert(pricingLabelOf(springFestival.tree) === '空闲', 'the 2027 Spring Festival holiday is off-peak')
+
+// Baidu ERNIE uses a daily 08:00-22:00 Beijing peak window, not DeepSeek's
+// workday-only schedule. Weekends and public holidays stay peak during the day.
+const ernieUsage = { ...turnUsage, routes: [{ provider: 'baidu', model: 'ernie-5.5-flash-preview' }] }
+const saturdayDaytime = costTreeWithUsageAt(ernieUsage, Date.parse('2026-12-26T02:00:00Z')) // Saturday 10:00 Beijing
+assert(pricingLabelOf(saturdayDaytime.tree) === '高峰', 'ERNIE is peak on a Saturday at 10:00 Beijing')
+assert(pricingLabelOf(costTreeWithUsageAt(ernieUsage, Date.parse('2026-12-25T23:59:00Z')).tree) === '空闲', 'ERNIE is off-peak at 07:59 Beijing before its window opens')
+assert(pricingLabelOf(costTreeWithUsageAt(ernieUsage, Date.parse('2026-12-26T00:00:00Z')).tree) === '高峰', 'ERNIE is peak at 08:00 Beijing when its window opens')
+assert(pricingLabelOf(costTreeWithUsageAt(ernieUsage, Date.parse('2026-12-26T14:00:00Z')).tree) === '空闲', 'ERNIE is off-peak from 22:00 Beijing')
+const nationalHolidayDaytime = costTreeWithUsageAt(ernieUsage, Date.parse('2026-10-01T02:00:00Z')) // Thursday holiday 10:00 Beijing
+assert(pricingLabelOf(nationalHolidayDaytime.tree) === '高峰', 'ERNIE stays peak on a Chinese public holiday during the day')
+assert(exact(saturdayDaytime.tree, 'dsh-tb-pricing-label')[0].props['data-tip'].includes('每天 08:00–22:00（周末与法定节假日不例外）'), 'ERNIE peak tooltip describes its own daily schedule, not DeepSeek workdays')
+assert(exact(costTreeWithUsageAt(ernieUsage, Date.parse('2026-12-26T14:00:00Z')).tree, 'dsh-tb-pricing-label')[0].props['data-tip'].includes('每天 08:00–22:00 以外'), 'ERNIE off-peak tooltip describes its own daily schedule')
 
 // A timestamp outside the checked holiday years is never silently called a
 // normal workday: use peak and label the estimate, with the same rate line.

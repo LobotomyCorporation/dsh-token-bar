@@ -101,157 +101,84 @@ The two definitions differ, so "会话平均统计" may not match DSH's own side
 
 ### Cost and peak/off-peak pricing
 
-The price data lives in [`pricing.json`](pricing.json) at the repository root. Rates are per million tokens, split into CNY and USD tables by each vendor's native currency, and only official first-party prices are included. Every model records its official source, each vendor records its check date (2026-12-31), and every published billing tier (standard, Batch, Flex, Fast, Priority, long context, cache read/write TTL, peak/off-peak, and so on) records its tier name, applicable conditions, rates and notes. `PRICE_TABLES` in `client.js` is generated from this file by `npm run pricing`; do not edit it by hand. The panel uses the data only to estimate the cost of a turn and does not show any value-for-money metrics.
+The price data lives in [`pricing.json`](pricing.json) at the repository root. Rates are per million tokens, split into CNY and USD tables by each vendor's native currency, and only official first-party prices are included. It currently covers 14 vendors, 128 models and 862 billing tiers (CNY 64 models / 263 tiers; USD 64 / 599). Every model records its official source, each vendor records its check date (2026-12-31), each tier records its name, applicable conditions, rates and notes, and unresolved items are listed in `pricing.json`'s `gaps` (104 entries). Meta publishes no verifiable first-party per-token price, so it appears only in the vendor list and known gaps. The panel uses the data only to estimate the cost of the current Turn and does not show any value-for-money metrics.
 
-Coverage is text/reasoning models first released between 2025-12-31 and 2026-12-31 across 14 vendors (Meta publishes no verifiable first-party per-token price, so it appears only in the vendor list and known gaps), including every billing tier the vendor publishes. The model column in the tables below is sorted by release date, oldest first, with models whose exact date is not published at the end. Each model shows one primary tier (the standard tier where available, otherwise the peak tier with a note in parentheses; when standard pricing has several context brackets, the first published standard tier is shown). Full tiers, context windows, release-date sources and known gaps are all in `pricing.json`.
+`PRICE_TABLES` in `client.js` is generated from `pricing.json` by `npm run pricing`; do not edit it by hand. `npm run check` also verifies that the generated rates and both README tables are current. Coverage is text/reasoning models first released between 2025-12-31 and 2026-12-31; the data also keeps Preview, retired and limited tiers still published by the vendor. The panel prices 127 models that have a standard tier or a complete peak/off-peak pair. Models with only legacy Batch or other non-standard tiers and no standard rate (such as Hy4 Preview) are not shipped, so a wrong tier is never applied.
+
+The tables below list mainstream models only (`featured: true`): 20 CNY and 17 USD models. They are sorted by release date, oldest first, with models whose exact date is not published last. Each model shows one primary tier — the standard tier where available, otherwise the peak tier with a note in parentheses; when standard pricing has several context brackets, the first listed standard tier is shown. The rates are the official prices in each vendor's native currency. Full tiers, context windows, release-date sources and known gaps are all in `pricing.json`.
 
 <!-- dsh-pricing-tables:start -->
 **Chinese yuan (CNY) · per million tokens**
 
 | # | Model | Input | Cache read | Output | Cache write (if any) |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 1 | Zhipu GLM-4.7-Flash (2026-01-19) | ¥0.00 | ¥0.00 | ¥0.00 | ¥0.00 |
-| 2 | Zhipu GLM-5 (2026-02-12) | ¥4.00 | ¥1.00 | ¥18.00 | ¥0.00 |
-| 3 | Doubao-Seed-2.0-Code (preview-260215) (2026-02-14) | ¥3.20 | ¥0.64 | ¥16.00 | — |
-| 4 | Doubao-Seed-2.0-lite (2026-02-14) | ¥0.60 | ¥0.12 | ¥3.60 | — |
-| 5 | Doubao-Seed-2.0-mini (2026-02-14) | ¥0.20 | ¥0.04 | ¥2.00 | — |
-| 6 | Doubao-Seed-2.0-pro (2026-02-14) | ¥3.20 | ¥0.64 | ¥16.00 | — |
-| 7 | Qwen3.5-Plus (2026-02-15; Standard · Beijing · input 0–128K) | ¥0.80 | — | ¥4.80 | — |
-| 8 | Qwen3.5-122B-A10B (2026-02-23; Standard · Beijing · input 0–128K) | ¥0.80 | — | ¥6.40 | — |
-| 9 | Qwen3.5-27B (2026-02-23; Standard · Beijing · input 0–128K) | ¥0.60 | — | ¥4.80 | — |
-| 10 | Qwen3.5-35B-A3B (2026-02-23; Standard · Beijing · input 0–128K) | ¥0.40 | — | ¥3.20 | — |
-| 11 | Qwen3.5-397B-A17B (2026-02-23; Standard · Beijing · input 0–128K) | ¥1.20 | — | ¥7.20 | — |
-| 12 | Qwen3.5-Flash (2026-02-23; Standard · Beijing · input 0–128K) | ¥0.20 | — | ¥2.00 | — |
-| 13 | Zhipu GLM-5-Turbo (2026-03-15) | ¥5.00 | ¥1.20 | ¥22.00 | ¥0.00 |
-| 14 | MiniMax-M2.7 (2026-03-18) | ¥2.10 | ¥0.42 | ¥8.40 | ¥2.625 |
-| 15 | MiniMax-M2.7-highspeed (2026-03-18) | ¥4.20 | ¥0.42 | ¥16.80 | ¥2.625 |
-| 16 | Qwen3.6-Plus (2026-04-01; Standard · Beijing · input 0–256K) | ¥2.00 | — | ¥12.00 | — |
-| 17 | Zhipu GLM-5.1 (2026-04-07) | ¥6.00 | ¥1.30 | ¥24.00 | ¥0.00 |
-| 18 | Qwen3.6-35B-A3B (2026-04-16; Standard · Beijing · input 0–256K) | ¥1.80 | — | ¥10.80 | — |
-| 19 | Qwen3.6-Flash (2026-04-16; Standard · Beijing · input 0–256K) | ¥1.20 | — | ¥7.20 | — |
-| 20 | Kimi K2.6 (2026-04-20) | ¥6.50 | ¥1.10 | ¥27.00 | — |
-| 21 | Qwen3.6-27B (2026-04-22; Standard · Beijing · input 0–256K) | ¥3.00 | — | ¥18.00 | — |
-| 22 | DeepSeek V4 Pro (2026-04-24; peak rate) | ¥9.00 | ¥0.30 | ¥27.00 | — |
-| 23 | ERNIE 5.1 (2026-05-09) | ¥4.00 | — | ¥18.00 | — |
-| 24 | Qwen3.7-Max (2026-05-21; Standard · Beijing · input 0–1M) | ¥12.00 | ¥2.40 | ¥36.00 | — |
-| 25 | Qwen3.7-Plus (2026-06-01; Standard · Beijing · input 0–256K) | ¥2.00 | ¥0.40 | ¥8.00 | — |
-| 26 | MiniMax-M3 (2026-06-01) | ¥2.10 | ¥0.42 | ¥8.40 | — |
-| 27 | Zhipu GLM-5.2 (2026-06-16) | ¥8.00 | ¥2.00 | ¥28.00 | ¥0.00 |
-| 28 | Doubao-Seed-2.1-pro (2026-06-23) | ¥6.00 | ¥1.20 | ¥30.00 | — |
-| 29 | Doubao-Seed-2.1-turbo (2026-06-23) | ¥3.00 | ¥0.60 | ¥15.00 | — |
-| 30 | Doubao-Seed-Evolving (2026-06-23) | ¥3.00 | ¥0.15 | ¥15.00 | — |
-| 31 | Hy3 (2026-07-06) | ¥1.00 | ¥0.25 | ¥4.00 | — |
-| 32 | Kimi K3 (2026-07-17) | ¥20.00 | ¥2.00 | ¥100.00 | ¥20.00 |
-| 33 | Qwen3.7-Flash (2026-07-21; Standard · Beijing · input 0–32K) | ¥0.20 | ¥0.04 | ¥0.80 | — |
-| 34 | Qwen3.8-Max (2026-08-02; Standard · Beijing · input 0–1M) | ¥12.00 | ¥1.50 | ¥36.00 | — |
-| 35 | Qwen3.8-2.4T-A95B (2026-08-12; Standard · Beijing · input 0–1M) | ¥12.00 | ¥1.50 | ¥36.00 | — |
-| 36 | Qwen3.8-27B (2026-08-17; Standard · Beijing · input 0–1M) | ¥3.00 | ¥0.60 | ¥12.00 | — |
-| 37 | Zhipu GLM-5.3 (2026-08-19) | ¥8.00 | ¥2.00 | ¥28.00 | ¥0.00 |
-| 38 | Qwen3.8-Flash (2026-08-26; Standard · Beijing · input 0–1M) | ¥0.80 | ¥0.10 | ¥2.70 | — |
-| 39 | Zhipu GLM-5.3-Flash (2026-08-26) | ¥0.80 | ¥0.23 | ¥2.80 | ¥0.00 |
-| 40 | Hy4 preview (2026-08-28; Batch inference (legacy column price still shown on page)) | ¥3.00 | ¥0.15 | ¥9.00 | — |
-| 41 | DeepSeek V4.1 Flash (2026-09-10; peak rate) | ¥2.00 | ¥0.04 | ¥8.00 | — |
-| 42 | Doubao-Seed-2.1-lite (2026-09-15) | ¥0.80 | ¥0.16 | ¥2.70 | — |
-| 43 | MiniMax-M3.1-Flash (2026-10-19) | ¥1.00 | ¥0.10 | ¥4.00 | — |
-| 44 | Kimi K3.1 Pro (2026-10-24) | ¥13.00 | ¥1.30 | ¥68.00 | ¥13.00 |
-| 45 | Kimi K3.1 Pro Highspeed (2026-10-24) | ¥26.00 | ¥1.30 | ¥136.00 | ¥26.00 |
-| 46 | Hy4 (2026-11-04) | ¥6.00 | ¥0.30 | ¥18.00 | — |
-| 47 | ERNIE 5.5 Flash Preview (2026-11-11; peak rate) | ¥2.00 | ¥0.20 | ¥8.00 | — |
-| 48 | ERNIE-Light-DT-1.0 (2026-11-12) | ¥8.00 | ¥0.80 | ¥28.00 | — |
-| 49 | Qwen4-Max (2026-11-16; Standard · Beijing · input 0–1M) | ¥10.00 | ¥2.00 | ¥30.00 | — |
-| 50 | Zhipu GLM-5.4 (2026-11-23) | ¥8.00 | ¥2.00 | ¥28.00 | ¥0.00 |
-| 51 | Hy-MT3-Lite (2026-11-24) | ¥0.30 | — | ¥1.20 | — |
-| 52 | Hy-MT3-Plus (2026-11-24) | ¥0.50 | — | ¥2.00 | — |
-| 53 | Hy-MT3-Pro (2026-11-24) | ¥0.50 | — | ¥2.00 | — |
-| 54 | MiniMax-M4 (2026-12-03) | ¥5.00 | ¥0.30 | ¥20.00 | — |
-| 55 | Qwen4-35B-A3B (2026-12-04; Standard · Beijing · input 0–1M) | ¥0.40 | ¥0.02 | ¥2.40 | — |
-| 56 | MiniMax-Internal-Model（MIM） (2026-12-11) | ¥5.00 | ¥0.30 | ¥20.00 | — |
-| 57 | Doubao-Seed-2.2-turbo (2026-12-15) | ¥3.00 | ¥0.15 | ¥15.00 | — |
-| 58 | Hy4.1 flash (2026-12-24) | ¥0.50 | ¥0.02 | ¥2.00 | — |
-| 59 | Kimi K3.2 Flash (2026-12-25) | ¥2.00 | ¥0.04 | ¥8.00 | ¥2.00 |
-| 60 | Kimi K2.7 Code (release date not published) | ¥6.50 | ¥1.30 | ¥27.00 | — |
-| 61 | Kimi K2.7 Code Highspeed (release date not published) | ¥13.00 | ¥2.60 | ¥54.00 | — |
-| 62 | MiniMax-M2.5 (release date not published) | ¥2.10 | ¥0.21 | ¥8.40 | ¥2.625 |
-| 63 | MiniMax-M2.5-highspeed (release date not published) | ¥4.20 | ¥0.21 | ¥16.80 | ¥2.625 |
-| 64 | MiniMax-M4-Highspeed (release date not published) | ¥10.00 | ¥0.60 | ¥40.00 | — |
+| 1 | DeepSeek V4 Pro (2026-04-24; peak rate) | ¥9.00 | ¥0.30 | ¥27.00 | — |
+| 2 | ERNIE 5.1 (2026-05-09) | ¥4.00 | — | ¥18.00 | — |
+| 3 | Qwen3.7-Plus (2026-06-01) | ¥2.00 | ¥0.40 | ¥8.00 | ¥2.50 |
+| 4 | Doubao-Seed-2.1-pro (2026-06-23) | ¥6.00 | ¥1.20 | ¥30.00 | — |
+| 5 | Kimi K3 (2026-07-17) | ¥20.00 | ¥2.00 | ¥100.00 | ¥20.00 |
+| 6 | Qwen3.8-Max (2026-08-02) | ¥12.00 | ¥1.50 | ¥36.00 | ¥15.00 |
+| 7 | Qwen3.8-Flash (2026-08-26) | ¥0.80 | ¥0.10 | ¥2.70 | ¥1.25 |
+| 8 | Zhipu GLM-5.3-Flash (2026-08-26) | ¥0.80 | ¥0.23 | ¥2.80 | ¥0.00 |
+| 9 | DeepSeek V4.1 Flash (2026-09-10; peak rate) | ¥2.00 | ¥0.04 | ¥8.00 | — |
+| 10 | Doubao-Seed-2.1-lite (2026-09-15) | ¥0.80 | ¥0.16 | ¥2.70 | — |
+| 11 | MiniMax-M3.1-Flash (2026-10-19) | ¥1.00 | ¥0.10 | ¥4.00 | — |
+| 12 | Kimi K3.1 Pro (2026-10-24) | ¥13.00 | ¥1.30 | ¥68.00 | ¥13.00 |
+| 13 | Hy4 (2026-11-04) | ¥6.00 | ¥0.30 | ¥18.00 | — |
+| 14 | ERNIE 5.5 Flash Preview (2026-11-11; peak rate) | ¥2.00 | ¥0.20 | ¥8.00 | — |
+| 15 | Qwen4-Max (2026-11-16) | ¥10.00 | ¥2.00 | ¥30.00 | ¥12.50 |
+| 16 | Zhipu GLM-5.4 (2026-11-23) | ¥8.00 | ¥2.00 | ¥28.00 | ¥0.00 |
+| 17 | MiniMax-M4 (2026-12-03) | ¥5.00 | ¥0.30 | ¥20.00 | — |
+| 18 | Doubao-Seed-2.2-turbo (2026-12-15) | ¥3.00 | ¥0.15 | ¥15.00 | — |
+| 19 | Hy4.1 flash (2026-12-24) | ¥0.50 | ¥0.02 | ¥2.00 | — |
+| 20 | Kimi K3.2 Flash (2026-12-25) | ¥2.00 | ¥0.04 | ¥8.00 | ¥2.00 |
 
 **US dollar (USD) · per million tokens**
 
 | # | Model | Input | Cache read | Output | Cache write (if any) |
 | ---: | --- | ---: | ---: | ---: | ---: |
-| 1 | GPT-5.2-Codex (2026-01-14) | $1.75 | $0.175 | $14.00 | — |
-| 2 | Claude Opus 4.6 (2026-02-05) | $5.00 | $0.50 | $25.00 | $6.25 |
-| 3 | Claude Sonnet 4.6 (2026-02-17) | $3.00 | $0.30 | $15.00 | $3.75 |
-| 4 | Gemini 3.1 Pro Preview (2026-02-19) | $2.00 | $0.20 | $12.00 | — |
-| 5 | GPT-5.3-Codex (2026-02-24) | $1.75 | $0.175 | $14.00 | — |
-| 6 | GPT-5.4 (2026-03-05) | $2.50 | $0.25 | $15.00 | — |
-| 7 | GPT-5.4 Pro (2026-03-05) | $30.00 | — | $180.00 | — |
-| 8 | Grok 4.20 Multi-Agent (2026-03-10) | $1.25 | $0.20 | $2.50 | — |
-| 9 | Grok 4.20 Non-Reasoning (2026-03-10) | $1.25 | $0.20 | $2.50 | — |
-| 10 | Grok 4.20 Reasoning (2026-03-10) | $1.25 | $0.20 | $2.50 | — |
-| 11 | Mistral Small 4 (2026-03-16) | $0.15 | $0.015 | $0.60 | — |
-| 12 | GPT-5.4 mini (2026-03-17) | $0.75 | $0.075 | $4.50 | — |
-| 13 | GPT-5.4 nano (2026-03-17) | $0.20 | $0.02 | $1.25 | — |
-| 14 | Claude Opus 4.7 (2026-04-16) | $5.00 | $0.50 | $25.00 | $6.25 |
-| 15 | GPT-5.5 (2026-04-24) | $5.00 | $0.50 | $30.00 | — |
-| 16 | GPT-5.5 Pro (2026-04-24) | $30.00 | — | $180.00 | — |
-| 17 | Mistral Medium 3.5 (2026-04-28) | $1.50 | $0.15 | $7.50 | — |
-| 18 | Grok 4.3 (2026-04-30) | $1.25 | $0.20 | $2.50 | — |
-| 19 | Gemini 3.1 Flash-Lite (2026-05-07) | $0.25 | $0.025 | $1.50 | — |
-| 20 | Claude Opus 4.8 (2026-05-28) | $5.00 | $0.50 | $25.00 | $6.25 |
-| 21 | Claude Fable 5 (2026-06-09) | $10.00 | $1.00 | $50.00 | $12.50 |
-| 22 | Claude Mythos 5 (2026-06-09) | $10.00 | $1.00 | $50.00 | $12.50 |
-| 23 | Claude Sonnet 5 (2026-06-30) | $2.00 | $0.20 | $10.00 | $2.50 |
-| 24 | GPT-5.6 Luna (2026-07-09) | $0.20 | $0.02 | $1.20 | $0.25 |
-| 25 | GPT-5.6 Sol (2026-07-09) | $5.00 | $0.50 | $30.00 | $6.25 |
-| 26 | GPT-5.6 Terra (2026-07-09) | $2.00 | $0.20 | $12.00 | $2.50 |
-| 27 | Grok 4.5 (2026-07-16) | $2.00 | $0.30 | $6.00 | — |
-| 28 | Gemini 3.5 Flash-Lite (2026-07-21) | $0.30 | $0.03 | $2.50 | — |
-| 29 | Gemini 3.6 Flash (2026-07-21) | $0.75 | $0.075 | $3.75 | — |
-| 30 | Claude Opus 5 (2026-07-24) | $5.00 | $0.50 | $25.00 | $6.25 |
-| 31 | GPT-5.6 Cyber (2026-08-07) | $12.50 | $1.25 | $75.00 | $15.625 |
-| 32 | Grok 4.6 (2026-08-12) | $2.00 | $0.50 | $6.00 | — |
-| 33 | Gemini 3.7 Flash (2026-08-13) | $0.75 | $0.075 | $3.75 | — |
-| 34 | Claude Fable 5.1 (2026-09-01) | $10.00 | $0.25 | $50.00 | $12.50 |
-| 35 | Claude Mythos 5.1 (2026-09-01) | $10.00 | $0.25 | $50.00 | $12.50 |
-| 36 | Gemini 3.8 Flash (2026-09-02) | $0.75 | $0.075 | $3.75 | — |
-| 37 | GPT-6 Astra (2026-09-03) | $10.00 | $1.00 | $50.00 | $12.50 |
-| 38 | GPT-5.5 Rosalind Research (2026-09-08) | $5.00 | $0.50 | $25.00 | — |
-| 39 | Grok 4.7 (2026-09-21) | $2.00 | $0.50 | $6.00 | — |
-| 40 | Claude Opus 5.5 (2026-09-22) | $4.00 | $0.20 | $20.00 | $5.00 |
-| 41 | GPT-6 Luna (2026-09-22) | $0.10 | $0.01 | $0.50 | $0.125 |
-| 42 | GPT-6 Sol (2026-09-22) | $2.00 | $0.20 | $10.00 | $2.50 |
-| 43 | Claude Sonnet 5.5 (2026-09-28) | $2.00 | $0.10 | $10.00 | $2.50 |
-| 44 | GPT-6.1 Sol (2026-09-29) | $2.00 | $0.10 | $10.00 | $2.50 |
-| 45 | Mistral Large 4 (2026-10-06) | $0.70 | $0.07 | $2.10 | — |
-| 46 | Claude Haiku 5.5 (2026-10-07) | $0.10 | $0.01 | $0.50 | — |
-| 47 | Gemini 4 Argon (2026-10-13) | $4.00 | $0.20 | $20.00 | — |
-| 48 | GPT-6.1 Terra (2026-10-26) | $1.00 | $0.05 | $5.00 | $1.25 |
-| 49 | GPT-6 Rosalind Research (2026-10-30) | $10.00 | $1.00 | $50.00 | $12.50 |
-| 50 | GPT-6 Cyber (2026-11-05) | $20.00 | $2.00 | $100.00 | $25.00 |
-| 51 | Claude Fable 5.2 (2026-11-09) | $8.00 | $0.20 | $40.00 | $10.00 |
-| 52 | Claude Mythos 5.2 (2026-11-09) | $8.00 | $0.20 | $40.00 | $10.00 |
-| 53 | Gemini Carbon (2026-11-10) | $4.00 | $0.20 | $20.00 | — |
-| 54 | Gemini Hydrogen (2026-11-12) | $1.50 | $0.075 | $7.50 | — |
-| 55 | GPT-6.2 Astra (2026-11-17) | $8.00 | $0.40 | $40.00 | $10.00 |
-| 56 | GPT-6.2 Sol (2026-11-17) | $2.00 | $0.10 | $10.00 | $2.50 |
-| 57 | Gemini Neon (2026-11-18) | $3.00 | $0.15 | $15.00 | — |
-| 58 | GPT-6.3 Astra (2026-12-11) | $8.00 | $0.40 | $40.00 | $10.00 |
-| 59 | Mistral 5 Flash (2026-12-17) | $0.21 | $0.025 | $0.60 | — |
-| 60 | Mistral 5 Nano (2026-12-17) | $0.105 | $0.0125 | $0.30 | — |
-| 61 | Gemini Helium (2026-12-18) | $1.50 | $0.075 | $7.50 | — |
-| 62 | Claude Opus 5.6 (2026-12-21) | $4.00 | $0.20 | $20.00 | $5.00 |
-| 63 | Claude Sonnet 5.6 (2026-12-21) | $2.00 | $0.10 | $10.00 | $2.50 |
-| 64 | GPT-6.2 Cyber (2026-12-21) | $40.00 | $2.00 | $200.00 | $50.00 |
+| 1 | GPT-5.3-Codex (2026-02-24) | $1.75 | $0.175 | $14.00 | — |
+| 2 | Mistral Small 4 (2026-03-16) | $0.15 | $0.015 | $0.60 | — |
+| 3 | Grok 4.3 (2026-04-30) | $1.25 | $0.20 | $2.50 | — |
+| 4 | Grok 4.5 (2026-07-16) | $2.00 | $0.30 | $6.00 | — |
+| 5 | Gemini 3.8 Flash (2026-09-02) | $0.75 | $0.075 | $3.75 | — |
+| 6 | Grok 4.7 (2026-09-21) | $2.00 | $0.50 | $6.00 | — |
+| 7 | GPT-6 Luna (2026-09-22) | $0.10 | $0.01 | $0.50 | $0.125 |
+| 8 | Mistral Large 4 (2026-10-06) | $0.70 | $0.07 | $2.10 | — |
+| 9 | Claude Haiku 5.5 (2026-10-07) | $0.10 | $0.01 | $0.50 | $0.125 |
+| 10 | GPT-6.1 Terra (2026-10-26) | $1.00 | $0.05 | $5.00 | $1.25 |
+| 11 | Gemini Carbon (2026-11-10) | $4.00 | $0.20 | $20.00 | — |
+| 12 | GPT-6.2 Sol (2026-11-17) | $2.00 | $0.10 | $10.00 | $2.50 |
+| 13 | Gemini Neon (2026-11-18) | $3.00 | $0.15 | $15.00 | — |
+| 14 | GPT-6.3 Astra (2026-12-11) | $8.00 | $0.40 | $40.00 | $10.00 |
+| 15 | Gemini Helium (2026-12-18) | $1.50 | $0.075 | $7.50 | — |
+| 16 | Claude Opus 5.6 (2026-12-21) | $4.00 | $0.20 | $20.00 | $5.00 |
+| 17 | Claude Sonnet 5.6 (2026-12-21) | $2.00 | $0.10 | $10.00 | $2.50 |
 <!-- dsh-pricing-tables:end -->
 
-Peak hours apply only to models billed on a peak/off-peak schedule. They are counted in Beijing time: Monday to Friday, 09:00–12:00 and 14:00–18:00, excluding public holidays; all other times (including weekends and public holidays) are off-peak and cost half the peak price. The slot is decided by the start time of the turn's first model step, not by when the turn was submitted — running tools for a long time before the model starts will not move billing into peak hours. The 2026 and 2027 Chinese public-holiday schedules have been checked; for a year that is not covered, or when timing for the turn is unavailable, the plugin falls back to a conservative peak-price estimate and marks the footnote "时段未知" (time slot unknown). US models without a peak/off-peak schedule use one standard price and never enter the peak check.
+**Peak and off-peak pricing**
 
-There are ten display currencies, ordered by ISO code: AUD, CAD, CNY, EUR, GBP, HKD, JPY, KRW, SGD and USD. Switching currency converts the rates, hover bubbles, per-row amounts, average unit price, total and footnote using the fixed (non-live) rates in `CURRENCIES`, and other usage bars on the page follow along. The footnote says where the money came from, for example "人民币高峰价估算" or "美元标准价 · 固定汇率换算".
+Peak/off-peak applies only to models whose official price itself differs between peak and off-peak. Each record follows its own `peakSchedule`, always in Beijing time (UTC+8):
 
-On first use with no saved choice, the currency is derived from the page language/region (zh-CN → CNY, zh-HK → HKD, ja-JP → JPY, de-DE → EUR, en-US → USD), falling back to CNY when it cannot tell. A derived result is not written to storage; only a manual pick is saved under `dsh-token-bar.cost-currency`. The Token / cost view choice is remembered too (`dsh-token-bar.view-mode`) and defaults to Token.
+- **DeepSeek V4 Pro and DeepSeek V4.1 Flash:** Monday to Friday 09:00–12:00 and 14:00–18:00 are peak, excluding Chinese statutory holidays. All other times (including weekends and public holidays) are off-peak at half the peak price.
+- **ERNIE 5.5 Flash Preview:** every day 08:00–22:00 is peak and 22:00–08:00 the next morning is off-peak at half price; weekends and holidays remain peak during the daytime.
+- All other models use a standard price and never enter the peak check.
 
-For panel billing, each model appears once in `pricing.json` and its aliases all resolve to that record. A model without a separate cache-write price is billed 0 for writes; one without a cache-read price bills cached tokens at the normal input rate. A standard-tier cache-write price (for example a 5-minute TTL) is included when published; longer TTLs, Batch, long-context and other special tiers are not applied automatically — use `pricing.json` for the complete price list. When one turn mixes several different models, a single price table cannot price them, and the panel says so.
+The billing clock is the start time of the Turn's first timed model step (the Trajectory's `performance.startedAt`). If that is unavailable, it falls back to the Turn's start time (`startTime`), and only when both are missing is the time unknown. It is not the current system time: if the first model step starts after a long tool run and the Trajectory records that step start, that time is used instead of when the Turn was submitted. Checked Chinese public-holiday schedules for 2026 and 2027 are built in. When no time is available, or a China-holiday schedule needs an unlisted year, the plugin conservatively bills at peak and marks the footnote "时段未知" (time slot unknown). The model's peak/off-peak rule switches the unit rates, rate tooltips, cost and footnote together.
+
+**Display currencies and fixed FX**
+
+There are ten display currencies, ordered by ISO code: AUD, CAD, CNY, EUR, GBP, HKD, JPY, KRW, SGD and USD. Switching currency converts the rates, hover bubbles, per-row amounts, average unit price, total and footnote using the hand-maintained fixed (non-live) rates in `CURRENCIES` in `client.js` (for example, 1 USD = 7.2 CNY), and other usage bars on the page follow along. The footnote names where the money came from, for example "人民币高峰价估算" or "美元标准价 · 固定汇率换算"; "时段未知" is shown there too. The CNY and USD tables are each billed natively; conversion happens only for display.
+
+**First-use currency and saved preferences**
+
+On first use with no saved choice, the currency is derived from the document language (`document.documentElement.lang`, falling back to `navigator.language`). Region is checked first: AU→AUD, CA→CAD, CN→CNY, HK/MO→HKD, TW→CNY, SG→SGD, JP→JPY, KR→KRW, GB→GBP, US→USD, and the euro-area countries listed in the table→EUR. If the region is not mapped, the language decides: zh→CNY, ja→JPY, ko→KRW, en→USD, de/fr/it/es/pt/nl→EUR; otherwise it falls back to CNY. A derived result is not written to storage; only a manual pick is saved under `dsh-token-bar.cost-currency` and synchronised across tabs. The Token / cost view (`dsh-token-bar.view-mode`, default Token) and statistics scope (`dsh-token-bar.stats-scope`, default this Turn) are remembered and synchronised across tabs as well.
+
+**Billing rules and limitations**
+
+For panel billing, a model id and its aliases resolve to one record in `pricing.json`; different aliases of the same model are not treated as mixed models. The cache-read rate uses the primary tier's published rate, then the sibling 5-minute cache tier, and only then the normal input rate. The cache-write rate uses the primary tier, then the sibling 5-minute cache tier; when that tier's notes explicitly say it is billed at the normal/uncached input price (DeepSeek, Doubao and others), writes use the uncached input price; otherwise an unpublished write price is billed at 0. The 5-minute TTL cache-write price is included, while longer TTLs, Batch, long-context, regional, Fast/Flex/Priority and other special tiers are not applied automatically — see `pricing.json` for the complete price list.
+
+DSH Turn usage provides token counts per bucket, not each request's input length, context bracket or service tier. The panel therefore bakes one primary tier per model, and models with tiered long-context rates or regional/service-tier surcharges may bill above or below the displayed estimate. When one Turn mixes several genuinely different models, a single price table cannot price them and the panel says so. Cost and average unit price are estimates; the vendor's own bill is authoritative. To update prices, edit `pricing.json`, run `npm run pricing` to regenerate `client.js` and both READMEs, then run `npm test` and `npm run check`.
 
 ## Where the numbers come from
 
