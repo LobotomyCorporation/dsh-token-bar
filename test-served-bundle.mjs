@@ -9,11 +9,21 @@ function element(type, props, ...children) {
   return { $$el: true, type, key: props?.key ?? null, props: { ...props, children } }
 }
 // A render-local hook pair: a test may pass the same state object to a second
-// render to simulate a click and see the popover open. Effects are no-ops; the
-// markup contract is what this offline test covers (the browser test covers
-// placement, dismissal and real React behaviour).
+// render to simulate a hover/focus and see the popover open. Effects run after
+// each render and a state change re-renders, so the seat's open-state handoff to
+// the Trajectory selector behaves like React (placement and dismissal stay
+// covered by the browser test).
 let renderHooks = { values: [], cursor: 0, id: 0 }
 let nextHookId = 0
+let pendingEffects = []
+function scheduleEffect(key, fn, deps) {
+  const state = renderHooks
+  state.effectState ??= {}
+  const previous = state.effectState[key]
+  const changed = !previous || !deps || !previous.deps || deps.some((dep, index) => !Object.is(dep, previous.deps[index]))
+  if (!changed) return
+  pendingEffects.push({ key, fn, deps, cleanup: previous?.cleanup })
+}
 const React = {
   createElement: element,
   Fragment: Symbol.for('react.fragment'),
@@ -32,7 +42,11 @@ const React = {
     return [
       state.values[slot],
       (next) => {
-        state.values[slot] = typeof next === 'function' ? next(state.values[slot]) : next
+        const value = typeof next === 'function' ? next(state.values[slot]) : next
+        if (!Object.is(value, state.values[slot])) {
+          state.values[slot] = value
+          state.changed = true
+        }
       },
     ]
   },
@@ -48,8 +62,14 @@ const React = {
     }
     return renderHooks.values[slot]
   },
-  useEffect() {},
-  useLayoutEffect() {},
+  useEffect(fn, deps) {
+    const key = renderHooks.cursor + ':' + (renderHooks.effectSameCursor++)
+    scheduleEffect(key, fn, deps)
+  },
+  useLayoutEffect(fn, deps) {
+    const key = renderHooks.cursor + ':' + (renderHooks.effectSameCursor++)
+    scheduleEffect(key, fn, deps)
+  },
 }
 
 const createPortal = (children, container) => ({
@@ -66,6 +86,10 @@ const requireStub = (id) => {
 // -- Module loader stub ------------------------------------------------------
 let loaded = null
 globalThis.window = {
+  innerWidth: 1440,
+  innerHeight: 1000,
+  addEventListener() {},
+  removeEventListener() {},
   __ModuleLoader__: {
     load({ id, factory }) {
       loaded = { id, exports: factory(requireStub) }
@@ -78,6 +102,7 @@ globalThis.window = {
 // clone can run `npm test` with nothing else set up.
 const servedSnapshot = new URL('./verify-module.js', import.meta.url)
 const sourceBundle = new URL('./client.js', import.meta.url)
+const sourceBundlePath = sourceBundle
 let bundlePath = sourceBundle
 try {
   readFileSync(servedSnapshot)
@@ -106,6 +131,7 @@ const appended = []
 const bodyStub = { tag: 'body' }
 globalThis.document = {
   body: bodyStub,
+  documentElement: { lang: 'en-US' },
   getElementById: () => null,
   createElement: (tag) => ({ tag, setAttribute() {}, remove() {} }),
   head: { appendChild: (el) => appended.push(el) },
@@ -153,6 +179,7 @@ const turnUsage = {
   cacheWriteTokens: 0,
   outputTokens: 7429,
   totalTokens: 6516427,
+  routes: [{ provider: 'deepseek', model: 'deepseek-v4.1-flash' }],
 }
 const otherUsage = {
   uncachedInputTokens: 1,
@@ -161,7 +188,8 @@ const otherUsage = {
   outputTokens: 3,
   totalTokens: 6,
 }
-const turnOf = (messageId, usage) => ({
+const turnOf = (messageId, usage, turn) => ({
+  turn,
   data: {
     get: (key) =>
       key === 'turn-tail' ? { closing: { finalNode: { messageId } }, tokenUsage: usage } : undefined,
@@ -171,14 +199,35 @@ const turnOf = (messageId, usage) => ({
 const snapshot = {
   timeline: {
     turns: new Map([
-      [1, turnOf('msg-other', otherUsage)],
-      [2, { data: { get: () => undefined } }],
-      [3, turnOf('msg-1', turnUsage)],
+      [1, turnOf('msg-other', otherUsage, 1)],
+      [2, { turn: 2, data: { get: () => undefined } }],
+      [3, turnOf('msg-1', turnUsage, 3)],
     ]),
   },
 }
 const useChat = (selector) => selector(snapshot)
-const messageProps = { messageId: 'msg-1', useChat }
+/**
+ * Per-Turn timing from the Trajectory snapshot. DSH keeps ONE strip for the whole
+ * Turn even when the user steers mid-way, so every assistant step of turn 3
+ * contributes: TTFT is the first timed step's first token; tok/s adds each
+ * step's output tokens and divides by the summed first-token-to-completion
+ * windows (the tool call / wait between steps excluded). The first node is an
+ * earlier turn; a duplicate messageId and an untimed step must not be counted.
+ */
+const trajectory = {
+  eventNodes: [
+    { kind: 'assistant', messageId: 'other-1', turn: 1, step: 1, timing: { stepStartTime: 0, firstTokenTime: 10, completedTime: 20 }, usage: { outputTokens: 9999 }, time: 20 },
+    { kind: 'assistant', messageId: 'msg-1-step-1', turn: 3, step: 1, timing: { stepStartTime: 1000, firstTokenTime: 3000, completedTime: 6000 }, usage: { outputTokens: 900 }, time: 6000 },
+    { kind: 'assistant', messageId: 'msg-1-step-1', turn: 3, step: 1, timing: { stepStartTime: 1000, firstTokenTime: 3000, completedTime: 6000 }, usage: { outputTokens: 900 }, time: 6000 },
+    { kind: 'user', messageId: 'steer-mid-turn', turn: 3, time: 7000 },
+    { kind: 'assistant', messageId: 'msg-1-step-2', turn: 3, step: 2, timing: { stepStartTime: 8000, firstTokenTime: 9000, completedTime: 13000 }, usage: { outputTokens: 1700 }, time: 13000 },
+    { kind: 'assistant', messageId: 'msg-1-untimed', turn: 3, step: 3, timing: { stepStartTime: null, firstTokenTime: null, completedTime: 14000 }, usage: { outputTokens: 500 }, time: 14000 },
+  ],
+}
+const useTrajectory = (selector) => selector(trajectory)
+const messageProps = { messageId: 'msg-1', useChat, useTrajectory }
+// An older host: no Trajectory hook at all, so the two timing rows are em dashes.
+const legacyMessageProps = { messageId: 'msg-1', useChat }
 
 /**
  * Render the seat the way React would: the registered component may be a thin
@@ -187,13 +236,25 @@ const messageProps = { messageId: 'msg-1', useChat }
  */
 function renderSeat(props, hookState) {
   const state = hookState ?? { values: [], cursor: 0, id: ++nextHookId }
-  renderHooks = state
-  renderHooks.cursor = 0
-  let node = bar.Component(props)
-  while (node !== null && typeof node === 'object' && node.$$el && typeof node.type === 'function') {
-    node = node.type(node.props)
+  for (let pass = 0; pass < 10; pass++) {
+    renderHooks = state
+    renderHooks.cursor = 0
+    renderHooks.effectSameCursor = 0
+    renderHooks.changed = false
+    pendingEffects = []
+    let node = bar.Component(props)
+    while (node !== null && typeof node === 'object' && node.$$el && typeof node.type === 'function') {
+      node = node.type(node.props)
+    }
+    for (const effect of pendingEffects) {
+      effect.cleanup?.()
+      const cleanup = effect.fn()
+      state.effectState ??= {}
+      state.effectState[effect.key] = { deps: effect.deps, cleanup: typeof cleanup === 'function' ? cleanup : undefined }
+    }
+    if (!state.changed) return node
   }
-  return node
+  throw new Error('renderSeat did not settle after ten effect passes')
 }
 
 const tree = renderSeat(messageProps)
@@ -230,6 +291,14 @@ function exact(node, cls) {
 }
 
 const textOf = (node) => (Array.isArray(node?.props?.children) ? node.props.children.join('') : String(node?.props?.children ?? ''))
+/** Flatten nested elements too, for lines that mix text with styled spans. */
+const deepText = (node) => {
+  if (node === null || node === undefined || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(deepText).join('')
+  if (node.$$el) return deepText(node.props?.children)
+  return ''
+}
 function findPortals(node, out = []) {
   if (node === null || typeof node !== 'object') return out
   if (node.$$portal) {
@@ -285,13 +354,13 @@ assert(
 
 const root = findAll(tree, 'dsh-tb-root')[0]
 assert(root.type === 'button' && root.props.type === 'button', 'the strip is a real button, reachable with Tab and Enter/Space')
-assert(root.props.title === undefined, 'the native hover tooltip is gone; details open on click')
+assert(root.props.title === undefined, 'the native hover tooltip is gone; the rich detail panel replaces it')
 assert(root.props['aria-haspopup'] === 'dialog' && root.props['aria-expanded'] === false, 'the closed button announces a collapsed dialog')
 const rootLabel = String(root.props['aria-label'])
 assert(rootLabel.startsWith('本轮用量：未缓存输入 16.7K，0.3%'), 'accessible name names THIS TURN and its first bucket')
 assert(rootLabel.includes('缓存读取 6.5M，99.6%'), 'accessible name carries the cache read figure')
 assert(rootLabel.includes('缓存率 99.7%') && rootLabel.endsWith('总消耗 6.5M'), 'accessible name ends with cache rate and total')
-assert(exact(tree, 'dsh-tb-panel').length === 0, 'the detail layer stays closed until the strip is clicked')
+assert(exact(tree, 'dsh-tb-panel').length === 0, 'the detail layer stays closed until the strip is hovered or focused')
 
 // The stylesheet must hand the tail row's font down and keep the strip inline.
 const css = appended.map((el) => el.textContent).join('\n')
@@ -307,28 +376,65 @@ assert(/\.dsh-tb-track\{[^}]*width:132px/.test(css), 'track is the widened 132px
 assert(/\.dsh-tb-seg\{[^}]*min-width:6px/.test(css), 'CSS guarantees the 6px floor as a backstop')
 assert(/\.dsh-tb-track\{[^}]*gap:0/.test(css), 'the track has no inter-slice gap that steals width from the last slice')
 assert(
-  /\.dsh-tb-root:focus-visible,\.dsh-tb-root\[aria-expanded=true\]\{[^}]*outline-color:var\(--dsw-alias-label-primary\)[^}]*box-shadow:0 0 0 5px/.test(css),
-  'focus and the open state get a theme-coloured outline plus a soft halo',
+  /\.dsh-tb-root\[aria-expanded=true\]\{[^}]*background:var\(--dsw-alias-interactive-bg-hover\)/.test(css),
+  'the open state takes the shell native interactive fill',
 )
 assert(
-  /@media \(hover:hover\)\{[^}]*\.dsh-tb-root:hover\{[^}]*outline-color:var\(--dsw-alias-label-primary\)[^}]*box-shadow:0 0 0 5px/.test(css),
-  'hover gives the same selected ring, only on hover-capable devices',
+  /@media \(hover:hover\)\{[^}]*\.dsh-tb-root:hover\{[^}]*background:var\(--dsw-alias-interactive-bg-hover\)/.test(css),
+  'hover gives the same native fill, only on hover-capable devices',
 )
+assert(
+  /\.dsh-tb-root:focus-visible\{[^}]*outline:var\(--dsw-focus-ring-width,2px\) solid var\(--dsw-focus-ring-color,var\(--dsw-alias-state-business-primary\)\)/.test(css),
+  'keyboard focus keeps the shell focus ring',
+)
+assert(
+  !/\.dsh-tb-root:hover\{[^}]*(outline|box-shadow)/.test(css) && !/\.dsh-tb-root\[aria-expanded=true\]\{[^}]*(outline|box-shadow)/.test(css),
+  'hover and open state never add outlines or halos',
+)
+assert(!/box-shadow:0 0 0 5px/.test(css), 'the old hover halo is gone')
 assert(/\.dsh-tb-panel\{[^}]*position:fixed/.test(css), 'the popover floats in viewport coordinates')
 assert(/\.dsh-tb-panel\{[^}]*border-radius:18px/.test(css), 'the popover uses the softer 18px radius')
+assert(/\.dsh-tb-panel\{[^}]*width:min\(320px,calc\(100vw - 24px\)\)/.test(css), 'the popover narrows to the LobeHub-like 320px card')
 assert(/\.dsh-tb-panel\{[^}]*background:var\(--dsw-specific-menu\)/.test(css), 'popover surface follows the shell menu theme')
 assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-panel\{animation:none\}/.test(css), 'reduced-motion users lose the entry animation')
+assert(/\.dsh-tb-help\{[^}]*width:12px;height:12px;[^}]*font-size:9px/.test(css), 'the help mark is a smaller 12px button')
+assert(/\.dsh-tb-help::before\{content:'';position:absolute;inset:-5px/.test(css), 'the tiny help mark keeps a larger transparent hit area')
+assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after\{content:attr\(data-tip\);[^}]*border-radius:12px[^}]*background:var\(--dsw-specific-menu\)/.test(css), 'the replacement tooltip is a rounded theme surface like the panel, shared by help marks and price items')
+assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after\{[^}]*box-shadow:var\(--dsw-elevation-prominent/.test(css), 'the tooltip carries the panel elevation')
+assert(/\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after\{[^}]*font-size:12px;font-weight:400;line-height:18px/.test(css), 'tooltip text uses the compact 12px/18px rhythm')
+assert(/\.dsh-tb-help:hover::after,\.dsh-tb-help:focus-visible::after\{opacity:1;visibility:visible/.test(css), 'the help tooltip opens for hover and keyboard focus')
+assert(/\.dsh-tb-price::after\{left:50%;transform:translateX\(-50%\) translateY\(2px\)\}/.test(css), 'price tooltips centre on their own price item')
+assert(/\.dsh-tb-price:hover::after,\.dsh-tb-price:focus-visible::after\{opacity:1;visibility:visible;transform:translateX\(-50%\) translateY\(0\)\}/.test(css), 'a price tooltip opens on hover and keyboard focus, like LobeHub\'s Tooltip')
+assert(/\.dsh-tb-price\{position:relative[^}]*display:inline-flex/.test(css), 'each price item is the tooltip anchor')
+assert(/\.dsh-tb-avg\{position:relative/.test(css) && /\.dsh-tb-avg::after\{left:auto;right:-4px;transform:translateY\(2px\)\}/.test(css) && /\.dsh-tb-avg:hover::after,\.dsh-tb-avg:focus-visible::after\{opacity:1;visibility:visible;transform:translateY\(0\)\}/.test(css), 'the average unit price is its own tooltip anchor, right-aligned so it stays inside the card')
+assert(/\.dsh-tb-price-icon\{display:block;flex:none;width:12px;height:12px/.test(css), 'price icons are 12px inline SVGs matching the reference model card')
+assert(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*\.dsh-tb-help::after,\.dsh-tb-price::after,\.dsh-tb-avg::after\{transition:none\}/.test(css), 'reduced-motion users lose the tooltip transition')
+assert(!/\.dsh-tb-meta\{[^}]*overflow:hidden/.test(css) && !/\.dsh-tb-pricing\{[^}]*overflow:hidden/.test(css), 'the meta line no longer clips the price tooltip')
+assert(/\.dsh-tb-avatar\{[^}]*border-radius:50%/.test(css), 'the model avatar is round')
+assert(/\.dsh-tb-row\{[^}]*grid-template-columns:6px minmax\(0,1fr\) auto;/.test(css), 'detail rows are dot, name, value, like the reference')
+assert(!/\.dsh-tb-row-pct/.test(css), 'the detail rows no longer repeat inline percentages')
+assert(/\.dsh-tb-note\{[^}]*text-align:left/.test(css), 'the note sits quietly left-aligned under the summary')
 assert(/\.dsh-tb-root\{[^}]*align-self:center/.test(css), 'root centres on the icon row baseline')
 assert(/\.dsh-tb-root\{[^}]*flex:none/.test(css), 'root never stretches the icon row')
 assert(!/margin-top:auto/.test(css), 'the own-line auto margins are gone now that the row centres it')
+assert(/\.dsh-tb-root\{[^}]*margin:0;padding:6px;border:0;/.test(css), 'root drops its negative margins and matches the native 28px icon button padding')
+assert(/\.dsh-tb-rows\{[^}]*gap:2px;[^}]*min-height:0/.test(css) && /\.dsh-tb-row\{[^}]*min-height:24px/.test(css), 'detail rows breathe with a 2px gap and no leftover 99px reservation')
+assert(/\.dsh-tb-summary\{display:grid;gap:4px/.test(css) && /\.dsh-tb-summary dt\{[^}]*line-height:18px/.test(css) && /\.dsh-tb-summary dd\{[^}]*line-height:18px/.test(css), 'summary rows use a steady 4px rhythm')
+assert(/\.dsh-tb-meta\{[^}]*align-items:center;justify-content:space-between;gap:6px;height:16px;margin:0 0 8px;/.test(css) && /\.dsh-tb-avg\{[^}]*justify-content:flex-end/.test(css), 'both modes reserve one 16px meta row; pricing and average share it')
+assert(/\.dsh-tb-panel-track\{[^}]*height:8px;margin:0 0 10px;/.test(css), 'the shared strip keeps one 8px height and 10px bottom gap')
+assert(/\.dsh-tb-status\{[^}]*min-height:76px/.test(css), 'a missing price keeps the three-row 76px block')
 assert(!/dsh-tb-(label|session|micro)/.test(css), 'dead CSS for the removed seats is gone')
 assert(
-  /\[data-actions-reveal=hover\] \[data-clock=end\]\{opacity:1!important\}/.test(css),
-  'the assistant icon row stays visible instead of fading in on hover',
+  /\[data-actions-reveal=hover\] \[data-clock=end]:has\(\.dsh-tb-root\[aria-expanded=true\]\)\{opacity:1\}/.test(css),
+  'an open panel keeps its own actions row visible while the pointer is inside the panel',
 )
 assert(
-  /@media \(hover:hover\)\{[\s\S]*data-actions-reveal/.test(css),
-  'that reveal override sits behind the same hover-capable guard as the official rule',
+  !/\[data-actions-reveal=hover\] :has\(> \[data-clock=end\] \.dsh-tb-root\)\{opacity:1!important\}/.test(css),
+  'the old always-visible strip-row override is gone',
+)
+assert(
+  /@media \(hover:hover\)\{[\s\S]*\[data-actions-reveal=hover\] \[data-clock=end]:has\(.dsh-tb-root\[aria-expanded=true\]\)/.test(css),
+  'the reveal rule sits inside the hover-capable block alongside the official rule it overrides',
 )
 assert(
   !/data-chat-flow-kind/.test(css),
@@ -340,62 +446,343 @@ assert(
   'a Turn whose turn-tail data is absent renders nothing',
 )
 
-// -- Click opens the detail popover through a portal -------------------------
+// -- Hover or keyboard focus opens the detail popover through a portal --------
 const popState = { values: [], cursor: 0, id: ++nextHookId }
 const closedTree = renderSeat(messageProps, popState)
 assert(exact(closedTree, 'dsh-tb-panel').length === 0, 'a fresh render starts closed')
-exact(closedTree, 'dsh-tb-root')[0].props.onClick()
+exact(closedTree, 'dsh-tb-root')[0].props.onPointerEnter({ pointerType: 'mouse' })
 const openTree = renderSeat(messageProps, popState)
 const openTrigger = exact(openTree, 'dsh-tb-root')[0]
 const panel = exact(openTree, 'dsh-tb-panel')[0]
-assert(panel && panel.type === 'div' && panel.props.role === 'dialog', 'clicking the strip opens a dialog')
+assert(panel && panel.type === 'div' && panel.props.role === 'dialog', 'hovering the strip opens a dialog')
 assert(panel.props['aria-label'] === '本轮用量详情', 'the dialog is labelled for assistive tech')
 const portal = findPortals(openTree)[0]
 assert(portal && portal.container === bodyStub && portal.children.includes(panel), 'the dialog portals to document.body, clear of chat-row clipping')
 assert(openTrigger.props['aria-expanded'] === true && openTrigger.props['aria-controls'] === panel.props.id, 'the open trigger points at the dialog')
-assert(panel.props.id === popState.values[4] && panel.props.ref === popState.values[3], 'panel id and ref are stable across the open state')
+assert(panel.props.id === popState.values[5] && panel.props.ref === popState.values[4], 'panel id and ref are stable across the open state')
 assert(panel.props.style.visibility === 'hidden', 'the panel waits for measurement before its first paint')
-assert(textOf(exact(openTree, 'dsh-tb-title')[0]) === '本轮用量', 'popover header names the Turn')
-assert(textOf(exact(openTree, 'dsh-tb-subtitle')[0]) === '当前回复', 'popover subtitle says this is the current reply')
+assert(textOf(exact(openTree, 'dsh-tb-title')[0]) === 'DeepSeek V4.1 Flash', 'popover header names the model this Turn billed on')
+assert(textOf(exact(openTree, 'dsh-tb-subtitle')[0]) === 'deepseek', 'popover subtitle names the provider')
 assert(exact(openTree, 'dsh-tb-avatar-bar').length === 3, 'the avatar is three decorative mini bars')
+const viewsOf = (tree) => exact(tree, 'dsh-tb-view')
+assert(viewsOf(openTree).length === 2, 'the panel keeps BOTH views mounted in one stacked grid')
+assert(viewsOf(openTree).map((view) => view.props['aria-hidden']).join('|') === 'false|true', 'the Token view is initially exposed and the cost view is hidden but present')
+assert(/\.dsh-tb-stage\{display:grid\}/.test(css) && /\.dsh-tb-view\{grid-area:1\/1;/.test(css), 'both views occupy the same grid area so the taller one sets the dialog size')
+assert(/\.dsh-tb-view\[aria-hidden=true\]\{visibility:hidden\}/.test(css), 'the hidden view keeps its layout height')
 const panelSegs = exact(openTree, 'dsh-tb-panel-seg')
-assert(panelSegs.length === 3 && panelSegs.every((seg) => Number(seg.props.style.flexGrow) > 0), 'the detail strip has one weighted slice per bucket')
+assert(exact(openTree, 'dsh-tb-panel-track').length === 1 && panelSegs.length === 3, 'one shared detail strip serves both views instead of one per view')
+assert(
+  panelSegs.every((seg) => Number(seg.props.style.flexGrow) > 0),
+  'the shared strip keeps every non-empty bucket',
+)
 assert(
   Math.abs(panelSegs.reduce((sum, seg) => sum + Number(seg.props.style.flexGrow), 0) - 1) < 1e-9,
   'detail slice weights sum to one',
 )
+const tokenMeta = exact(openTree, 'dsh-tb-meta')
+assert(tokenMeta.length === 1 && tokenMeta[0].props['aria-hidden'] === 'true', 'the meta line is reserved but hidden from AT in Token mode')
+assert(exact(openTree, 'dsh-tb-pricing').length === 0 && exact(openTree, 'dsh-tb-avg').length === 0, 'Token mode leaves the shared meta line visually empty')
+const tokenViewOf = (tree) => viewsOf(tree)[0]
+const costViewOf = (tree) => viewsOf(tree)[1]
 assert(
-  exact(openTree, 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出',
-  'detail rows list every non-zero bucket in strip order',
+  exact(tokenViewOf(openTree), 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出',
+  'Token rows list every non-zero bucket in strip order',
 )
 assert(
-  exact(openTree, 'dsh-tb-row-value').map(textOf).join('|') === '16.7K|6.5M|7.4K',
-  'detail rows print compact token counts',
+  exact(tokenViewOf(openTree), 'dsh-tb-row-value').map(textOf).join('|') === '16.7K|6.5M|7.4K',
+  'Token rows print compact token counts',
+)
+assert(exact(openTree, 'dsh-tb-row-pct').length === 0, 'detail rows follow LobeHub and omit inline percentages')
+const summaryOf = (view) =>
+  exact(view, 'dsh-tb-summary-row')
+    .map((row) => {
+      const dt = row.props.children[0]
+      const label = typeof dt.props.children === 'string' ? dt.props.children : dt.props.children[0]
+      return label + '=' + textOf(row.props.children[1])
+    })
+    .join('|')
+const tokenSummary = summaryOf(tokenViewOf(openTree))
+assert(
+  tokenSummary === '缓存率=99.7%|总消耗=6.5M|tok/s=371.43|TTFT=2.00s',
+  'Token summary prints THIS TURN cache rate, total, decode speed and TTFT from Trajectory (' + tokenSummary + ')',
+)
+const costSummary = summaryOf(costViewOf(openTree))
+assert(
+  costSummary === '缓存率=99.7%|总消耗=$0.0529|tok/s=371.43|TTFT=2.00s',
+  'Cost and Token summaries now share the same four rows (' + costSummary + ')',
+)
+const costNames = exact(costViewOf(openTree), 'dsh-tb-row-name').map(textOf)
+const costValues = exact(costViewOf(openTree), 'dsh-tb-row-value').map(textOf)
+assert(costNames.join('|') === '未缓存输入|缓存读取|输出', 'Cost rows follow the same three buckets')
+assert(costValues.join('|') === '$0.005|$0.039|$0.0089', 'Cost rows are computed from each bucket and the manual rates (' + costValues.join(' / ') + ')')
+assert(
+  textOf(exact(tokenViewOf(openTree), 'dsh-tb-note')[0]) === '融合多种生成/等待间隔，按整轮统计',
+  'Token view explains the Turn-level timing grain',
 )
 assert(
-  exact(openTree, 'dsh-tb-row-pct').map(textOf).join('|') === '0.3%|99.6%|0.1%',
-  'detail rows print the same shares as the inline legend',
+  textOf(exact(costViewOf(openTree), 'dsh-tb-note')[0]) === '费用按人工维护价目表估算',
+  'Cost view says the figures come from the hand-maintained price table',
 )
-const summaryRows = exact(openTree, 'dsh-tb-summary-row')
+const helpButtons = [...exact(tokenViewOf(openTree), 'dsh-tb-help'), ...exact(costViewOf(openTree), 'dsh-tb-help')]
+assert(helpButtons.length === 4 && helpButtons.every((node) => node.type === 'button' && node.props.type === 'button'), 'tok/s and TTFT carry real help buttons in both mounted views')
 assert(
-  summaryRows.map((row) => textOf(row.props.children[0]) + '=' + textOf(row.props.children[1])).join('|') === '缓存率=99.7%|总消耗=6.5M',
-  'summary prints cache rate and formatted total',
+  helpButtons.map((node) => node.props['data-tip']).join('|') ===
+    '本轮生成的平均速度，从收到首个 token 后开始计算|本轮从发起请求到收到首个 token 的时间|本轮生成的平均速度，从收到首个 token 后开始计算|本轮从发起请求到收到首个 token 的时间',
+  'help buttons carry the full wording for the styled tooltip',
+)
+assert(
+  helpButtons.every((node) => typeof node.props['aria-label'] === 'string' && node.props['aria-label'] === node.props['data-tip']),
+  'help buttons expose the same wording to assistive tech',
+)
+assert(helpButtons.every((node) => node.props['aria-hidden'] === undefined), 'help buttons stay focusable and readable instead of decorative')
+assert(
+  exact(openTree, 'dsh-tb-summary-row').every((row) => row.props.children[0].props.title === undefined),
+  'no native title tooltip remains on the summary labels',
 )
 openTrigger.props.onClick()
+const clickOpen = renderSeat(messageProps, popState)
+assert(exact(clickOpen, 'dsh-tb-panel').length === 1, 'a click keeps the hover-opened dialog open instead of toggling it shut')
+// Slider: clicking a label selects it; the checked label turns blue and only
+// one option stays in the Tab order.
+const radiosOf = (tree) => exact(tree, 'dsh-tb-switch-btn')
+assert(radiosOf(clickOpen).map((node) => node.props.role).join('|') === 'radio|radio', 'the Token/cost control exposes two radio options')
+assert(radiosOf(clickOpen).map((node) => node.props['aria-checked']).join('|') === 'true|false', 'Token starts selected')
+assert(/\.dsh-tb-switch-btn\[aria-checked=true\]\{color:var\(--dsw-alias-state-business-primary/.test(css), 'the selected label turns the business blue')
+assert(/\.dsh-tb-switch-thumb\{[^}]*position:absolute/.test(css) && /\.dsh-tb-switch\{[^}]*touch-action:none/.test(css), 'the slider thumb sits inside a non-scrolling switch surface')
+assert(/\.dsh-tb-switch-thumb\{[^}]*transition:transform \.16s ease/.test(css), 'the slider thumb animates between options')
+assert(/\.dsh-tb-switch\[data-dragging=true\] \.dsh-tb-switch-thumb\{transition:none\}/.test(css), 'dragging disables the transition so the thumb tracks the pointer exactly')
+assert(/@media \(prefers-reduced-motion:reduce\)\{[^}]*\.dsh-tb-switch-thumb\{transition:none\}/.test(css), 'reduced motion turns off the slider transition')
+const switchEl = exact(clickOpen, 'dsh-tb-switch')[0]
+// The React stub does not attach refs to elements, so supply the measured width.
+popState.values[10].current = {
+  getBoundingClientRect: () => ({ width: 100, left: 0, top: 0 }),
+  setPointerCapture() {},
+  releasePointerCapture() {},
+}
+// Clicking a label selects it on pointerup even when the browser withholds
+// the click after a pixel or two of jitter; dragging stays a separate path.
+switchEl.props.onPointerDown({ button: 0, pointerId: 5, clientX: 124 })
+switchEl.props.onPointerUp({ pointerId: 5, clientX: 124, target: { closest: () => ({ getAttribute: () => 'token' }) } })
+assert(popState.values[8] === 'token', 'clicking the already selected option leaves the mode unchanged')
+const selectedAgain = renderSeat(messageProps, popState)
+assert(radiosOf(selectedAgain).map((node) => node.props['aria-checked']).join('|') === 'true|false', 'clicking the selected option keeps the same radio checked')
+assert(String(exact(selectedAgain, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(0% + 0px))', 'clicking the selected option leaves the thumb in place')
+switchEl.props.onPointerDown({ button: 0, pointerId: 6, clientX: 100 })
+switchEl.props.onPointerMove({ clientX: 105 })
+const jittering = renderSeat(messageProps, popState)
+assert(jittering && popState.values[8] === 'token', 'a tiny pointer movement before release is not a drag')
+assert(String(exact(jittering, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(0% + 5px))', 'a sub-threshold movement gives light finger feedback without switching')
+switchEl.props.onPointerUp({ pointerId: 6, clientX: 105, target: { closest: () => ({ getAttribute: () => 'cost' }) } })
+assert(popState.values[8] === 'cost', 'a click with a few pixels of jitter still selects the clicked cost tab')
+const clickedCost = renderSeat(messageProps, popState)
+assert(radiosOf(clickedCost).map((node) => node.props['aria-checked']).join('|') === 'false|true', 'clicking the cost tab updates the checked radio')
+assert(viewsOf(clickedCost)[0].props['aria-hidden'] === true && viewsOf(clickedCost)[1].props['aria-hidden'] === false, 'clicking the cost tab swaps the visible view')
+assert(String(exact(clickedCost, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(100% + 0px))', 'clicking the cost tab moves the thumb to the cost end')
+// The button click that follows pointerup repeats the same choice; it must not
+// be swallowed by drag suppression or produce a different state.
+radiosOf(clickedCost)[1].props.onClick()
+assert(popState.values[8] === 'cost', 'the trailing click after a jittery label click is idempotent')
+// Click straight back to Token before the drag cases below.
+radiosOf(clickedCost)[0].props.onClick()
+assert(popState.values[8] === 'token', 'clicking Token after a cost click returns the mode to token')
+const backToToken = renderSeat(messageProps, popState)
+assert(String(exact(backToToken, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(0% + 0px))', 'the thumb follows a click back to Token')
+switchEl.props.onPointerDown({ button: 0, pointerId: 7, clientX: 100 })
+switchEl.props.onPointerMove({ clientX: 115 })
+const dragging = renderSeat(messageProps, popState)
+assert(popState.values[9].active === true, 'holding the pointer down puts the switch into drag mode')
+assert(exact(dragging, 'dsh-tb-switch')[0].props['data-dragging'] === 'false', 'a sub-threshold hold keeps the click transition enabled')
+const draggingThumb = exact(dragging, 'dsh-tb-switch-thumb')[0]
+assert(String(draggingThumb.props.style.transform) === 'translateX(calc(0% + 15px))', 'the thumb follows the pointer while dragging (' + draggingThumb.props.style.transform + ')')
+switchEl.props.onPointerUp({ pointerId: 7, clientX: 115 })
+assert(popState.values[8] === 'token', 'a drag shorter than the snap threshold returns to the original option')
+const afterShortDrag = renderSeat(messageProps, popState)
+assert(radiosOf(afterShortDrag)[0].props['aria-checked'] === true, 'the short drag leaves Token selected')
+// Clicking another option while the thumb is still animating retargets the
+// same mode state, so the view, checked radio and thumb cannot drift apart.
+radiosOf(afterShortDrag)[1].props.onClick()
+assert(popState.values[8] === 'cost', 'a click during the return animation selects cost')
+const animating = renderSeat(messageProps, popState)
+assert(String(exact(animating, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(100% + 0px))', 'the thumb target follows the latest click')
+radiosOf(animating)[0].props.onClick()
+assert(popState.values[8] === 'token', 'a second click during the animation wins')
+const retargeted = renderSeat(messageProps, popState)
+assert(exact(retargeted, 'dsh-tb-switch')[0].props['data-dragging'] === 'false', 'a click keeps transitions enabled to retarget smoothly')
+assert(String(exact(retargeted, 'dsh-tb-switch-thumb')[0].props.style.transform) === 'translateX(calc(0% + 0px))', 'the thumb ends on the latest selected option')
+switchEl.props.onPointerDown({ button: 0, pointerId: 8, clientX: 100 })
+switchEl.props.onPointerMove({ clientX: 121 })
+const movingLong = renderSeat(messageProps, popState)
+assert(exact(movingLong, 'dsh-tb-switch')[0].props['data-dragging'] === 'true', 'crossing the threshold marks the gesture as a real drag and turns transitions off')
+switchEl.props.onPointerUp({ pointerId: 8, clientX: 130 })
+assert(popState.values[8] === 'cost', 'dragging past the snap threshold selects the cost option')
+const costTree = renderSeat(messageProps, popState)
+assert(radiosOf(costTree).map((node) => node.props['aria-checked']).join('|') === 'false|true', 'the cost radio is now checked')
+assert(viewsOf(costTree)[0].props['aria-hidden'] === true && viewsOf(costTree)[1].props['aria-hidden'] === false, 'the two views swap which one is visible')
+assert(exact(costTree, 'dsh-tb-panel-track').length === 1 && exact(costTree, 'dsh-tb-panel-seg').length === 3, 'the same single strip stays mounted after switching')
+const costMeta = exact(costTree, 'dsh-tb-meta')
+assert(costMeta.length === 1 && costMeta[0].props['aria-hidden'] === undefined, 'the reserved meta line becomes exposed in Cost mode')
+const pricingLine = deepText(exact(costTree, 'dsh-tb-pricing')[0])
+assert(pricingLine === '定价$0.0060.3001.200', 'Cost meta line prints the manual per-million rates (' + pricingLine + ')')
+const priceItems = exact(costTree, 'dsh-tb-price')
+assert(priceItems.length === 3 && priceItems.every((node) => node.type === 'span' && node.props.tabIndex === 0), 'the three price items are keyboard-reachable hover targets')
+const priceTips = priceItems.map((node) => node.props['data-tip'])
+assert(
+  priceTips.join('|') === '缓存输入 $0.006/M|输入 $0.300/M|输出 $1.200/M',
+  'each price item explains itself in LobeHub\'s wording (' + priceTips.join(' / ') + ')',
+)
+assert(
+  priceItems.every((node) => typeof node.props['aria-label'] === 'string' && node.props['aria-label'] === node.props['data-tip']),
+  'price tooltips expose the same wording to assistive tech',
+)
+const priceIcons = exact(costTree, 'dsh-tb-price-icon')
+assert(priceIcons.length === 3, 'cached input, input and output each get their own icon')
+assert(
+  priceIcons.every((node) => node.type === 'svg' && node.props.viewBox === '0 0 24 24' && node.props.width === 12 && node.props.height === 12 && node.props.stroke === 'currentColor' && node.props['aria-hidden'] === 'true'),
+  'icons are decorative 12px Lucide-style strokes in the current text colour',
+)
+const iconParts = priceIcons.map((node) => {
+  const flat = (node.props.children ?? []).flat(Infinity).filter((child) => child?.$$el)
+  return flat.map((child) => child.type).join('+')
+})
+assert(
+  iconParts.join('|') === 'path+path+path+path+path+path+path|path+path+circle|path+path+circle',
+  'cache read is CircleFadingArrowUp, input ArrowUpFromDot, output ArrowDownToDot (' + iconParts.join(' / ') + ')',
+)
+assert(
+  priceItems.every((node) => !/⚡|↑|↓/.test(deepText(node))),
+  'the old text glyphs are gone from the price line',
+)
+assert(deepText(exact(costTree, 'dsh-tb-avg')[0]) === '平均单价$0.0081', 'Cost meta line also carries the average unit price, keeping summary rows identical')
+assert(summaryOf(costViewOf(costTree)) === '缓存率=99.7%|总消耗=$0.0529|tok/s=371.43|TTFT=2.00s', 'Cost summary stays the same four rows as Token')
+const costThumb = exact(costTree, 'dsh-tb-switch-thumb')[0]
+assert(String(costThumb.props.style.transform) === 'translateX(calc(100% + 0px))', 'the thumb stays at the cost end after release')
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+radiosOf(costTree)[1].props.onClick()
+await sleep(10)
+assert(popState.values[8] === 'cost', 'the synthetic click after a drag is swallowed')
+radiosOf(costTree)[0].props.onClick()
+assert(popState.values[8] === 'token', 'clicking the Token label selects it')
+const tokenAgain = renderSeat(messageProps, popState)
+assert(radiosOf(tokenAgain).map((node) => node.props['aria-checked']).join('|') === 'true|false', 'clicking updates the checked radio')
+switchEl.props.onKeyDown({ key: 'ArrowRight', preventDefault() {}, currentTarget: { querySelector: () => ({ focus() {} }) } })
+assert(popState.values[8] === 'cost', 'ArrowRight selects the cost option')
+switchEl.props.onKeyDown({ key: 'Home', preventDefault() {}, currentTarget: { querySelector: () => ({ focus() {} }) } })
+assert(popState.values[8] === 'token', 'Home returns to the Token option')
+// The pointer can cross the 10px gap between trigger and panel; a short grace
+// period keeps the panel alive and entering it cancels the pending close.
+exact(clickOpen, 'dsh-tb-root')[0].props.onPointerLeave({ pointerType: 'mouse' })
+assert(exact(renderSeat(messageProps, popState), 'dsh-tb-panel').length === 1, 'leaving the trigger keeps the dialog open during the grace period')
+exact(renderSeat(messageProps, popState), 'dsh-tb-panel')[0].props.onPointerEnter({ pointerType: 'mouse' })
+await sleep(240)
+assert(exact(renderSeat(messageProps, popState), 'dsh-tb-panel').length === 1, 'entering the panel cancels the pending dismissal')
+exact(renderSeat(messageProps, popState), 'dsh-tb-panel')[0].props.onPointerLeave({ pointerType: 'mouse' })
+await sleep(240)
 const closedAgain = renderSeat(messageProps, popState)
-assert(exact(closedAgain, 'dsh-tb-panel').length === 0, 'a second click closes the dialog')
+assert(exact(closedAgain, 'dsh-tb-panel').length === 0, 'leaving both trigger and panel closes the dialog after the grace period')
 assert(exact(closedAgain, 'dsh-tb-root')[0].props['aria-expanded'] === false, 'the trigger returns to collapsed')
 
+// Keyboard focus opens too, and moving focus away dismisses after the grace.
+const focusState = { values: [], cursor: 0, id: ++nextHookId }
+const focusClosed = renderSeat(messageProps, focusState)
+exact(focusClosed, 'dsh-tb-root')[0].props.onFocus()
+assert(exact(renderSeat(messageProps, focusState), 'dsh-tb-panel').length === 1, 'keyboard focus opens the dialog without a pointer')
+exact(renderSeat(messageProps, focusState), 'dsh-tb-root')[0].props.onBlur({ relatedTarget: null })
+await sleep(240)
+assert(exact(renderSeat(messageProps, focusState), 'dsh-tb-panel').length === 0, 'leaving focus closes the dialog after the grace period')
+
+// Touch has no hover: a tap opens and leaving with a finger does not close it.
+const touchState = { values: [], cursor: 0, id: ++nextHookId }
+const touchClosed = renderSeat(messageProps, touchState)
+exact(touchClosed, 'dsh-tb-root')[0].props.onPointerEnter({ pointerType: 'touch' })
+assert(exact(renderSeat(messageProps, touchState), 'dsh-tb-panel').length === 0, 'touching down does not open for hover')
+exact(renderSeat(messageProps, touchState), 'dsh-tb-root')[0].props.onClick()
+const touchOpen = renderSeat(messageProps, touchState)
+assert(exact(touchOpen, 'dsh-tb-panel').length === 1, 'a touch tap opens the dialog')
+exact(touchOpen, 'dsh-tb-root')[0].props.onPointerLeave({ pointerType: 'touch' })
+await sleep(240)
+assert(exact(renderSeat(messageProps, touchState), 'dsh-tb-panel').length === 1, 'lifting a finger does not dismiss a tapped-open dialog')
+
 // A Turn that billed a cache write shows it everywhere instead of losing it.
+const usageSeat = (usage) => ({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(usage)) })
+const snapshotForUsage = (usage) => ({
+  timeline: {
+    turns: new Map([[3, { turn: 3, data: { get: (key) => (key === 'turn-tail' ? { closing: { finalNode: { messageId: 'msg-1', turn: 3 } }, tokenUsage: usage } : undefined) } }]]),
+  },
+})
 const writeUsage = { uncachedInputTokens: 100, cacheReadTokens: 200, cacheWriteTokens: 100, outputTokens: 100, totalTokens: 500 }
 const writeState = { values: [], cursor: 0, id: ++nextHookId }
-const writeClosed = renderSeat({ messageId: 'msg-1', useChat: () => writeUsage }, writeState)
+const writeClosed = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(writeUsage)) }, writeState)
 assert(exact(writeClosed, 'dsh-tb-seg').length === 4, 'a non-zero cache write adds a fourth inline slice')
 exact(writeClosed, 'dsh-tb-root')[0].props.onClick()
-const writeOpen = renderSeat({ messageId: 'msg-1', useChat: () => writeUsage }, writeState)
-assert(exact(writeOpen, 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出|缓存写入', 'cache write gets its own detail row')
-assert(exact(writeOpen, 'dsh-tb-panel-seg').length === 4, 'cache write gets its own detail slice')
-assert(textOf(exact(writeOpen, 'dsh-tb-summary-row')[1].props.children[1]) === '500', 'total includes the cache write')
+const writeOpen = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(writeUsage)) }, writeState)
+assert(exact(tokenViewOf(writeOpen), 'dsh-tb-row-name').map(textOf).join('|') === '未缓存输入|缓存读取|输出|缓存写入', 'cache write gets its own detail row')
+assert(exact(writeOpen, 'dsh-tb-panel-seg').length === 4, 'the single shared strip also carries the fourth slice')
+assert(textOf(exact(tokenViewOf(writeOpen), 'dsh-tb-summary-row')[1].props.children[1]) === '500', 'total includes the cache write')
+assert(textOf(exact(writeOpen, 'dsh-tb-title')[0]) === '本轮用量', 'without routes the header falls back to the Turn name')
+assert(textOf(exact(writeOpen, 'dsh-tb-subtitle')[0]) === '当前回复', 'without routes the subtitle falls back to the reply caption')
+assert(
+  summaryOf(tokenViewOf(writeOpen)) === '缓存率=50%|总消耗=500|tok/s=—|TTFT=—',
+  'a host without the Trajectory hook shows em dashes instead of inventing speed or TTFT',
+)
+// Unknown pricing must never be made up: no rate line, no per-bucket money,
+// and both money summary rows become em dashes while tokens still show.
+exact(writeOpen, 'dsh-tb-switch-btn')[1].props.onClick()
+const writeCostOpen = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(writeUsage)) }, writeState)
+assert(deepText(exact(writeCostOpen, 'dsh-tb-pricing')[0]) === '定价未配置', 'an unstyled/unknown model shows 定价 未配置')
+assert(exact(writeCostOpen, 'dsh-tb-price-icon').length === 0 && exact(writeCostOpen, 'dsh-tb-price').every((node) => node.props['data-tip'] === undefined && node.props.tabIndex === undefined), 'an unknown price renders only 未配置, with no icon or tooltip invented')
+assert(textOf(exact(writeCostOpen, 'dsh-tb-status')[0]) === '本轮未提供模型信息，无法匹配定价', 'cost rows are replaced by a plain explanation, not a fake $0')
+assert(exact(writeCostOpen, 'dsh-tb-status')[0].props.role === 'status', 'the pricing explanation is announced as a status')
+assert(summaryOf(costViewOf(writeCostOpen)) === '缓存率=50%|总消耗=—|tok/s=—|TTFT=—', 'unknown pricing leaves cost at em dashes without changing the four-row summary')
+assert(textOf(exact(writeCostOpen, 'dsh-tb-pricing-label')[0]) === '定价', 'the cost meta line keeps its reserved height even without a price')
+assert(exact(writeCostOpen, 'dsh-tb-avg').length === 0, 'no average unit price is invented when pricing is unavailable')
+
+// A host that knows the model but has not settled any timing yet.
+const timingState = { values: [], cursor: 0, id: ++nextHookId }
+const timingProps = {
+  messageId: 'msg-1',
+  useChat,
+  useTrajectory: (selector) => selector({ eventNodes: [] }),
+}
+renderSeat(timingProps, timingState)
+exact(renderSeat(timingProps, timingState), 'dsh-tb-root')[0].props.onClick()
+const timingTree = renderSeat(timingProps, timingState)
+assert(textOf(exact(timingTree, 'dsh-tb-title')[0]) === 'DeepSeek V4.1 Flash', 'model still shows when timing is not ready')
+assert(
+  summaryOf(tokenViewOf(timingTree)) === '缓存率=99.7%|总消耗=6.5M|tok/s=—|TTFT=—',
+  'not-yet-available timing renders em dashes, never a misleading zero',
+)
+
+// A Turn that failed over between two models: both appear, deduplicated, but
+// no single manual price row can bill it, so the cost view says so.
+const multiRouteUsage = {
+  ...turnUsage,
+  routes: [
+    { provider: 'deepseek', model: 'deepseek/deepseek-v4.1-flash' },
+    { provider: 'deepseek', model: 'deepseek-v4.1-flash' },
+    { provider: 'openai', model: 'gpt-5.2' },
+  ],
+}
+const multiState = { values: [], cursor: 0, id: ++nextHookId }
+const multiProps = { messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(multiRouteUsage)), useTrajectory }
+exact(renderSeat(multiProps, multiState), 'dsh-tb-root')[0].props.onClick()
+const multiTree = renderSeat(multiProps, multiState)
+assert(textOf(exact(multiTree, 'dsh-tb-title')[0]) === 'DeepSeek V4.1 Flash + GPT 5.2', 'every model used by the Turn is named once, with gateway/vendor prefixes stripped')
+assert(textOf(exact(multiTree, 'dsh-tb-subtitle')[0]) === 'deepseek + openai', 'providers are deduplicated in order')
+exact(multiTree, 'dsh-tb-switch-btn')[1].props.onClick()
+const multiCostTree = renderSeat(multiProps, multiState)
+assert(deepText(exact(multiCostTree, 'dsh-tb-pricing')[0]) === '定价未配置', 'mixed models are not billed at one guessed rate')
+assert(textOf(exact(costViewOf(multiCostTree), 'dsh-tb-status')[0]) === '本轮涉及多个模型，无法按单一价目计算', 'a mixed-model Turn explains why no single price is shown')
+assert(summaryOf(costViewOf(multiCostTree)) === '缓存率=99.7%|总消耗=—|tok/s=371.43|TTFT=2.00s', 'timing still renders when pricing is unavailable')
+const unknownUsage = { ...turnUsage, routes: [{ provider: 'deepseek', model: 'gateway/deepseek-unknown-model' }] }
+const unknownState = { values: [], cursor: 0, id: ++nextHookId }
+exact(renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(unknownUsage)), useTrajectory }, unknownState), 'dsh-tb-root')[0].props.onClick()
+const unknownTree = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(unknownUsage)), useTrajectory }, unknownState)
+assert(textOf(exact(unknownTree, 'dsh-tb-title')[0]) === 'DeepSeek Unknown Model', 'an unpriced model still gets a readable title')
+exact(unknownTree, 'dsh-tb-switch-btn')[1].props.onClick()
+const unknownCostTree = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(unknownUsage)), useTrajectory }, unknownState)
+assert(deepText(exact(unknownCostTree, 'dsh-tb-pricing')[0]) === '定价未配置', 'an unpriced model shows no rates')
+assert(textOf(exact(costViewOf(unknownCostTree), 'dsh-tb-status')[0]) === '未配置当前模型定价，请在 PRICE_TABLE 中维护', 'an unpriced model points at the manual price table')
+assert(summaryOf(costViewOf(unknownCostTree)) === '缓存率=99.7%|总消耗=—|tok/s=371.43|TTFT=2.00s', 'unknown price does not hide timing or cache rate')
 assert(
   renderSeat({ messageId: 'msg-missing', useChat }) === null,
   'a message id outside the loaded Turns renders nothing',
@@ -521,11 +908,73 @@ assert(
   'current snapshot.nodes: a user node never gets a strip',
 )
 assert(nodeScans === 1, `current snapshot.nodes: the node store is read once per snapshot, not per reply (${nodeScans} scans)`)
+
+// -- A closed Turn whose official tokenUsage was dropped (failed attempt with no usage) ----
+// Sum the finalized per-step provider usage so the strip survives DSH invalidating the Turn.
+const fallbackNode = (turn, step, usage, messageId) => ({
+  kind: 'assistant-step',
+  data: {
+    status: 'settled',
+    turn,
+    step,
+    ...(usage === undefined ? {} : { usage }),
+    ...(messageId === undefined ? {} : { finalNode: { messageId, turn, step } }),
+  },
+})
+const fallbackSnapshot = {
+  nodes: {
+    values: () => [
+      fallbackNode(11, 1, { inputTokens: 10, outputTokens: 2, cacheReadTokens: 30, cacheWriteTokens: 0, totalTokens: 42 }, 'msg-fallback-1'),
+      fallbackNode(11, 2, undefined, undefined),
+      fallbackNode(11, 2, { inputTokens: 5, outputTokens: 3, cacheReadTokens: 7, cacheWriteTokens: 0, totalTokens: 15 }, 'msg-fallback'),
+    ],
+  },
+  timeline: {
+    turns: new Map([[11, {
+      turn: 11,
+      data: { get: (key) => key === 'turn-tail' ? { closing: { finalNode: { messageId: 'msg-fallback', turn: 11 } } } : undefined },
+    }]]),
+  },
+}
+const fallbackTrajectory = {
+  eventNodes: [
+    { kind: 'assistant', messageId: 'msg-fallback-1', turn: 11, step: 1, providerMetadata: { provider: 'deepseek', model: 'deepseek-v4.1-flash' } },
+  ],
+}
+const fallbackProps = {
+  messageId: 'msg-fallback',
+  useChat: (selector) => selector(fallbackSnapshot),
+  useTrajectory: (selector) => selector(fallbackTrajectory),
+}
+const fallbackState = { values: [], cursor: 0, id: ++nextHookId }
+const fallbackClosed = renderSeat(fallbackProps, fallbackState)
+assert(findAll(fallbackClosed, 'dsh-tb-root').length === 1, 'a closed Turn without official tokenUsage falls back to summed step usage')
+exact(fallbackClosed, 'dsh-tb-root')[0].props.onPointerEnter({ pointerType: 'mouse' })
+const fallbackOpen = renderSeat(fallbackProps, fallbackState)
 assert(
-  renderSeat({
-    messageId: 'msg-1',
-    useChat: () => ({ uncachedInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 }),
-  }) === null,
+  textOf(exact(fallbackOpen, 'dsh-tb-title')[0]) === 'DeepSeek V4.1 Flash' &&
+  textOf(exact(fallbackOpen, 'dsh-tb-subtitle')[0]) === 'deepseek',
+  'fallback usage takes its model caption from Trajectory metadata',
+)
+const fallbackSummary = summaryOf(tokenViewOf(fallbackOpen))
+assert(
+  fallbackSummary.startsWith('缓存率=71.2%|总消耗=57|'),
+  'fallback usage sums finalized steps and keeps the Turn detail panel (' + fallbackSummary + ')',
+)
+assert(
+  exact(tokenViewOf(fallbackOpen), 'dsh-tb-row-value').map(textOf).join('|') === '15|37|5',
+  'fallback usage keeps every step bucket',
+)
+const malformedFallback = {
+  nodes: { values: () => [fallbackNode(12, 1, { inputTokens: 1, outputTokens: 1, cacheReadTokens: -1, totalTokens: 2 }, 'msg-bad')] },
+  timeline: { turns: new Map([[12, { turn: 12, data: { get: (key) => key === 'turn-tail' ? { closing: { finalNode: { messageId: 'msg-bad', turn: 12 } } } : undefined } }]]) },
+}
+assert(
+  renderSeat({ messageId: 'msg-bad', useChat: (selector) => selector(malformedFallback) }) === null,
+  'malformed fallback usage is withheld instead of guessed',
+)
+assert(
+  renderSeat(usageSeat({ uncachedInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 })) === null,
   'an all-zero usage renders nothing',
 )
 assert(renderSeat({ messageId: 'msg-1' }) === null, 'no useChat on the kit renders nothing')
@@ -557,10 +1006,11 @@ assert(
   'the selector passes a custom equality so unchanged figures never re-render',
 )
 assert(
-  sawEquality({ ...turnUsage }, { ...turnUsage }) === true,
+  sawEquality({ turn: 3, usage: { ...turnUsage } }, { turn: 3, usage: { ...turnUsage } }) === true,
   'two usages with identical figures compare equal even as fresh objects',
 )
-assert(sawEquality(turnUsage, otherUsage) === false, 'different figures compare different')
+assert(sawEquality({ turn: 3, usage: turnUsage }, { turn: 3, usage: otherUsage }) === false, 'different figures compare different')
+assert(sawEquality({ turn: 3, usage: turnUsage }, { turn: 4, usage: turnUsage }) === false, 'a different Turn compares different even with the same figures')
 assert(sawEquality(undefined, undefined) === true, 'two absent usages compare equal')
 
 // -- The per-snapshot index: one scan, not one per reply ---------------------
@@ -592,22 +1042,108 @@ assert(
   `the Turn list is indexed once per snapshot, not once per reply (${scans} reads)`,
 )
 
+// -- Escape owns the key and never leaks it to shell shortcuts ---------------
+{
+  const listeners = []
+  const removed = []
+  const addEventListener = document.addEventListener
+  const removeEventListener = document.removeEventListener
+  document.addEventListener = (type, listener, capture) => listeners.push({ type, listener, capture })
+  document.removeEventListener = (type, listener, capture) => removed.push({ type, listener, capture })
+  try {
+    const escState = { values: [], cursor: 0, id: ++nextHookId }
+    exact(renderSeat(messageProps, escState), 'dsh-tb-root')[0].props.onClick()
+    assert(exact(renderSeat(messageProps, escState), 'dsh-tb-panel').length === 1, 'the Escape fixture starts open')
+    const keydown = listeners.find((entry) => entry.type === 'keydown')
+    assert(keydown && keydown.capture === true, 'the Escape listener sits in the capture phase')
+    let prevented = 0
+    let stopped = 0
+    keydown.listener({ key: 'Escape', preventDefault: () => prevented++, stopPropagation: () => stopped++ })
+    assert(prevented === 1 && stopped === 1, 'Escape calls preventDefault and stopPropagation so the shell never sees it')
+    const afterEscape = renderSeat(messageProps, escState)
+    assert(exact(afterEscape, 'dsh-tb-panel').length === 0, 'Escape still closes the panel after owning the event')
+    assert(removed.some((entry) => entry.type === 'keydown' && entry.listener === keydown.listener), 'closing unregisters the capture listener')
+  } finally {
+    document.addEventListener = addEventListener
+    document.removeEventListener = removeEventListener
+  }
+}
+
+// -- Trajectory timing is gated on the panel state and compared by value ----
+{
+  let selector = null
+  let comparator = null
+  const seen = []
+  const gatedState = { values: [], cursor: 0, id: ++nextHookId }
+  const gatedProps = {
+    messageId: 'msg-1',
+    useChat,
+    useTrajectory: (nextSelector, nextComparator) => {
+      selector = nextSelector
+      comparator = nextComparator
+      seen.push(nextSelector)
+      return nextSelector(trajectory)
+    },
+  }
+  const gatedClosed = renderSeat(gatedProps, gatedState)
+  assert(exact(gatedClosed, 'dsh-tb-panel').length === 0, 'the timing fixture starts closed')
+  assert(selector(trajectory) === null, 'a closed seat returns null from the Trajectory selector, skipping the event-node scan')
+  assert(typeof comparator === 'function', 'the seat passes a custom equality comparator to useTrajectory')
+  assert(comparator({ tps: 1, ttft: 2 }, { tps: 1, ttft: 2 }) === true, 'equal timing figures stop Trajectory re-renders')
+  assert(comparator({ tps: 1, ttft: 2 }, { tps: 2, ttft: 2 }) === false && comparator({ tps: 1, ttft: 2 }, null) === false, 'changed or absent timing still updates')
+  exact(renderSeat(gatedProps, gatedState), 'dsh-tb-root')[0].props.onClick()
+  const gatedOpen = renderSeat(gatedProps, gatedState)
+  const timing = selector(trajectory)
+  assert(timing && Math.abs(timing.tps - 2600 / 7) < 1e-9 && timing.ttft === 2000, 'opening the panel enables the timed Trajectory scan')
+  assert(summaryOf(tokenViewOf(gatedOpen)) === '缓存率=99.7%|总消耗=6.5M|tok/s=371.43|TTFT=2.00s', 'gated timing still feeds the open panel')
+  assert(seen.length >= 2, 'the selector runs again when the panel opens')
+}
+
+// -- Closed strips skip panel VDOM and cache Intl formatters ----------------
+assert(
+  /const renderPanel = \(\) => \{[\s\S]*?const panel = open \? renderPanel\(\) : null/.test(source),
+  'panel data and VDOM are built by renderPanel only when open',
+)
+assert(
+  /NUMBER_FORMATS\.get\(cacheKey\)/.test(source) && /NUMBER_FORMATS\.set\(cacheKey, formatter\)/.test(source),
+  'Intl formatters are cached instead of reconstructed on every render',
+)
+let formatterBuilds = 0
+const RealNumberFormat = Intl.NumberFormat
+Intl.NumberFormat = function (...args) {
+  formatterBuilds++
+  return new RealNumberFormat(...args)
+}
+try {
+  const warmState = { values: [], cursor: 0, id: ++nextHookId }
+  const warmClosed = renderSeat(messageProps, warmState)
+  exact(warmClosed, 'dsh-tb-root')[0].props.onClick()
+  const warmOpen = renderSeat(messageProps, warmState)
+  exact(warmOpen, 'dsh-tb-switch-btn')[1].props.onClick()
+  renderSeat(messageProps, warmState)
+  const before = formatterBuilds
+  for (let i = 0; i < 20; i++) {
+    renderSeat(messageProps, warmState)
+    renderSeat(messageProps, { values: [], cursor: 0, id: ++nextHookId })
+  }
+  assert(formatterBuilds === before, 'repeated renders reuse the cached formatters (' + before + ' builds)')
+} finally {
+  Intl.NumberFormat = RealNumberFormat
+}
+
 // -- Malformed counts must never produce a broken strip ----------------------
 assert(
-  renderSeat({
-    messageId: 'msg-1',
-    useChat: () => ({
-      uncachedInputTokens: 'junk',
-      cacheReadTokens: null,
-      cacheWriteTokens: undefined,
-      outputTokens: Number.NaN,
-    }),
-  }) === null,
+  renderSeat(usageSeat({
+    uncachedInputTokens: 'junk',
+    cacheReadTokens: null,
+    cacheWriteTokens: undefined,
+    outputTokens: Number.NaN,
+  })) === null,
   'a payload with no usable counts renders nothing instead of NaN%',
 )
 
 const salvage = { uncachedInputTokens: '5', cacheReadTokens: Number.NaN, cacheWriteTokens: undefined, outputTokens: -3 }
-const salvageTree = renderSeat({ messageId: 'msg-1', useChat: () => salvage })
+const salvageTree = renderSeat(usageSeat(salvage))
 const salvageSegments = findAll(salvageTree, 'dsh-tb-seg')
 assert(salvageSegments.length === 1, 'junk and negative fields collapse to zero, keeping the one real slice')
 assert(
@@ -615,16 +1151,233 @@ assert(
   'the surviving slice reads as the whole strip',
 )
 
+// -- Cost view currency selector --------------------------------------------
+// A hand-maintained fixed-rate table converts every price figure in the cost
+// view; the custom themed list replaces the OS-rendered <select>, and the
+// chosen currency is remembered and shared by mounted strips.
+assert(
+  /\.dsh-tb-footer\{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-top:4px\}/.test(css),
+  'each view ends in one flexible footer row so its note and currency control stay on the same baseline',
+)
+assert(
+  /\.dsh-tb-currency-trigger\{[^}]*height:24px[^}]*border-radius:8px/.test(css) && /\.dsh-tb-currency-menu\{[^}]*position:fixed[^}]*background:var\(--dsw-specific-menu/.test(css),
+  'the currency trigger opens a fixed, themed menu instead of a native select',
+)
+assert(
+  /\.dsh-tb-currency-trigger:focus-visible\{outline:2px solid var\(--dsw-focus-ring-color/.test(css) && /\.dsh-tb-currency-chevron\{[^}]*transition:transform/.test(css) && /\.dsh-tb-currency-option\[data-active=true\]\{background:var\(--dsw-alias-interactive-bg-hover/.test(css),
+  'the trigger keeps a visible keyboard focus ring, the chevron rotates, and the active row follows the theme hover surface',
+)
+assert(
+  /@media \(hover:hover\)\{[\s\S]*\.dsh-tb-currency-trigger:hover\{background:var\(--dsw-alias-interactive-bg-hover/.test(css),
+  'hover feedback on the currency trigger follows the theme interactive surface',
+)
+
+const storageWrites = []
+const hadLocalStorage = Object.prototype.hasOwnProperty.call(window, 'localStorage')
+const previousLocalStorage = window.localStorage
+const storageValues = new Map()
+window.localStorage = {
+  getItem: (key) => (storageValues.has(key) ? storageValues.get(key) : null),
+  setItem: (key, value) => {
+    storageWrites.push([key, value])
+    storageValues.set(key, value)
+  },
+}
+const currencyStorageKey = 'dsh-token-bar.cost-currency'
+const modeStorageKey = 'dsh-token-bar.view-mode'
+const currencyTrigger = (tree) => exact(costViewOf(tree), 'dsh-tb-currency-trigger')
+const tokenCurrencyTrigger = (tree) => exact(tokenViewOf(tree), 'dsh-tb-currency-trigger')
+const currencyMenu = (tree) => exact(tree, 'dsh-tb-currency-menu')
+const currencyOptionNodes = (tree) => findAll(tree, 'dsh-tb-currency-option').filter((node) => node.props.className === 'dsh-tb-currency-option')
+const openCurrencyMenu = (state, tree) => {
+  const trigger = currencyTrigger(tree)[0]
+  if (trigger.props['aria-expanded'] !== true) trigger.props.onClick()
+  return renderSeat(messageProps, state)
+}
+const chooseCurrency = (state, tree, code) => {
+  const openTree = openCurrencyMenu(state, tree)
+  const option = currencyOptionNodes(openTree).find((node) => node.props['data-currency'] === code)
+  assert(option !== undefined, 'the currency menu offers ' + code)
+  option.props.onClick()
+  return renderSeat(messageProps, state)
+}
+const currencyState = { values: [], cursor: 0, id: ++nextHookId }
+const otherCurrencyState = { values: [], cursor: 0, id: ++nextHookId }
+try {
+  const currencyClosed = renderSeat(messageProps, currencyState)
+  exact(currencyClosed, 'dsh-tb-root')[0].props.onClick()
+  let currencyTree = renderSeat(messageProps, currencyState)
+  exact(currencyTree, 'dsh-tb-switch-btn')[1].props.onClick()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(storageValues.get(modeStorageKey) === 'cost', 'choosing the cost view persists it for this and other strips')
+  // Another reply's strip mounts while the preference is still USD.
+  const otherClosed = renderSeat(messageProps, otherCurrencyState)
+  assert(exact(otherClosed, 'dsh-tb-panel').length === 0, 'the second currency fixture starts closed')
+
+  const initialTriggers = currencyTrigger(currencyTree)
+  assert(initialTriggers.length === 1 && initialTriggers[0].type === 'button' && initialTriggers[0].props.type === 'button', 'the cost footer carries one real button that opens the currency list')
+  const initialTrigger = initialTriggers[0]
+  assert(tokenCurrencyTrigger(currencyTree).length === 0, 'the Token view has no currency control')
+  assert(exact(tokenViewOf(currencyTree), 'dsh-tb-footer').length === 1 && exact(costViewOf(currencyTree), 'dsh-tb-footer').length === 1, 'both mounted views keep exactly one footer row')
+  assert(initialTrigger.props['data-currency'] === 'USD', 'USD is the default currency for an en-US locale without a saved choice')
+  assert(initialTrigger.props['aria-label'] === '计价货币，当前 USD 美元' && initialTrigger.props.title === '按固定汇率换算，非实时汇率', 'the trigger names the current currency and states that rates are fixed, not live')
+  assert(initialTrigger.props['aria-haspopup'] === 'listbox' && initialTrigger.props['aria-expanded'] === false && initialTrigger.props['aria-controls'] === undefined, 'the closed trigger announces a collapsed listbox')
+  assert(deepText(initialTrigger) === 'USD 美元', 'the trigger shows the ISO code and Chinese name')
+  assert(currencyMenu(currencyTree).length === 0, 'the currency list stays closed until the trigger is used')
+  assert(exact(costViewOf(currencyTree), 'dsh-tb-currency-chevron').length === 1, 'a decorative chevron sits inside the currency trigger')
+  assert(textOf(exact(costViewOf(currencyTree), 'dsh-tb-note')[0]) === '费用按人工维护价目表估算', 'the USD footer keeps the original wording')
+  const initialPricing = exact(currencyTree, 'dsh-tb-pricing')
+  assert(initialPricing.length === 1 && deepText(initialPricing[0]) === '定价$0.0060.3001.200', 'USD keeps the original rate line (' + (initialPricing.length ? deepText(initialPricing[0]) : 'missing') + ')')
+
+  // Mouse: the custom list lists currencies by ISO code and commits a row.
+  currencyTree = openCurrencyMenu(currencyState, currencyTree)
+  const openedTrigger = currencyTrigger(currencyTree)[0]
+  const openedMenus = currencyMenu(currencyTree)
+  assert(openedTrigger.props['aria-expanded'] === true && openedTrigger.props['aria-controls'] === openedMenus[0].props.id, 'opening the list wires the trigger and menu through aria-controls')
+  assert(openedMenus.length === 1 && openedMenus[0].props.role === 'listbox' && openedMenus[0].props['aria-label'] === '计价货币', 'the custom list is an accessible listbox portaled outside the panel')
+  const currencyOptions = currencyOptionNodes(currencyTree)
+  assert(currencyOptions.length === 10 && currencyOptions.every((option) => option.props.role === 'option' && option.props['data-currency'] === option.props.key), 'the menu offers ten currencies as listbox options')
+  assert(currencyOptions.map((option) => option.props['data-currency']).join('|') === 'AUD|CAD|CNY|EUR|GBP|HKD|JPY|KRW|SGD|USD', 'currency options are sorted alphabetically by ISO code')
+  assert(currencyOptions.map(deepText).join('|') === 'AUD澳大利亚元|CAD加拿大元|CNY人民币|EUR欧元|GBP英镑|HKD港币|JPY日元|KRW韩元|SGD新加坡元|USD美元', 'the menu pairs each code with its Chinese name')
+  assert(currencyOptions.filter((option) => option.props['aria-selected']).map((option) => option.props['data-currency']).join('|') === 'USD', 'the list marks exactly the current currency as selected')
+  assert(currencyOptions.filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'USD' && openedTrigger.props['aria-activedescendant'] === `${openedMenus[0].props.id}-opt-USD`, 'the open trigger points at the current row for keyboard and screen readers')
+
+  // Keyboard: arrows move the active row, wrap at the ends, and Enter commits.
+  const keyEvent = (key) => ({ key, preventDefault() {} })
+  openedTrigger.props.onKeyDown(keyEvent('ArrowDown'))
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'AUD', 'ArrowDown wraps from USD to the first row, AUD')
+  currencyTrigger(currencyTree)[0].props.onKeyDown(keyEvent('End'))
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyOptionNodes(currencyTree).filter((option) => option.props['data-active'] === 'true').map((option) => option.props['data-currency']).join('|') === 'USD', 'End moves the active row to the last currency')
+  currencyTrigger(currencyTree)[0].props.onKeyDown(keyEvent('ArrowUp'))
+  currencyTree = renderSeat(messageProps, currencyState)
+  currencyTrigger(currencyTree)[0].props.onKeyDown(keyEvent('Enter'))
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'SGD' && currencyMenu(currencyTree).length === 0, 'ArrowUp then Enter chooses SGD and closes the list')
+  currencyTree = chooseCurrency(currencyState, currencyTree, 'USD')
+
+  // USD -> CNY: everything priced in the cost view converts at 1 USD = 7.2 CNY.
+  currencyTree = chooseCurrency(currencyState, currencyTree, 'CNY')
+  const cnyTrigger = currencyTrigger(currencyTree)[0]
+  assert(cnyTrigger.props['data-currency'] === 'CNY' && currencyMenu(currencyTree).length === 0, 'choosing CNY updates the trigger and closes the list')
+  assert(deepText(exact(currencyTree, 'dsh-tb-pricing')[0]) === '定价¥0.04322.1608.640', 'CNY converts all three per-million rates')
+  assert(exact(currencyTree, 'dsh-tb-price').map((node) => node.props['data-tip']).join('|') === '缓存输入 ¥0.0432/M|输入 ¥2.160/M|输出 ¥8.640/M', 'the CNY price tooltips carry converted rates')
+  assert(exact(costViewOf(currencyTree), 'dsh-tb-row-value').map(textOf).join('|') === '¥0.0361|¥0.2805|¥0.0642', 'CNY converts each cost row from its own token count')
+  assert(summaryOf(costViewOf(currencyTree)) === '缓存率=99.7%|总消耗=¥0.3807|tok/s=371.43|TTFT=2.00s', 'the CNY total stays in the shared four-row summary while the Token summary is untouched')
+  assert(summaryOf(tokenViewOf(currencyTree)) === '缓存率=99.7%|总消耗=6.5M|tok/s=371.43|TTFT=2.00s', 'currency never changes the Token view figures')
+  assert(deepText(exact(currencyTree, 'dsh-tb-avg')[0]) === '平均单价¥0.0584', 'CNY converts the average unit price')
+  const avgTipNode = exact(currencyTree, 'dsh-tb-avg')[0]
+  assert(avgTipNode.props.tabIndex === 0 && avgTipNode.props['data-tip'] === '每百万 token 的平均价格' && avgTipNode.props['aria-label'] === '每百万 token 的平均价格', 'the average unit price is keyboard-focusable and explains itself as the per-million-token price')
+  assert(textOf(exact(costViewOf(currencyTree), 'dsh-tb-note')[0]) === '费用按人工价目表与固定汇率估算', 'a converted view labels its fixed-rate estimate')
+  assert(storageWrites.at(-1)?.join('|') === currencyStorageKey + '|CNY', 'choosing a currency persists it in localStorage')
+
+  // Current-view memory: another reply starts on the cost view chosen above,
+  // without needing to switch again, and follows the shared currency.
+  const otherOpened = renderSeat(messageProps, otherCurrencyState)
+  exact(otherOpened, 'dsh-tb-root')[0].props.onClick()
+  let otherTree = renderSeat(messageProps, otherCurrencyState)
+  assert(exact(otherTree, 'dsh-tb-switch-btn')[0].props['aria-checked'] === false && exact(otherTree, 'dsh-tb-switch-btn')[1].props['aria-checked'] === true, 'the other strip already shows the shared cost view')
+  assert(currencyTrigger(otherTree)[0].props['data-currency'] === 'CNY', 'an already-mounted strip switches currency with the one being changed')
+  assert(summaryOf(costViewOf(otherTree)) === '缓存率=99.7%|总消耗=¥0.3807|tok/s=371.43|TTFT=2.00s', 'the other strip recalculates in the shared currency')
+
+  // Opening the other strip closed the first one (one popover owns the screen),
+  // so bring it back before changing currency again.
+  exact(renderSeat(messageProps, currencyState), 'dsh-tb-root')[0].props.onClick()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(currencyTrigger(currencyTree).length === 1, 'reopening the first strip keeps its cost view')
+
+  // JPY is shown as JP¥ so it cannot be mistaken for the CNY ¥ sign.
+  currencyTree = chooseCurrency(currencyState, currencyTree, 'JPY')
+  assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'JPY', 'choosing JPY updates the trigger')
+  assert(deepText(exact(currencyTree, 'dsh-tb-pricing')[0]) === '定价JP¥0.93646.8187.2', 'JPY converts the rate line and uses the unambiguous JP¥ symbol')
+  assert(exact(currencyTree, 'dsh-tb-price').map((node) => node.props['data-tip']).join('|') === '缓存输入 JP¥0.936/M|输入 JP¥46.8/M|输出 JP¥187.2/M', 'the JPY price tooltips carry converted rates')
+  assert(exact(costViewOf(currencyTree), 'dsh-tb-row-value').map(textOf).join('|') === 'JP¥0.78|JP¥6.08|JP¥1.39', 'JPY cost rows convert and keep readable precision')
+  assert(summaryOf(costViewOf(currencyTree)) === '缓存率=99.7%|总消耗=JP¥8.25|tok/s=371.43|TTFT=2.00s', 'the JPY total is shown in the summary')
+  assert(deepText(exact(currencyTree, 'dsh-tb-avg')[0]) === '平均单价JP¥1.27', 'the JPY average unit price converts too')
+
+  // KRW has a much larger numeric amount; thousands separators stay readable.
+  currencyTree = chooseCurrency(currencyState, currencyTree, 'KRW')
+  assert(deepText(exact(currencyTree, 'dsh-tb-pricing')[0]) === '定价₩8.74351,740', 'KRW large rates use the won sign and grouping')
+  assert(summaryOf(costViewOf(currencyTree)) === '缓存率=99.7%|总消耗=₩76.68|tok/s=371.43|TTFT=2.00s', 'KRW totals still fit the summary row')
+  assert(deepText(exact(currencyTree, 'dsh-tb-avg')[0]) === '平均单价₩11.77', 'the KRW average unit price converts too')
+
+  // The Token/cost choice is shared too: an already-mounted strip follows the
+  // newly chosen view the next time it is opened, without resetting currency.
+  exact(currencyTree, 'dsh-tb-switch-btn')[0].props.onClick()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(exact(currencyTree, 'dsh-tb-switch-btn')[0].props['aria-checked'] === true, 'switching this strip to Token updates its selected label')
+  assert(storageValues.get(modeStorageKey) === 'token', 'the Token choice is persisted')
+  exact(renderSeat(messageProps, otherCurrencyState), 'dsh-tb-root')[0].props.onClick()
+  otherTree = renderSeat(messageProps, otherCurrencyState)
+  assert(exact(otherTree, 'dsh-tb-switch-btn')[0].props['aria-checked'] === true, 'the already-mounted other strip follows the shared Token choice')
+  assert(currencyTrigger(otherTree)[0].props['data-currency'] === 'KRW', 'switching views does not reset the shared currency')
+
+  // Reopen and return the first strip to the cost view before restoring USD.
+  exact(renderSeat(messageProps, currencyState), 'dsh-tb-root')[0].props.onClick()
+  currencyTree = renderSeat(messageProps, currencyState)
+  assert(exact(currencyTree, 'dsh-tb-switch-btn')[0].props['aria-checked'] === true, 'reopening the first strip keeps its Token view')
+  exact(currencyTree, 'dsh-tb-switch-btn')[1].props.onClick()
+  currencyTree = renderSeat(messageProps, currencyState)
+
+  // Fall back to USD so every later render starts from the original table.
+  currencyTree = chooseCurrency(currencyState, currencyTree, 'USD')
+  assert(currencyTrigger(currencyTree)[0].props['data-currency'] === 'USD' && summaryOf(costViewOf(currencyTree)) === '缓存率=99.7%|总消耗=$0.0529|tok/s=371.43|TTFT=2.00s', 'switching back to USD restores the original amounts')
+  assert(textOf(exact(costViewOf(currencyTree), 'dsh-tb-note')[0]) === '费用按人工维护价目表估算', 'switching back to USD restores the original note')
+} finally {
+  if (hadLocalStorage) window.localStorage = previousLocalStorage
+  else delete window.localStorage
+}
+
+// -- Locale-derived first-run currency ---------------------------------------
+// Exercise the currency preference helpers from the file under test with
+// different document/navigator locales. A saved choice always wins.
+const currencyHelpers = (() => {
+  const text = readFileSync(sourceBundlePath, 'utf8')
+  const start = text.indexOf('    const CURRENCIES = [')
+  const end = text.indexOf('    /** Token bucket', start)
+  if (start < 0 || end < 0) throw new Error('currency helpers not found in bundle')
+  const body = text.slice(start, end)
+  return (lang, navigatorLanguage, stored) => {
+    let value = stored ?? null
+    let writes = 0
+    const document = { documentElement: { lang } }
+    const navigator = { language: navigatorLanguage }
+    const window = {
+      localStorage: {
+        getItem: () => value,
+        setItem: (_key, next) => { writes += 1; value = next },
+      },
+    }
+    const factory = new Function('window', 'document', 'navigator', body + '\nreturn { localeCurrency, initialCurrency, rememberCurrency }')
+    return { ...factory(window, document, navigator), stored: () => value, writes: () => writes }
+  }
+})()
+const defaultFor = (lang, navigatorLanguage = '') => currencyHelpers(lang, navigatorLanguage, null).initialCurrency()
+assert(defaultFor('zh-CN') === 'CNY', 'a Chinese (zh-CN) document defaults to CNY')
+assert(defaultFor('zh-HK') === 'HKD' && defaultFor('zh-TW') === 'CNY', 'Chinese regional variants follow their region currency')
+assert(defaultFor('en-US') === 'USD' && defaultFor('en-GB') === 'GBP', 'English regional variants follow their region currency')
+assert(defaultFor('ja-JP') === 'JPY' && defaultFor('ko-KR') === 'KRW', 'Japanese and Korean locales default to JPY and KRW')
+assert(defaultFor('de-DE') === 'EUR' && defaultFor('fr-CA') === 'CAD', 'the region wins over the language when both map to currencies')
+assert(defaultFor('fr-FR') === 'EUR' && defaultFor('pt-BR') === 'EUR', 'euro-zone locales default to EUR')
+assert(defaultFor('', 'zh-CN') === 'CNY', 'navigator.language supplies the currency when the document has no lang')
+assert(defaultFor('', '') === 'CNY' && defaultFor('not a locale') === 'CNY', 'unknown or malformed locales fall back to CNY')
+const savedUsd = currencyHelpers('zh-CN', '', 'USD').initialCurrency()
+assert(savedUsd === 'USD', 'an explicitly saved currency overrides the locale default')
+const badSaved = currencyHelpers('zh-CN', '', 'XXX')
+assert(badSaved.initialCurrency() === 'CNY' && badSaved.writes() === 0, 'an invalid saved value is ignored in favor of the locale default without being rewritten')
+const picked = currencyHelpers('zh-CN', '', null)
+picked.initialCurrency()
+picked.rememberCurrency('JPY')
+assert(picked.stored() === 'JPY' && picked.writes() === 1 && picked.initialCurrency() === 'JPY', 'only a user choice is persisted and it wins on the next run')
+
 // -- Token formatting rolls into the next unit ------------------------------
-const boundary = renderSeat({
-  messageId: 'msg-1',
-  useChat: () => ({
-    uncachedInputTokens: 999950,
-    cacheReadTokens: 0,
-    cacheWriteTokens: 0,
-    outputTokens: 0,
-  }),
-})
+const boundary = renderSeat(usageSeat({
+  uncachedInputTokens: 999950,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+  outputTokens: 0,
+}))
 assert(
   String(findAll(boundary, 'dsh-tb-root')[0].props['aria-label']).includes('未缓存输入 1.0M'),
   '999,950 tokens read as 1.0M, never 1000.0K',

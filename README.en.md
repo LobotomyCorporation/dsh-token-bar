@@ -7,7 +7,9 @@ A **per-turn token usage strip** for the [DeepSeek Harness](https://github.com/d
 
 ![The per-turn strip in a reply's icon row: grey = uncached input, yellow = cache read, green = output, followed by a legend with each share](docs/screenshot-turn-bar.png)
 
-The whole thing is presentation-layer: no network, no storage, no host routes, no session-log writes, and no patching of any official package. Zero dependencies — one hand-written bundle that only borrows the platform-provided React.
+The whole thing is presentation-layer: no network, no storage, no host routes, no session-log writes, and no modification of any official package file. Zero dependencies — one hand-written bundle that only borrows the platform-provided React.
+
+> **0.2.8 trial release**: this page describes the native capsule hover and detail panel interaction in the currently published version.
 
 English | [中文](README.md)
 
@@ -31,11 +33,19 @@ Exact numbers also come from that same `tokenUsage`: clicking the strip opens a 
 
 **A 6px floor per slice**: any non-zero bucket draws at least six pixels. A 0.1% output still shows — the legend says 0.1%, and the corresponding sliver is right there on the track. The legend never promises a slice the bar fails to draw.
 
-**The legend is always visible.** Hover is for extras, not for essentials; colour meanings are essentials.
+**The legend is always visible.** Hover is for extras, not for essentials; colour meanings are essentials. The button's accessible name includes this turn's bucket figures, cache rate and total.
 
 **Type sits one notch below body copy** — `calc(var(--dsh-content-font-size-secondary, 13px) - 1px)` — and tracks the shell's font setting. Every colour comes from a `--dsw-*` theme token, so light and dark follow the shell with nothing hard-coded. The whole strip centres vertically on the icon row without stretching it.
 
-Clicking the strip (or focusing it and pressing Enter/Space) opens the full breakdown: cache hit rate plus every bucket's token count (abbreviated K/M) and share. The panel aligns with the strip's right edge and prefers the space above it, flipping below when there is not enough room; Escape, an outside click, or another click on the strip closes it. Hover, keyboard focus and the open state all get a theme-coloured outline and a soft halo. Glance normally; open it when you want to drill in.
+The whole capsule is a button: hovering, keyboard focus or a click opens this turn's details, and a click does not toggle an already-open panel shut. While the panel is open, that Turn's whole icon row (the parent menu) is kept visible, even when the pointer moves into the level-2 panel; closing the panel returns the row to DSH's native hover/focus reveal. The panel is centred horizontally on the strip, prefers the space above it and flips below when there is not enough room; Escape (returning focus to the strip), an outside click, focus leaving or the pointer leaving after a short grace period closes it. Hover and the open state use DSH's native subtle background fill; only keyboard focus keeps the theme focus ring.
+
+The detail panel follows LobeHub: the header names the model and provider beside a Token / cost switch; a shared detail strip and rows for uncached input / cache read / output / cache write (dot, name, value) sit above a fixed four-row summary: cache rate, total, tok/s and TTFT. The two speed figures come from this turn's `useTrajectory` figures and carry question-mark help bubbles; they show `—` when data is not ready.
+
+The cost view replaces the total with money and shows per-million rates, an average unit price and a hand-maintained price-table note. Each rate has its own icon, and hovering or focusing it opens a meaning bubble such as “Cache input $0.006/M”. Models without configured rates show only “pricing not configured”, and mixed-model turns explain that one rate cannot bill them instead of inventing a price.
+
+The cost footer has a custom-styled currency dropdown whose options are ordered by ISO code: AUD, CAD, CNY, EUR, GBP, HKD, JPY, KRW, SGD and USD. Choosing one converts the per-million rates, price bubbles, cost rows, average unit price, total and estimate footnote with fixed (non-live) rates, and synchronises other mounted strips. On first use, when no choice has been saved, the currency follows the page language/region (for example zh-CN → CNY, zh-HK → HKD, ja-JP → JPY, de-DE → EUR, en-US → USD) and falls back to CNY when it cannot be determined; only an explicit choice is written to storage, never a derived value. The menu shares the panel’s material, corner radius and shadow, with hover highlighting, a selected check mark, Arrow/Home/End/Enter selection, and an Escape key that closes only the menu and returns focus to its trigger.
+
+The Token / cost view is likewise a preference shared by all mounted strips and persisted: it defaults to Token, switching any strip to cost makes the others open in cost too, and the choice survives a reload. Pricing and the average unit price stay on one row: the pricing group shows its currency symbol once, and hovering or keyboard-focusing the average unit price explains it as the per-million-token average price.
 
 > Cache write is an optional fourth slice: this route reports a constant 0, so it stays out of the strip and legend; if a provider does bill cache writes, it appears as a blue fourth slice in the strip, legend and detail rows, and the total stays complete.
 
@@ -120,8 +130,8 @@ No settings UI; the knobs live at the top of `client.js`:
 ## Known limits
 
 - Completed (`turn/end`) turns only; the turn currently streaming gets its strip when it finishes. Every reply of a completed turn — including the one before a mid-turn steering message — carries the same per-turn strip; a turn aborted without a durable closing message id (a fallback assembled from stream chunks) can still render none.
-- **The icon row stays visible.** Upstream keeps only the newest reply's row on screen and fades older ones in on hover — the strip would fade with them. To keep it steady, the plugin pins the assistant row visible, scoped to the row carrying `data-clock="end"` and leaving the user bubble alone. The cost: every reply's icon row is permanently on.
-- **Position follows the official layout, not preference.** The row is hard-coded as copy → plugin actions → branch → usage → timestamp, and the one plugin slot sits between copy and branch. The strip therefore lands left of the usage pill, not “between usage and timestamp” — there is no slot there.
+- **The parent row stays visible while its panel is open.** Upstream always shows only the newest reply's icon row and reveals earlier ones on hover or focus. The plugin overrides that fade only while the Token bar panel is expanded (`aria-expanded="true"`), on that Turn's `data-clock="end"` actions row — so moving the pointer into the level-2 panel or currency menu no longer hides the icon row it belongs to. After the panel closes, the row returns to the native hover/focus reveal; other historical Turns and the user bubble are untouched.
+- **Speed is a turn-wide aggregate.** tok/s and TTFT cover the whole turn, including multi-step generation and waiting intervals, not an independent per-message timer.
 - It relies on the official `turn-tail` location-data shape; a change there needs a matching update here.
 - No settings UI — restyling means editing the source (all knobs live at the top of the file).
 

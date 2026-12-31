@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.8
+
+Trial release 2026-12-31; native capsule hover and LobeHub-style detail panel.
+0.2.7 was tagged on GitHub but never reached npm, so npm skips from 0.2.6
+straight to 0.2.8.
+
+- **Native capsule hover, non-toggling click.** Hover, focus or click opens the detail panel; clicking the already-open trigger no longer closes it. Hover/open use the shell's subtle interactive fill, with a theme focus ring only for keyboard focus. The panel is centred on the strip instead of right-aligned.
+- **LobeHub-style detail panel.** Model name and provider header, Token / cost radio switch, shared detail strip, optional cache-write bucket, and a fixed four-row summary: cache rate, total, tok/s, TTFT. Speed and TTFT come from this turn's `useTrajectory` aggregation and show `—` until ready.
+- **Cost view and price help.** Manual per-million rates with per-bucket icons and hover/focus meaning bubbles (e.g. “输入 $0.300/M”), average unit price with its own “每百万 token 的平均价格” bubble, explicit unpriced/mixed-model states; no invented price.
+- **Cost currency selector.** The cost footer carries ten mainstream currencies sorted by ISO code (AUD, CAD, CNY, EUR, GBP, HKD, JPY, KRW, SGD, USD), each with an unambiguous symbol (e.g. `¥` vs `JP¥`). Choosing one converts the per-million rates, price tooltips, cost rows, average unit price, total and estimate footnote with fixed (non-live) rates; the explicit choice is remembered and synchronises other mounted strips. On first use the currency follows the document language/region (for example zh-CN → CNY, zh-HK → HKD, ja-JP → JPY, de-DE → EUR, en-US → USD) and falls back to CNY when unknown; a derived value is not written to storage. The native select is replaced by a themed listbox portalled to `document.body`, opened above the trigger, with the panel's material, selected check mark, hover highlight, Arrow/Home/End/Enter/Escape keyboard handling and focus returning to the trigger. Pricing and average unit price stay on one row: the pricing group prints the currency symbol once, and hovering or focusing the average unit price explains it as “每百万 token 的平均价格”.
+- **View memory and cross-strip sync.** The Token / cost switch is shared by every mounted strip and persisted (`dsh-token-bar.view-mode`), defaulting to Token. Currency choices synchronise the same way.
+- **Parent row stays visible while the panel is open.** DSH fades earlier Turns' action rows in on hover/focus. The strip now explicitly keeps its own actions row visible while its panel is expanded, so moving into the portalled level-2 panel or currency menu no longer drops the parent row; after closing, the row returns to DSH's native reveal. The old always-visible strip-row override (which did not match the official row element) is removed.
+- **Audit fixes.** Escape is captured and prevented from reaching shell shortcuts; Intl formatters are cached; Trajectory timing is only indexed while a panel is open and compared by value to avoid needless re-renders; panel derivations and VDOM are skipped while closed.
+- **Missing-usage fallback.** When DSH drops a Turn's official `tokenUsage` because a failed attempt (for example an image-offload retry) reported none, the strip now sums the finalized per-step usage of that closed Turn and takes the model caption from Trajectory; malformed rows are withheld rather than guessed.
+- **Tests.** The React stub now runs effects and rerenders like React; regression tests cover the Escape capture path, Trajectory gating/comparator, closed-panel skipping, formatter reuse, the custom currency listbox, locale-derived defaults, and view-mode persistence and sync. `verify-module.js` refreshed from DSH 0.4.0-rc.2; `npm test` and `npm run check` pass.
+
 ## 0.2.7
 
 Released 2026-12-30; click-to-open usage details, accessibility polish, and
