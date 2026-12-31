@@ -837,7 +837,7 @@ assert(exact(unknownTree, 'dsh-tb-avatar')[0].props['data-vendor'] === 'deepseek
 exact(unknownTree, 'dsh-tb-switch-btn')[1].props.onClick()
 const unknownCostTree = renderSeat({ messageId: 'msg-1', useChat: (selector) => selector(snapshotForUsage(unknownUsage)), useTrajectory }, unknownState)
 assert(deepText(exact(unknownCostTree, 'dsh-tb-pricing')[0]) === '定价未配置', 'an unpriced model shows no rates')
-assert(textOf(exact(costViewOf(unknownCostTree), 'dsh-tb-status')[0]) === '未配置当前模型定价，请在 PRICE_TABLES 中维护', 'an unpriced model points at the manual price table')
+assert(textOf(exact(costViewOf(unknownCostTree), 'dsh-tb-status')[0]) === '未配置当前模型定价，请在 pricing.json 中补充', 'an unpriced model points at the manual price table')
 assert(summaryOf(costViewOf(unknownCostTree)) === '缓存率=99.7%|总消耗=—|tok/s=371.43|TTFT=2.00s', 'unknown price does not hide timing or cache rate')
 assert(
   renderSeat({ messageId: 'msg-missing', useChat }) === null,
@@ -1527,14 +1527,30 @@ assert(pricingLabelOf(fallbackResult.tree) === '高峰' && costNoteOf(fallbackRe
 
 // A peer model in the USD table (added only in this isolated test via the
 // same table shape) is priced in USD first and converted to CNY at 7.2.
-// The shipped USD table has no unverified models, so production data is never
-// extended by this check.
+// Production tables now contain verified vendor data, so this fixture swaps
+// the whole generated PRICE_TABLES block in memory and never edits the file.
 const sourceText = readFileSync(sourceBundlePath, 'utf8')
-const usdFixtureSource = sourceText.replace(
-  "      USD: {\n        label: '美元',\n        updatedAt: '',\n        source: '',\n        models: {},\n      },",
-  "      USD: {\n        label: '美元',\n        updatedAt: 'test',\n        source: '',\n        models: {\n          'test-us-model': { name: 'Test US Model', peak: { input: 2, cacheRead: 0.2, cacheWrite: 2.5, output: 10 }, offpeak: { input: 2, cacheRead: 0.2, cacheWrite: 2.5, output: 10 } },\n        },\n      },",
-)
-assert(usdFixtureSource !== sourceText, 'the isolated USD-table fixture replaced the empty production table')
+const priceStart = sourceText.indexOf('// <dsh-pricing:start>')
+const priceEnd = sourceText.indexOf('// <dsh-pricing:end>')
+assert(priceStart >= 0 && priceEnd > priceStart, 'the generated PRICE_TABLES block is marked for fixture replacement')
+const usdFixtureTable = {
+  USD: {
+    label: '美元',
+    updatedAt: 'test',
+    source: 'test',
+    models: {
+      'test-us-model': {
+        name: 'Test US Model',
+        peak: { input: 2, cacheRead: 0.2, cacheWrite: 2.5, output: 10 },
+        offpeak: { input: 2, cacheRead: 0.2, cacheWrite: 2.5, output: 10 },
+      },
+    },
+  },
+}
+const usdFixtureTableText = '// <dsh-pricing:start>\n    const PRICE_TABLES = ' + JSON.stringify(usdFixtureTable, null, 2).split('\n').join('\n    ') + '\n    // <dsh-pricing:end>'
+const usdFixtureSource = sourceText.slice(0, priceStart) + usdFixtureTableText + sourceText.slice(priceEnd + '// <dsh-pricing:end>'.length)
+assert(usdFixtureSource !== sourceText, 'the isolated USD-table fixture replaced the generated PRICE_TABLES block')
+
 const usdLoaded = []
 const originalLoader = globalThis.window.__ModuleLoader__
 const originalComponent = bar.Component

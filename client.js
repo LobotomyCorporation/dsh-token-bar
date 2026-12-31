@@ -403,43 +403,2125 @@ window.__ModuleLoader__.load({
     const COST_CURRENCY = 'USD'
 
     /**
-     * Two independent, hand-maintained price lists, one per native billing
-     * currency. Add a model under the currency its provider actually bills in,
-     * then list any provider/model aliases in `aliases`. Each entry needs BOTH
-     * a peak and an off-peak rate set (even when they are equal). Rates are
-     * per one million tokens in the table's own currency; no FX conversion is
-     * stored in this table.
-     *
-     * 更新价目时只改这一块：例如每周改 peak/offpeak 的数字和 updatedAt 即可。
-     * 目前只核实并收录了 DeepSeek 中国模型的官方人民币价；美元表等待首批
-     * 美国模型的官方价目，未核实的价格不编造。
+     * Runtime price index generated from pricing.json. pricing.json is the
+     * editable source of truth (official first-party rates, all published
+     * tiers, native currencies); run `npm run pricing` after changing it.
+     * The panel prices one primary tier per model: peak/off-peak when both
+     * are published, otherwise the standard tier (or the first tier).
      */
+    // <dsh-pricing:start>
+    // Generated from pricing.json by scripts/sync-pricing.mjs. Edit pricing.json, then run `npm run pricing`.
     const PRICE_TABLES = {
-      CNY: {
-        label: '人民币',
-        updatedAt: '2026-12-31',
-        source: 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/',
-        models: {
-          'deepseek-v4-pro': {
-            name: 'DeepSeek V4 Pro',
-            peak: { input: 9.0, cacheRead: 0.3, output: 27.0 },
-            offpeak: { input: 4.5, cacheRead: 0.15, output: 13.5 },
+      "CNY": {
+        "label": "人民币",
+        "updatedAt": "2026-12-31",
+        "source": "各厂商官方定价页（逐模型 source 字段）",
+        "models": {
+          "glm-4.7-flash": {
+            "name": "智谱 GLM-4.7-Flash",
+            "peak": {
+              "input": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "output": 0
+            },
+            "offpeak": {
+              "input": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "output": 0
+            }
           },
-          'deepseek-v4.1-flash': {
-            name: 'DeepSeek V4.1 Flash',
-            aliases: ['deepseek-flash', 'deepseek-v4-flash'],
-            peak: { input: 2.0, cacheRead: 0.04, output: 8.0 },
-            offpeak: { input: 1.0, cacheRead: 0.02, output: 4.0 },
+          "glm-5": {
+            "name": "智谱 GLM-5",
+            "peak": {
+              "input": 4,
+              "cacheRead": 1,
+              "cacheWrite": 0,
+              "output": 18
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 1,
+              "cacheWrite": 0,
+              "output": 18
+            }
           },
-        },
+          "doubao-seed-2-0-code": {
+            "name": "Doubao-Seed-2.0-Code (preview-260215)",
+            "peak": {
+              "input": 3.2,
+              "cacheRead": 0.64,
+              "cacheWrite": 0,
+              "output": 16
+            },
+            "offpeak": {
+              "input": 3.2,
+              "cacheRead": 0.64,
+              "cacheWrite": 0,
+              "output": 16
+            },
+            "aliases": [
+              "doubao-seed-2-0-code-preview-260215"
+            ]
+          },
+          "doubao-seed-2-0-lite": {
+            "name": "Doubao-Seed-2.0-lite",
+            "peak": {
+              "input": 0.6,
+              "cacheRead": 0.12,
+              "cacheWrite": 0,
+              "output": 3.6
+            },
+            "offpeak": {
+              "input": 0.6,
+              "cacheRead": 0.12,
+              "cacheWrite": 0,
+              "output": 3.6
+            },
+            "aliases": [
+              "doubao-seed-2-0-lite-260428",
+              "doubao-seed-2-0-lite-260215"
+            ]
+          },
+          "doubao-seed-2-0-mini": {
+            "name": "Doubao-Seed-2.0-mini",
+            "peak": {
+              "input": 0.2,
+              "cacheRead": 0.04,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "offpeak": {
+              "input": 0.2,
+              "cacheRead": 0.04,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "aliases": [
+              "doubao-seed-2-0-mini-260428",
+              "doubao-seed-2-0-mini-260215"
+            ]
+          },
+          "doubao-seed-2-0-pro": {
+            "name": "Doubao-Seed-2.0-pro",
+            "peak": {
+              "input": 3.2,
+              "cacheRead": 0.64,
+              "cacheWrite": 0,
+              "output": 16
+            },
+            "offpeak": {
+              "input": 3.2,
+              "cacheRead": 0.64,
+              "cacheWrite": 0,
+              "output": 16
+            },
+            "aliases": [
+              "doubao-seed-2-0-pro-260215"
+            ]
+          },
+          "qwen3.5-plus": {
+            "name": "通义千问 Qwen3.5-Plus",
+            "peak": {
+              "input": 0.8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 4.8
+            },
+            "offpeak": {
+              "input": 0.8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 4.8
+            },
+            "aliases": [
+              "qwen3.5-plus-2026-02-15",
+              "qwen3.5-plus-2026-04-20"
+            ]
+          },
+          "qwen3.5-122b-a10b": {
+            "name": "通义千问 Qwen3.5-122B-A10B",
+            "peak": {
+              "input": 0.8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 6.4
+            },
+            "offpeak": {
+              "input": 0.8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 6.4
+            }
+          },
+          "qwen3.5-27b": {
+            "name": "通义千问 Qwen3.5-27B",
+            "peak": {
+              "input": 0.6,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 4.8
+            },
+            "offpeak": {
+              "input": 0.6,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 4.8
+            }
+          },
+          "qwen3.5-35b-a3b": {
+            "name": "通义千问 Qwen3.5-35B-A3B",
+            "peak": {
+              "input": 0.4,
+              "cacheRead": 0.4,
+              "cacheWrite": 0,
+              "output": 3.2
+            },
+            "offpeak": {
+              "input": 0.4,
+              "cacheRead": 0.4,
+              "cacheWrite": 0,
+              "output": 3.2
+            }
+          },
+          "qwen3.5-397b-a17b": {
+            "name": "通义千问 Qwen3.5-397B-A17B",
+            "peak": {
+              "input": 1.2,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 7.2
+            },
+            "offpeak": {
+              "input": 1.2,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 7.2
+            }
+          },
+          "qwen3.5-flash": {
+            "name": "通义千问 Qwen3.5-Flash",
+            "peak": {
+              "input": 0.2,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "offpeak": {
+              "input": 0.2,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "aliases": [
+              "qwen3.5-flash-2026-02-23"
+            ]
+          },
+          "glm-5-turbo": {
+            "name": "智谱 GLM-5-Turbo",
+            "peak": {
+              "input": 5,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 22
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 22
+            }
+          },
+          "minimax-m2.7": {
+            "name": "MiniMax-M2.7",
+            "peak": {
+              "input": 2.1,
+              "cacheRead": 0.42,
+              "cacheWrite": 2.625,
+              "output": 8.4
+            },
+            "offpeak": {
+              "input": 2.1,
+              "cacheRead": 0.42,
+              "cacheWrite": 2.625,
+              "output": 8.4
+            }
+          },
+          "minimax-m2.7-highspeed": {
+            "name": "MiniMax-M2.7-highspeed",
+            "peak": {
+              "input": 4.2,
+              "cacheRead": 0.42,
+              "cacheWrite": 2.625,
+              "output": 16.8
+            },
+            "offpeak": {
+              "input": 4.2,
+              "cacheRead": 0.42,
+              "cacheWrite": 2.625,
+              "output": 16.8
+            }
+          },
+          "qwen3.6-plus": {
+            "name": "通义千问 Qwen3.6-Plus",
+            "peak": {
+              "input": 2,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 12
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 12
+            },
+            "aliases": [
+              "qwen3.6-plus-2026-04-02"
+            ]
+          },
+          "glm-5.1": {
+            "name": "智谱 GLM-5.1",
+            "peak": {
+              "input": 6,
+              "cacheRead": 1.3,
+              "cacheWrite": 0,
+              "output": 24
+            },
+            "offpeak": {
+              "input": 6,
+              "cacheRead": 1.3,
+              "cacheWrite": 0,
+              "output": 24
+            }
+          },
+          "qwen3.6-35b-a3b": {
+            "name": "通义千问 Qwen3.6-35B-A3B",
+            "peak": {
+              "input": 1.8,
+              "cacheRead": 1.8,
+              "cacheWrite": 0,
+              "output": 10.8
+            },
+            "offpeak": {
+              "input": 1.8,
+              "cacheRead": 1.8,
+              "cacheWrite": 0,
+              "output": 10.8
+            }
+          },
+          "qwen3.6-flash": {
+            "name": "通义千问 Qwen3.6-Flash",
+            "peak": {
+              "input": 1.2,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 7.2
+            },
+            "offpeak": {
+              "input": 1.2,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 7.2
+            },
+            "aliases": [
+              "qwen3.6-flash-2026-04-16"
+            ]
+          },
+          "kimi-k2.6": {
+            "name": "Kimi K2.6",
+            "peak": {
+              "input": 6.5,
+              "cacheRead": 1.1,
+              "cacheWrite": 0,
+              "output": 27
+            },
+            "offpeak": {
+              "input": 6.5,
+              "cacheRead": 1.1,
+              "cacheWrite": 0,
+              "output": 27
+            }
+          },
+          "qwen3.6-27b": {
+            "name": "通义千问 Qwen3.6-27B",
+            "peak": {
+              "input": 3,
+              "cacheRead": 3,
+              "cacheWrite": 0,
+              "output": 18
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 3,
+              "cacheWrite": 0,
+              "output": 18
+            }
+          },
+          "deepseek-v4-pro": {
+            "name": "DeepSeek V4 Pro",
+            "peak": {
+              "input": 9,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 27
+            },
+            "offpeak": {
+              "input": 4.5,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 13.5
+            }
+          },
+          "ernie-5.1": {
+            "name": "ERNIE 5.1",
+            "peak": {
+              "input": 4,
+              "cacheRead": 4,
+              "cacheWrite": 0,
+              "output": 18
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 4,
+              "cacheWrite": 0,
+              "output": 18
+            }
+          },
+          "qwen3.7-max": {
+            "name": "通义千问 Qwen3.7-Max",
+            "peak": {
+              "input": 12,
+              "cacheRead": 2.4,
+              "cacheWrite": 0,
+              "output": 36
+            },
+            "offpeak": {
+              "input": 12,
+              "cacheRead": 2.4,
+              "cacheWrite": 0,
+              "output": 36
+            },
+            "aliases": [
+              "qwen3.7-max-2026-05-20",
+              "qwen3.7-max-2026-06-08",
+              "qwen3.7-max-preview"
+            ]
+          },
+          "qwen3.7-plus": {
+            "name": "通义千问 Qwen3.7-Plus",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.4,
+              "cacheWrite": 0,
+              "output": 8
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.4,
+              "cacheWrite": 0,
+              "output": 8
+            },
+            "aliases": [
+              "qwen3.7-plus-2026-05-26"
+            ]
+          },
+          "minimax-m3": {
+            "name": "MiniMax-M3",
+            "peak": {
+              "input": 2.1,
+              "cacheRead": 0.42,
+              "cacheWrite": 0,
+              "output": 8.4
+            },
+            "offpeak": {
+              "input": 2.1,
+              "cacheRead": 0.42,
+              "cacheWrite": 0,
+              "output": 8.4
+            },
+            "aliases": [
+              "minimax m3"
+            ]
+          },
+          "glm-5.2": {
+            "name": "智谱 GLM-5.2",
+            "peak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            }
+          },
+          "doubao-seed-2-1-pro": {
+            "name": "Doubao-Seed-2.1-pro",
+            "peak": {
+              "input": 6,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 30
+            },
+            "offpeak": {
+              "input": 6,
+              "cacheRead": 1.2,
+              "cacheWrite": 0,
+              "output": 30
+            },
+            "aliases": [
+              "doubao-seed-2-1-pro-260915",
+              "doubao-seed-2-1-pro-260628"
+            ]
+          },
+          "doubao-seed-2-1-turbo": {
+            "name": "Doubao-Seed-2.1-turbo",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "aliases": [
+              "doubao-seed-2-1-turbo-260628"
+            ]
+          },
+          "doubao-seed-evolving": {
+            "name": "Doubao-Seed-Evolving",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            }
+          },
+          "hy3": {
+            "name": "Hy3",
+            "peak": {
+              "input": 1,
+              "cacheRead": 0.25,
+              "cacheWrite": 0,
+              "output": 4
+            },
+            "offpeak": {
+              "input": 1,
+              "cacheRead": 0.25,
+              "cacheWrite": 0,
+              "output": 4
+            }
+          },
+          "kimi-k3": {
+            "name": "Kimi K3",
+            "peak": {
+              "input": 20,
+              "cacheRead": 2,
+              "cacheWrite": 20,
+              "output": 100
+            },
+            "offpeak": {
+              "input": 20,
+              "cacheRead": 2,
+              "cacheWrite": 20,
+              "output": 100
+            }
+          },
+          "qwen3.7-flash": {
+            "name": "通义千问 Qwen3.7-Flash",
+            "peak": {
+              "input": 0.2,
+              "cacheRead": 0.04,
+              "cacheWrite": 0,
+              "output": 0.8
+            },
+            "offpeak": {
+              "input": 0.2,
+              "cacheRead": 0.04,
+              "cacheWrite": 0,
+              "output": 0.8
+            },
+            "aliases": [
+              "qwen3.7-flash-2026-07-15"
+            ]
+          },
+          "qwen3.8-max": {
+            "name": "通义千问 Qwen3.8-Max",
+            "peak": {
+              "input": 12,
+              "cacheRead": 1.5,
+              "cacheWrite": 0,
+              "output": 36
+            },
+            "offpeak": {
+              "input": 12,
+              "cacheRead": 1.5,
+              "cacheWrite": 0,
+              "output": 36
+            },
+            "aliases": [
+              "qwen3.8-max-0902",
+              "qwen3.8-max-2026-09-02"
+            ]
+          },
+          "qwen3.8-2.4t-a95b": {
+            "name": "通义千问 Qwen3.8-2.4T-A95B",
+            "peak": {
+              "input": 12,
+              "cacheRead": 1.5,
+              "cacheWrite": 0,
+              "output": 36
+            },
+            "offpeak": {
+              "input": 12,
+              "cacheRead": 1.5,
+              "cacheWrite": 0,
+              "output": 36
+            }
+          },
+          "qwen3.8-27b": {
+            "name": "通义千问 Qwen3.8-27B",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 12
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 12
+            }
+          },
+          "glm-5.3": {
+            "name": "智谱 GLM-5.3",
+            "peak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            }
+          },
+          "qwen3.8-flash": {
+            "name": "通义千问 Qwen3.8-Flash",
+            "peak": {
+              "input": 0.8,
+              "cacheRead": 0.1,
+              "cacheWrite": 0,
+              "output": 2.7
+            },
+            "offpeak": {
+              "input": 0.8,
+              "cacheRead": 0.1,
+              "cacheWrite": 0,
+              "output": 2.7
+            }
+          },
+          "glm-5.3-flash": {
+            "name": "智谱 GLM-5.3-Flash",
+            "peak": {
+              "input": 0.8,
+              "cacheRead": 0.23,
+              "cacheWrite": 0,
+              "output": 2.8
+            },
+            "offpeak": {
+              "input": 0.8,
+              "cacheRead": 0.23,
+              "cacheWrite": 0,
+              "output": 2.8
+            }
+          },
+          "hy4-preview": {
+            "name": "Hy4 preview",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 9
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 9
+            }
+          },
+          "deepseek-flash": {
+            "name": "DeepSeek V4.1 Flash",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.04,
+              "cacheWrite": 0,
+              "output": 8
+            },
+            "offpeak": {
+              "input": 1,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 4
+            },
+            "aliases": [
+              "deepseek-v4-flash",
+              "deepseek-v4-flash-vision-exp",
+              "deepseek-v4.1-flash"
+            ]
+          },
+          "doubao-seed-2-1-lite": {
+            "name": "Doubao-Seed-2.1-lite",
+            "peak": {
+              "input": 0.8,
+              "cacheRead": 0.16,
+              "cacheWrite": 0,
+              "output": 2.7
+            },
+            "offpeak": {
+              "input": 0.8,
+              "cacheRead": 0.16,
+              "cacheWrite": 0,
+              "output": 2.7
+            },
+            "aliases": [
+              "doubao-seed-2-1-lite-260915"
+            ]
+          },
+          "minimax-m3.1-flash": {
+            "name": "MiniMax-M3.1-Flash",
+            "peak": {
+              "input": 1,
+              "cacheRead": 0.1,
+              "cacheWrite": 0,
+              "output": 4
+            },
+            "offpeak": {
+              "input": 1,
+              "cacheRead": 0.1,
+              "cacheWrite": 0,
+              "output": 4
+            },
+            "aliases": [
+              "minimax m3.1 flash"
+            ]
+          },
+          "kimi-k3.1-pro": {
+            "name": "Kimi K3.1 Pro",
+            "peak": {
+              "input": 13,
+              "cacheRead": 1.3,
+              "cacheWrite": 13,
+              "output": 68
+            },
+            "offpeak": {
+              "input": 13,
+              "cacheRead": 1.3,
+              "cacheWrite": 13,
+              "output": 68
+            }
+          },
+          "kimi-k3.1-pro-highspeed": {
+            "name": "Kimi K3.1 Pro Highspeed",
+            "peak": {
+              "input": 26,
+              "cacheRead": 1.3,
+              "cacheWrite": 26,
+              "output": 136
+            },
+            "offpeak": {
+              "input": 26,
+              "cacheRead": 1.3,
+              "cacheWrite": 26,
+              "output": 136
+            }
+          },
+          "hy4": {
+            "name": "Hy4",
+            "peak": {
+              "input": 6,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 18
+            },
+            "offpeak": {
+              "input": 6,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 18
+            }
+          },
+          "ernie-5.5-flash-preview": {
+            "name": "ERNIE 5.5 Flash Preview",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 8
+            },
+            "offpeak": {
+              "input": 1,
+              "cacheRead": 0.1,
+              "cacheWrite": 0,
+              "output": 4
+            }
+          },
+          "ernie-light-dt-1.0": {
+            "name": "ERNIE-Light-DT-1.0",
+            "peak": {
+              "input": 8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 28
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 0.8,
+              "cacheWrite": 0,
+              "output": 28
+            },
+            "aliases": [
+              "ernie-light-dt"
+            ]
+          },
+          "qwen4-max": {
+            "name": "通义千问 Qwen4-Max",
+            "peak": {
+              "input": 10,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 30
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 30
+            }
+          },
+          "glm-5.4": {
+            "name": "智谱 GLM-5.4",
+            "peak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 2,
+              "cacheWrite": 0,
+              "output": 28
+            }
+          },
+          "hy-mt3-lite": {
+            "name": "Hy-MT3-Lite",
+            "peak": {
+              "input": 0.3,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 1.2
+            },
+            "offpeak": {
+              "input": 0.3,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 1.2
+            },
+            "aliases": [
+              "hy-mt2-lite"
+            ]
+          },
+          "hy-mt3-plus": {
+            "name": "Hy-MT3-Plus",
+            "peak": {
+              "input": 0.5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "offpeak": {
+              "input": 0.5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "aliases": [
+              "hy-mt2-plus"
+            ]
+          },
+          "hy-mt3-pro": {
+            "name": "Hy-MT3-Pro",
+            "peak": {
+              "input": 0.5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "offpeak": {
+              "input": 0.5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "aliases": [
+              "hy-mt2-pro"
+            ]
+          },
+          "minimax-m4": {
+            "name": "MiniMax-M4",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "aliases": [
+              "minimax m4"
+            ]
+          },
+          "qwen4-35b-a3b": {
+            "name": "通义千问 Qwen4-35B-A3B",
+            "peak": {
+              "input": 0.4,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 2.4
+            },
+            "offpeak": {
+              "input": 0.4,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 2.4
+            }
+          },
+          "minimax-internal-model": {
+            "name": "MiniMax-Internal-Model（MIM）",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "aliases": [
+              "minimax-mim"
+            ]
+          },
+          "doubao-seed-2-2-turbo": {
+            "name": "Doubao-Seed-2.2-turbo",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "aliases": [
+              "doubao-seed-2-2-turbo-261215"
+            ]
+          },
+          "hy4-flash": {
+            "name": "Hy4.1 flash",
+            "peak": {
+              "input": 0.5,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "offpeak": {
+              "input": 0.5,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 2
+            },
+            "aliases": [
+              "hy4 flash"
+            ]
+          },
+          "kimi-k3.2-flash": {
+            "name": "Kimi K3.2 Flash",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.04,
+              "cacheWrite": 2,
+              "output": 8
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.04,
+              "cacheWrite": 2,
+              "output": 8
+            }
+          },
+          "kimi-k2.7-code": {
+            "name": "Kimi K2.7 Code",
+            "peak": {
+              "input": 6.5,
+              "cacheRead": 1.3,
+              "cacheWrite": 0,
+              "output": 27
+            },
+            "offpeak": {
+              "input": 6.5,
+              "cacheRead": 1.3,
+              "cacheWrite": 0,
+              "output": 27
+            }
+          },
+          "kimi-k2.7-code-highspeed": {
+            "name": "Kimi K2.7 Code Highspeed",
+            "peak": {
+              "input": 13,
+              "cacheRead": 2.6,
+              "cacheWrite": 0,
+              "output": 54
+            },
+            "offpeak": {
+              "input": 13,
+              "cacheRead": 2.6,
+              "cacheWrite": 0,
+              "output": 54
+            }
+          },
+          "minimax-m2.5": {
+            "name": "MiniMax-M2.5",
+            "peak": {
+              "input": 2.1,
+              "cacheRead": 0.21,
+              "cacheWrite": 2.625,
+              "output": 8.4
+            },
+            "offpeak": {
+              "input": 2.1,
+              "cacheRead": 0.21,
+              "cacheWrite": 2.625,
+              "output": 8.4
+            }
+          },
+          "minimax-m2.5-highspeed": {
+            "name": "MiniMax-M2.5-highspeed",
+            "peak": {
+              "input": 4.2,
+              "cacheRead": 0.21,
+              "cacheWrite": 2.625,
+              "output": 16.8
+            },
+            "offpeak": {
+              "input": 4.2,
+              "cacheRead": 0.21,
+              "cacheWrite": 2.625,
+              "output": 16.8
+            }
+          },
+          "minimax-m4-highspeed": {
+            "name": "MiniMax-M4-Highspeed",
+            "peak": {
+              "input": 10,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 40
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 0.6,
+              "cacheWrite": 0,
+              "output": 40
+            }
+          }
+        }
       },
-      USD: {
-        label: '美元',
-        updatedAt: '',
-        source: '',
-        models: {},
-      },
+      "USD": {
+        "label": "美元",
+        "updatedAt": "2026-12-31",
+        "source": "各厂商官方定价页（逐模型 source 字段）",
+        "models": {
+          "gpt-5.2-codex": {
+            "name": "GPT-5.2-Codex",
+            "peak": {
+              "input": 1.75,
+              "cacheRead": 0.175,
+              "cacheWrite": 0,
+              "output": 14
+            },
+            "offpeak": {
+              "input": 1.75,
+              "cacheRead": 0.175,
+              "cacheWrite": 0,
+              "output": 14
+            }
+          },
+          "claude-opus-4-6": {
+            "name": "Claude Opus 4.6",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            }
+          },
+          "claude-sonnet-4-6": {
+            "name": "Claude Sonnet 4.6",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.3,
+              "cacheWrite": 3.75,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.3,
+              "cacheWrite": 3.75,
+              "output": 15
+            }
+          },
+          "gemini-3.1-pro-preview": {
+            "name": "Gemini 3.1 Pro Preview",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 12
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 12
+            },
+            "aliases": [
+              "gemini-3.1-pro-preview-customtools"
+            ]
+          },
+          "gpt-5.3-codex": {
+            "name": "GPT-5.3-Codex",
+            "peak": {
+              "input": 1.75,
+              "cacheRead": 0.175,
+              "cacheWrite": 0,
+              "output": 14
+            },
+            "offpeak": {
+              "input": 1.75,
+              "cacheRead": 0.175,
+              "cacheWrite": 0,
+              "output": 14
+            }
+          },
+          "gpt-5.4": {
+            "name": "GPT-5.4",
+            "peak": {
+              "input": 2.5,
+              "cacheRead": 0.25,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 2.5,
+              "cacheRead": 0.25,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "aliases": [
+              "gpt-5.4-2026-03-05"
+            ]
+          },
+          "gpt-5.4-pro": {
+            "name": "GPT-5.4 Pro",
+            "peak": {
+              "input": 30,
+              "cacheRead": 30,
+              "cacheWrite": 0,
+              "output": 180
+            },
+            "offpeak": {
+              "input": 30,
+              "cacheRead": 30,
+              "cacheWrite": 0,
+              "output": 180
+            },
+            "aliases": [
+              "gpt-5.4-pro-2026-03-05"
+            ]
+          },
+          "grok-4.20-multi-agent-0309": {
+            "name": "Grok 4.20 Multi-Agent",
+            "peak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "offpeak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "aliases": [
+              "grok-4.20-multi-agent",
+              "grok-4.20-multi-agent-latest",
+              "grok-4.20-multi-agent-beta-latest",
+              "grok-4.20-multi-agent-experimental-beta-0304",
+              "grok-4.20-multi-agent-experimental-beta-latest",
+              "grok-4.20-multi-agent-beta-0309"
+            ]
+          },
+          "grok-4.20-0309-non-reasoning": {
+            "name": "Grok 4.20 Non-Reasoning",
+            "peak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "offpeak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "aliases": [
+              "grok-4.20-non-reasoning",
+              "grok-4.20-non-reasoning-latest",
+              "grok-4.20-beta-non-reasoning",
+              "grok-4.20-beta-latest-non-reasoning",
+              "grok-4.20-experimental-beta-0304-non-reasoning",
+              "grok-4.20-experimental-beta-non-reasoning-latest",
+              "grok-4.20-beta-0309-non-reasoning",
+              "grok-4.20-non-reasoning-gv2"
+            ]
+          },
+          "grok-4.20-0309-reasoning": {
+            "name": "Grok 4.20 Reasoning",
+            "peak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "offpeak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "aliases": [
+              "grok-4.20",
+              "grok-4.20-reasoning",
+              "grok-4.20-reasoning-latest",
+              "grok-4.20-0309",
+              "grok-4.20-beta",
+              "grok-4.20-beta-0309",
+              "grok-4.20-beta-latest",
+              "grok-4.20-beta-latest-reasoning",
+              "grok-4.20-beta-reasoning",
+              "grok-4.20-experimental-beta-0304",
+              "grok-4.20-experimental-beta-0304-reasoning",
+              "grok-4.20-experimental-beta-latest",
+              "grok-4.20-experimental-beta-reasoning-latest",
+              "grok-4.20-reasoning-gv2"
+            ]
+          },
+          "mistral-small-2603": {
+            "name": "Mistral Small 4",
+            "peak": {
+              "input": 0.15,
+              "cacheRead": 0.015,
+              "cacheWrite": 0,
+              "output": 0.6
+            },
+            "offpeak": {
+              "input": 0.15,
+              "cacheRead": 0.015,
+              "cacheWrite": 0,
+              "output": 0.6
+            },
+            "aliases": [
+              "mistral-small-latest",
+              "mistral-small-4-0-26-03"
+            ]
+          },
+          "gpt-5.4-mini": {
+            "name": "GPT-5.4 mini",
+            "peak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 4.5
+            },
+            "offpeak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 4.5
+            },
+            "aliases": [
+              "gpt-5.4-mini-2026-03-17"
+            ]
+          },
+          "gpt-5.4-nano": {
+            "name": "GPT-5.4 nano",
+            "peak": {
+              "input": 0.2,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 1.25
+            },
+            "offpeak": {
+              "input": 0.2,
+              "cacheRead": 0.02,
+              "cacheWrite": 0,
+              "output": 1.25
+            },
+            "aliases": [
+              "gpt-5.4-nano-2026-03-17"
+            ]
+          },
+          "claude-opus-4-7": {
+            "name": "Claude Opus 4.7",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            }
+          },
+          "gpt-5.5": {
+            "name": "GPT-5.5",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 30
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 30
+            },
+            "aliases": [
+              "gpt-5.5-2026-04-23"
+            ]
+          },
+          "gpt-5.5-pro": {
+            "name": "GPT-5.5 Pro",
+            "peak": {
+              "input": 30,
+              "cacheRead": 30,
+              "cacheWrite": 0,
+              "output": 180
+            },
+            "offpeak": {
+              "input": 30,
+              "cacheRead": 30,
+              "cacheWrite": 0,
+              "output": 180
+            },
+            "aliases": [
+              "gpt-5.5-pro-2026-04-23"
+            ]
+          },
+          "mistral-medium-3-5": {
+            "name": "Mistral Medium 3.5",
+            "peak": {
+              "input": 1.5,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 7.5
+            },
+            "offpeak": {
+              "input": 1.5,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 7.5
+            },
+            "aliases": [
+              "mistral-medium-latest",
+              "mistral-medium-3-5-26-04"
+            ]
+          },
+          "grok-4.3": {
+            "name": "Grok 4.3",
+            "peak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "offpeak": {
+              "input": 1.25,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "aliases": [
+              "grok-4.3-latest"
+            ]
+          },
+          "gemini-3.1-flash-lite": {
+            "name": "Gemini 3.1 Flash-Lite",
+            "peak": {
+              "input": 0.25,
+              "cacheRead": 0.025,
+              "cacheWrite": 0,
+              "output": 1.5
+            },
+            "offpeak": {
+              "input": 0.25,
+              "cacheRead": 0.025,
+              "cacheWrite": 0,
+              "output": 1.5
+            }
+          },
+          "claude-opus-4-8": {
+            "name": "Claude Opus 4.8",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            }
+          },
+          "claude-fable-5": {
+            "name": "Claude Fable 5",
+            "peak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "claude-mythos-5": {
+            "name": "Claude Mythos 5",
+            "peak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "claude-sonnet-5": {
+            "name": "Claude Sonnet 5",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "gpt-5.6-luna": {
+            "name": "GPT-5.6 Luna",
+            "peak": {
+              "input": 0.2,
+              "cacheRead": 0.02,
+              "cacheWrite": 0.25,
+              "output": 1.2
+            },
+            "offpeak": {
+              "input": 0.2,
+              "cacheRead": 0.02,
+              "cacheWrite": 0.25,
+              "output": 1.2
+            }
+          },
+          "gpt-5.6-sol": {
+            "name": "GPT-5.6 Sol",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 30
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 30
+            }
+          },
+          "gpt-5.6-terra": {
+            "name": "GPT-5.6 Terra",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 12
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 12
+            }
+          },
+          "grok-4.5": {
+            "name": "Grok 4.5",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.3,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "aliases": [
+              "grok-4.5-latest",
+              "grok-build-latest"
+            ]
+          },
+          "gemini-3.5-flash-lite": {
+            "name": "Gemini 3.5 Flash-Lite",
+            "peak": {
+              "input": 0.3,
+              "cacheRead": 0.03,
+              "cacheWrite": 0,
+              "output": 2.5
+            },
+            "offpeak": {
+              "input": 0.3,
+              "cacheRead": 0.03,
+              "cacheWrite": 0,
+              "output": 2.5
+            }
+          },
+          "gemini-3.6-flash": {
+            "name": "Gemini 3.6 Flash",
+            "peak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            },
+            "offpeak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            }
+          },
+          "claude-opus-5": {
+            "name": "Claude Opus 5",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 6.25,
+              "output": 25
+            }
+          },
+          "gpt-5.6-cyber": {
+            "name": "GPT-5.6 Cyber",
+            "peak": {
+              "input": 12.5,
+              "cacheRead": 1.25,
+              "cacheWrite": 15.625,
+              "output": 75
+            },
+            "offpeak": {
+              "input": 12.5,
+              "cacheRead": 1.25,
+              "cacheWrite": 15.625,
+              "output": 75
+            }
+          },
+          "grok-4.6": {
+            "name": "Grok 4.6",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "aliases": [
+              "grok-4.6-latest"
+            ]
+          },
+          "gemini-3.7-flash": {
+            "name": "Gemini 3.7 Flash",
+            "peak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            },
+            "offpeak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            }
+          },
+          "claude-fable-5-1": {
+            "name": "Claude Fable 5.1",
+            "peak": {
+              "input": 10,
+              "cacheRead": 0.25,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 0.25,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "claude-mythos-5-1": {
+            "name": "Claude Mythos 5.1",
+            "peak": {
+              "input": 10,
+              "cacheRead": 0.25,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 0.25,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "gemini-3.8-flash": {
+            "name": "Gemini 3.8 Flash",
+            "peak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            },
+            "offpeak": {
+              "input": 0.75,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 3.75
+            }
+          },
+          "gpt-6-astra": {
+            "name": "GPT-6 Astra",
+            "peak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "gpt-rosalind-research": {
+            "name": "GPT-5.5 Rosalind Research",
+            "peak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 25
+            },
+            "offpeak": {
+              "input": 5,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 25
+            }
+          },
+          "grok-4.7": {
+            "name": "Grok 4.7",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0,
+              "output": 6
+            },
+            "aliases": [
+              "grok-4.7-latest"
+            ]
+          },
+          "claude-opus-5-5": {
+            "name": "Claude Opus 5.5",
+            "peak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 5,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 5,
+              "output": 20
+            }
+          },
+          "gpt-6-luna": {
+            "name": "GPT-6 Luna",
+            "peak": {
+              "input": 0.1,
+              "cacheRead": 0.01,
+              "cacheWrite": 0.125,
+              "output": 0.5
+            },
+            "offpeak": {
+              "input": 0.1,
+              "cacheRead": 0.01,
+              "cacheWrite": 0.125,
+              "output": 0.5
+            }
+          },
+          "gpt-6-sol": {
+            "name": "GPT-6 Sol",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.2,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "claude-sonnet-5-5": {
+            "name": "Claude Sonnet 5.5",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "gpt-6.1-sol": {
+            "name": "GPT-6.1 Sol",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "mistral-large-4": {
+            "name": "Mistral Large 4",
+            "peak": {
+              "input": 0.7,
+              "cacheRead": 0.07,
+              "cacheWrite": 0,
+              "output": 2.1
+            },
+            "offpeak": {
+              "input": 0.7,
+              "cacheRead": 0.07,
+              "cacheWrite": 0,
+              "output": 2.1
+            },
+            "aliases": [
+              "mistral-large-4-0",
+              "mistral-large-latest",
+              "mistral-large"
+            ]
+          },
+          "claude-haiku-5-5": {
+            "name": "Claude Haiku 5.5",
+            "peak": {
+              "input": 0.1,
+              "cacheRead": 0.01,
+              "cacheWrite": 0,
+              "output": 0.5
+            },
+            "offpeak": {
+              "input": 0.1,
+              "cacheRead": 0.01,
+              "cacheWrite": 0,
+              "output": 0.5
+            }
+          },
+          "gemini-4-argon": {
+            "name": "Gemini 4 Argon",
+            "peak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 20
+            }
+          },
+          "gpt-6.1-terra": {
+            "name": "GPT-6.1 Terra",
+            "peak": {
+              "input": 1,
+              "cacheRead": 0.05,
+              "cacheWrite": 1.25,
+              "output": 5
+            },
+            "offpeak": {
+              "input": 1,
+              "cacheRead": 0.05,
+              "cacheWrite": 1.25,
+              "output": 5
+            }
+          },
+          "gpt-6-rosalind": {
+            "name": "GPT-6 Rosalind Research",
+            "peak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            },
+            "offpeak": {
+              "input": 10,
+              "cacheRead": 1,
+              "cacheWrite": 12.5,
+              "output": 50
+            }
+          },
+          "gpt-6-cyber": {
+            "name": "GPT-6 Cyber",
+            "peak": {
+              "input": 20,
+              "cacheRead": 2,
+              "cacheWrite": 25,
+              "output": 100
+            },
+            "offpeak": {
+              "input": 20,
+              "cacheRead": 2,
+              "cacheWrite": 25,
+              "output": 100
+            }
+          },
+          "claude-fable-5-2": {
+            "name": "Claude Fable 5.2",
+            "peak": {
+              "input": 8,
+              "cacheRead": 0.2,
+              "cacheWrite": 10,
+              "output": 40
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 0.2,
+              "cacheWrite": 10,
+              "output": 40
+            }
+          },
+          "claude-mythos-5-2": {
+            "name": "Claude Mythos 5.2",
+            "peak": {
+              "input": 8,
+              "cacheRead": 0.2,
+              "cacheWrite": 10,
+              "output": 40
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 0.2,
+              "cacheWrite": 10,
+              "output": 40
+            }
+          },
+          "gemini-4-carbon": {
+            "name": "Gemini Carbon",
+            "peak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 0,
+              "output": 20
+            }
+          },
+          "gemini-4-hydrogen": {
+            "name": "Gemini Hydrogen",
+            "peak": {
+              "input": 1.5,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 7.5
+            },
+            "offpeak": {
+              "input": 1.5,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 7.5
+            }
+          },
+          "gpt-6.2-astra": {
+            "name": "GPT-6.2 Astra",
+            "peak": {
+              "input": 8,
+              "cacheRead": 0.4,
+              "cacheWrite": 10,
+              "output": 40
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 0.4,
+              "cacheWrite": 10,
+              "output": 40
+            }
+          },
+          "gpt-6.2-sol": {
+            "name": "GPT-6.2 Sol",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "gemini-4-neon": {
+            "name": "Gemini Neon",
+            "peak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            },
+            "offpeak": {
+              "input": 3,
+              "cacheRead": 0.15,
+              "cacheWrite": 0,
+              "output": 15
+            }
+          },
+          "gpt-6.3-astra": {
+            "name": "GPT-6.3 Astra",
+            "peak": {
+              "input": 8,
+              "cacheRead": 0.4,
+              "cacheWrite": 10,
+              "output": 40
+            },
+            "offpeak": {
+              "input": 8,
+              "cacheRead": 0.4,
+              "cacheWrite": 10,
+              "output": 40
+            }
+          },
+          "mistral-5-flash": {
+            "name": "Mistral 5 Flash",
+            "peak": {
+              "input": 0.21,
+              "cacheRead": 0.025,
+              "cacheWrite": 0,
+              "output": 0.6
+            },
+            "offpeak": {
+              "input": 0.21,
+              "cacheRead": 0.025,
+              "cacheWrite": 0,
+              "output": 0.6
+            },
+            "aliases": [
+              "mistral-5-0-flash"
+            ]
+          },
+          "mistral-5-nano": {
+            "name": "Mistral 5 Nano",
+            "peak": {
+              "input": 0.105,
+              "cacheRead": 0.0125,
+              "cacheWrite": 0,
+              "output": 0.3
+            },
+            "offpeak": {
+              "input": 0.105,
+              "cacheRead": 0.0125,
+              "cacheWrite": 0,
+              "output": 0.3
+            },
+            "aliases": [
+              "mistral-5-0-nano"
+            ]
+          },
+          "gemini-helium": {
+            "name": "Gemini Helium",
+            "peak": {
+              "input": 1.5,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 7.5
+            },
+            "offpeak": {
+              "input": 1.5,
+              "cacheRead": 0.075,
+              "cacheWrite": 0,
+              "output": 7.5
+            }
+          },
+          "claude-opus-5-6": {
+            "name": "Claude Opus 5.6",
+            "peak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 5,
+              "output": 20
+            },
+            "offpeak": {
+              "input": 4,
+              "cacheRead": 0.2,
+              "cacheWrite": 5,
+              "output": 20
+            }
+          },
+          "claude-sonnet-5-6": {
+            "name": "Claude Sonnet 5.6",
+            "peak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            },
+            "offpeak": {
+              "input": 2,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 10
+            }
+          },
+          "gpt-6.2-cyber": {
+            "name": "GPT-6.2 Cyber",
+            "peak": {
+              "input": 40,
+              "cacheRead": 2,
+              "cacheWrite": 50,
+              "output": 200
+            },
+            "offpeak": {
+              "input": 40,
+              "cacheRead": 2,
+              "cacheWrite": 50,
+              "output": 200
+            }
+          }
+        }
+      }
     }
+    // <dsh-pricing:end>
 
     /**
      * Chinese public holidays (full days, Beijing time) for the years whose
@@ -591,7 +2673,7 @@ window.__ModuleLoader__.load({
         : { key: 'offpeak', label: '空闲', peak: false }
     }
 
-    /** The single manual price record for this Turn, or null when unknown/mixed. */
+    /** The single price record for this Turn, or null when unknown/mixed. */
     function pricingFor(usage, startedAt) {
       const routes = Array.isArray(usage?.routes) ? usage.routes : []
       const keys = uniqueStrings(
@@ -932,8 +3014,8 @@ window.__ModuleLoader__.load({
 
     /** Footer note: which native table priced the Turn and whether FX was applied. */
     function pricingNoteOf(pricing, currency, period) {
-      if (pricing === null) return '费用按人工维护价目表估算'
-      if (period === null) return '费用按人工维护价目表估算'
+      if (pricing === null) return '费用按官方价目表估算'
+      if (period === null) return '费用按官方价目表估算'
       if (pricing.estimated) {
         return pricing.nativeCurrency === currency
           ? '时段未知，按高峰价估算'
@@ -1877,7 +3959,7 @@ window.__ModuleLoader__.load({
             ? '本轮涉及多个模型，无法按单一价目计算'
             : model === null
               ? '本轮未提供模型信息，无法匹配定价'
-              : '未配置当前模型定价，请在 PRICE_TABLES 中维护'
+              : '未配置当前模型定价，请在 pricing.json 中补充'
 
         const switchIndex = mode === 'cost' ? 1 : 0
         const thumbOffset = drag.active ? drag.offset : 0

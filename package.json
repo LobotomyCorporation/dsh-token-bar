@@ -29,11 +29,14 @@
     "README.md",
     "README.en.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "pricing.json",
+    "scripts/sync-pricing.mjs"
   ],
   "scripts": {
-    "test": "node test-helpers.mjs && node test-served-bundle.mjs",
-    "check": "node --check index.js && node --check client.js"
+    "test": "node test-helpers.mjs && node test-served-bundle.mjs && node test-pricing-data.mjs",
+    "check": "node --check index.js && node --check client.js && node scripts/sync-pricing.mjs --check",
+    "pricing": "node scripts/sync-pricing.mjs"
   },
   "engines": {
     "node": ">=20",
