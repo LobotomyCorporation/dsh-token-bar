@@ -1,5 +1,10 @@
 [
   "docs/screenshot-turn-bar.png",
+  "docs/screenshot-turn-bar-dark.png",
   "docs/screenshot-panel.png",
-  "docs/screenshot-cost.png"
+  "docs/screenshot-panel-dark.png",
+  "docs/screenshot-cost.png",
+  "docs/screenshot-cost-dark.png",
+  "docs/screenshot-open.png",
+  "docs/screenshot-open-dark.png"
 ]

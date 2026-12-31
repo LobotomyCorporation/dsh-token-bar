@@ -5,10 +5,23 @@
 
 给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Web 界面加一条**常驻的 token 用量条**和一张可展开的**明细面板**。用量条住在每条已完成回复自己的图标行里（复制 / 分支 / 用量 / 时间那一行）：灰是未缓存输入，黄是缓存读取，绿是输出，蓝是可选第四段缓存写入，旁边跟一份写着百分比的常驻图例。悬停、键盘聚焦或点击整颗胶囊，会打开带模型厂商像素图标、Token / 费用切换和明细统计的面板。
 
+![同框展示：展开的 Token 明细面板在上，下方用量条处于展开与键盘焦点状态（浅色底与蓝色焦点环），不含任何聊天内容](docs/screenshot-open.png)
+
 ![回复图标行里的用量条：灰=未缓存输入、黄=缓存读取、绿=输出，后面跟带百分比的图例](docs/screenshot-turn-bar.png)
 
-![本轮明细面板：厂商图标、模型与供应方、分段条、各行 token 数，以及缓存率、总消耗、tok/s、TTFT 和统计范围下拉](docs/screenshot-panel.png)
+![本轮明细面板：厂商像素图标、模型与供应方、分段条、各行 token 数，以及缓存率、总消耗、tok/s、TTFT 和统计范围下拉](docs/screenshot-panel.png)
 ![费用视图：峰谷单价、每项费用、平均单价、合计和计价货币下拉](docs/screenshot-cost.png)
+
+**深色主题**
+
+![深色主题同框：展开的 Token 明细面板与带蓝色焦点环的用量条](docs/screenshot-open-dark.png)
+
+![深色主题的用量条](docs/screenshot-turn-bar-dark.png)
+
+![深色主题的 Token 明细面板](docs/screenshot-panel-dark.png)
+![深色主题的费用视图](docs/screenshot-cost-dark.png)
+
+*以上 8 张展示图分别对应浅色 / 深色主题，均由插件真实 DOM 与 CSS 在干净画布上重排生成（2× 分辨率），背景不含聊天文字。*
 
 插件是纯展示层：不联网、不注册 Host 路由、不写会话日志，也不修改任何官方包文件。它只在浏览器本地存储里记住三个显示偏好（Token / 费用视图、计价货币、统计范围），不保存会话用量或模型记忆。零依赖——一个手写 bundle，只借平台自带的 React 用一下。
 
