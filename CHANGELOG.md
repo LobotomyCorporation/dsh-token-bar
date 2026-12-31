@@ -1,10 +1,23 @@
 # Changelog
 
+## 1.0.0
+
+Released 2026-12-31. First stable release, bundling the native capsule hover,
+LobeHub-style detail panel and the features below. 0.2.8 was a local trial and
+was never published to npm, so npm goes from 0.2.6 straight to 1.0.0.
+
+- **64×64 vendor pixel marks.** The panel avatar now follows the Turn's model route and shows one of 14 mainstream vendors (DeepSeek, OpenAI, Anthropic Claude, Google Gemini, xAI, Moonshot Kimi, Alibaba Qwen, Zhipu GLM, MiniMax, ByteDance Doubao, Baidu Ernie, Tencent Hunyuan, Mistral AI, Meta Llama). Contours and colours are resampled from official vector logos in LobeHub Icons (MIT; trademarks belong to their owners) into inline 64×64 pixel-grid SVGs; unknown vendors, empty routes and legacy hosts fall back to a neutral star. A third-party gateway still shows the model vendor, the most recent route wins, and no model memory is written to storage.
+- **Statistics scope.** The Token view footer has a themed listbox with "本轮会话统计" (this Turn) and "会话平均统计" (session average), persisted under `dsh-token-bar.stats-scope` and synchronised across mounted strips. Turn tok/s is output tokens over post-first-token generation time across the Turn's steps; Turn TTFT is the first timed model step's time to first token. Session tok/s is time-weighted over timed Turns and session TTFT is the mean of timed Turns. The help bubbles, footer note and keyboard handling follow the selection; untimed Turns are excluded and missing values show "—".
+- **Native CNY price tables with peak/off-peak rates.** Verified DeepSeek China prices for V4 Pro and V4.1 Flash (with aliases) at peak and half-price off-peak. Peak is Beijing-time weekdays 09:00–12:00 and 14:00–18:00 excluding statutory holidays; checked 2026 and 2027 holiday schedules, and unknown years fall back to a peak estimate labelled "时段未知". The billing clock is the first model step's start time, not the Turn submission time. The USD native table stays empty until verified prices are available.
+- **Currency and pricing audit fixes.** Aliases of one model resolve to a single price record and are not double-counted; multi-table or unlisted models return no price. Cross-currency estimated footnotes name the native table and fixed-rate conversion. All ten display currencies keep their fixed rates and unambiguous symbols.
+- **Four-protocol validation.** Mock end-to-end runs covered OpenAI Chat Completions, OpenAI Responses, Anthropic Messages and Gemini API — five turns per protocol plus a mid-session switch — with usage, cache read/write, tok/s and TTFT checks. Gemini's absent cache-write field is a protocol difference; upstream turns that report no usage cannot be reconstructed. No statistics compatibility defect was found.
+- **Interaction and accessibility polish.** Invalid stored scope values fall back to `turn` without rewriting storage; Escape closes only the open scope list and returns focus to its trigger; outside pointer presses close the menu and panel; listeners unregister on close. The scope and currency menus size to their content with sensible minimum and viewport-clamped maximum widths.
+- **Docs and tests.** Both READMEs were rewritten for 1.0.0 and include current strip, Token-panel and cost-view screenshots. Tests cover all vendor marks, scope selection, native peak/off-peak pricing, fallbacks and menu behaviour; `verify-module.js` was refreshed from the running DSH 0.4.0-rc.2 and the full suite passes.
+
 ## 0.2.8
 
-Trial release 2026-12-31; native capsule hover and LobeHub-style detail panel.
-0.2.7 was tagged on GitHub but never reached npm, so npm skips from 0.2.6
-straight to 0.2.8.
+Local trial 2026-12-31 (never published to npm); native capsule hover and LobeHub-style detail panel.
+0.2.7 was tagged on GitHub but never reached npm.
 
 - **Native capsule hover, non-toggling click.** Hover, focus or click opens the detail panel; clicking the already-open trigger no longer closes it. Hover/open use the shell's subtle interactive fill, with a theme focus ring only for keyboard focus. The panel is centred on the strip instead of right-aligned.
 - **LobeHub-style detail panel.** Model name and provider header, Token / cost radio switch, shared detail strip, optional cache-write bucket, and a fixed four-row summary: cache rate, total, tok/s, TTFT. Speed and TTFT come from this turn's `useTrajectory` aggregation and show `—` until ready.

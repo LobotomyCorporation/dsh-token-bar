@@ -83,11 +83,8 @@ window.__ModuleLoader__.load({
 /* Detail popover, portaled to body and positioned in viewport coordinates. */
  .dsh-tb-panel{box-sizing:border-box;position:fixed;z-index:1100;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-x:hidden;overflow-y:auto;padding:14px 16px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:18px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 12px 40px rgba(0,0,0,.18));font-family:inherit;font-size:${FONT_SIZE};font-weight:400;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:left;white-space:normal;cursor:default;animation:dsh-tb-in .14s cubic-bezier(.2,.8,.2,1)}
  .dsh-tb-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
- .dsh-tb-avatar{display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;width:32px;height:32px;border-radius:50%;background:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500))}
- .dsh-tb-avatar-bar{display:block;width:3px;border-radius:999px;background:rgba(255,255,255,.92)!important}
- .dsh-tb-avatar-bar:nth-child(1){height:8px}
- .dsh-tb-avatar-bar:nth-child(2){height:15px}
- .dsh-tb-avatar-bar:nth-child(3){height:11px}
+ .dsh-tb-avatar{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;overflow:hidden;border-radius:9px;background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100));box-shadow:inset 0 0 0 1px rgba(128,128,128,.18)}
+ .dsh-tb-vendor-icon{display:block;width:26px;height:26px;flex:none}
  .dsh-tb-head-text{min-width:0;flex:1}
  .dsh-tb-title{overflow:hidden;color:var(--dsw-alias-label-primary);font-size:var(--dsh-content-font-size-secondary,13px);font-weight:500;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
  .dsh-tb-subtitle{margin-top:1px;overflow:hidden;color:var(--dsw-alias-label-tertiary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);line-height:16px;text-overflow:ellipsis;white-space:nowrap}
@@ -101,7 +98,7 @@ window.__ModuleLoader__.load({
  .dsh-tb-pricing{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;color:var(--dsw-alias-label-tertiary);font-size:inherit;line-height:inherit}
  .dsh-tb-avg{position:relative;display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;flex:none;color:var(--dsw-alias-label-tertiary);white-space:nowrap}
  .dsh-tb-avg-value{color:var(--dsw-alias-label-primary);font-weight:500}
- .dsh-tb-pricing-label{flex:none;color:var(--dsw-alias-label-tertiary)}
+ .dsh-tb-pricing-label{position:relative;flex:none;color:var(--dsw-alias-label-tertiary)}
   .dsh-tb-pricing-symbol{flex:none;color:var(--dsw-alias-label-primary);font-weight:500}
  .dsh-tb-price{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
  .dsh-tb-price:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
@@ -126,12 +123,15 @@ window.__ModuleLoader__.load({
  .dsh-tb-summary dd{margin:0;color:var(--dsw-alias-label-primary);font-size:${FONT_SIZE};font-weight:500;line-height:18px;font-variant-numeric:tabular-nums}
  .dsh-tb-help{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:12px;height:12px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:var(--dsw-alias-label-tertiary);font-family:inherit;font-size:9px;font-weight:600;line-height:1;cursor:help;appearance:none}
  .dsh-tb-help::before{content:'';position:absolute;inset:-5px;border-radius:50%}
- .dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after{content:attr(data-tip);position:absolute;left:-4px;bottom:calc(100% + 9px);z-index:5;width:max-content;max-width:228px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:400;line-height:18px;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
+ .dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after,.dsh-tb-pricing-label::after{content:attr(data-tip);position:absolute;left:-4px;bottom:calc(100% + 9px);z-index:5;width:max-content;max-width:228px;padding:7px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:12px;font-weight:400;line-height:18px;text-align:left;white-space:normal;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(2px);transition:opacity .12s ease,transform .12s ease,visibility .12s}
  .dsh-tb-help:hover{color:var(--dsw-alias-label-secondary)}
  .dsh-tb-help:focus-visible{color:var(--dsw-alias-label-secondary);outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
  .dsh-tb-help:hover::after,.dsh-tb-help:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
  .dsh-tb-price::after{left:50%;transform:translateX(-50%) translateY(2px)}
+ .dsh-tb-pricing-label::after{left:-4px;bottom:auto;top:calc(100% + 9px);transform:translateY(-2px)}
  .dsh-tb-price:hover::after,.dsh-tb-price:focus-visible::after{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+  .dsh-tb-pricing-label:hover::after,.dsh-tb-pricing-label:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
+  .dsh-tb-pricing-label:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
   .dsh-tb-avg::after{left:auto;right:-4px;transform:translateY(2px)}
   .dsh-tb-avg:hover::after,.dsh-tb-avg:focus-visible::after{opacity:1;visibility:visible;transform:translateY(0)}
   .dsh-tb-avg:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px;border-radius:4px}
@@ -144,7 +144,7 @@ window.__ModuleLoader__.load({
  .dsh-tb-currency-value{min-width:0}
  .dsh-tb-currency-chevron{display:block;flex:none;color:var(--dsw-alias-label-tertiary);transition:transform .14s ease}
  .dsh-tb-currency-trigger[aria-expanded=true] .dsh-tb-currency-chevron{transform:rotate(180deg)}
- .dsh-tb-currency-menu{box-sizing:border-box;position:fixed;z-index:1200;width:176px;max-height:min(304px,calc(100dvh - 24px));overflow-y:auto;padding:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1));backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);animation:dsh-tb-menu-in .14s ease}
+  .dsh-tb-currency-menu{box-sizing:border-box;position:fixed;z-index:1200;width:max-content;min-width:128px;max-width:min(220px,calc(100vw - 24px));max-height:min(304px,calc(100dvh - 24px));overflow-y:auto;padding:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1));backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);animation:dsh-tb-menu-in .14s ease}
  .dsh-tb-currency-option{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 3px);line-height:20px;cursor:pointer;user-select:none;-webkit-user-select:none}
  .dsh-tb-currency-option[data-active=true]{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100));color:var(--dsw-alias-label-primary)}
  .dsh-tb-currency-option[aria-selected=true]{color:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500));font-weight:600}
@@ -153,11 +153,26 @@ window.__ModuleLoader__.load({
  .dsh-tb-currency-label{flex:1;min-width:0;white-space:nowrap}
  .dsh-tb-currency-check{flex:none;color:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500))}
  .dsh-tb-currency-check-slot{flex:none;width:13px;height:13px}
+.dsh-tb-scope{position:relative;display:inline-flex;align-items:center;flex:none;color:var(--dsw-alias-label-secondary)}
+.dsh-tb-scope-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:4px;min-width:76px;height:24px;padding:0 5px 0 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font-family:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 3px);font-weight:500;line-height:22px;white-space:nowrap;cursor:pointer;appearance:none;-webkit-appearance:none}
+.dsh-tb-scope-trigger[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100));color:var(--dsw-alias-label-primary)}
+.dsh-tb-scope-trigger:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary));outline-offset:2px}
+.dsh-tb-scope-chevron{display:block;flex:none;color:var(--dsw-alias-label-tertiary);transition:transform .14s ease}
+.dsh-tb-scope-trigger[aria-expanded=true] .dsh-tb-scope-chevron{transform:rotate(180deg)}
+.dsh-tb-scope-menu{box-sizing:border-box;position:fixed;z-index:1200;width:max-content;min-width:116px;max-width:min(200px,calc(100vw - 24px));max-height:min(304px,calc(100dvh - 24px));overflow-y:auto;padding:5px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-layer-1));backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent,0 8px 24px rgba(0,0,0,.14));color:var(--dsw-alias-label-primary);animation:dsh-tb-menu-in .14s ease}
+.dsh-tb-scope-option{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 3px);line-height:20px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.dsh-tb-scope-option[data-active=true]{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100));color:var(--dsw-alias-label-primary)}
+.dsh-tb-scope-option[aria-selected=true]{color:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500));font-weight:600}
+.dsh-tb-scope-option[aria-selected=true][data-active=true]{color:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500))}
+.dsh-tb-scope-label{flex:1;min-width:0;white-space:nowrap}
+.dsh-tb-scope-check{flex:none;color:var(--dsw-alias-state-business-primary,var(--dsw-static-blue-500))}
+.dsh-tb-scope-check-slot{flex:none;width:13px;height:13px}
 @keyframes dsh-tb-menu-in{from{opacity:0;transform:translateY(3px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes dsh-tb-in{from{opacity:0;transform:translateY(4px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media (hover:hover){
  .dsh-tb-root:hover{background:var(--dsw-alias-interactive-bg-hover)}
  .dsh-tb-currency-trigger:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100))}
+.dsh-tb-scope-trigger:hover{background:var(--dsw-alias-interactive-bg-hover,var(--dsw-static-neutral-bluish-100))}
 /* DSH's earlier Turn tails reveal their actions row on hover/focus only. While
    this strip's panel is open the row is its parent menu, so keep the whole
    row visible even after the pointer moves into the portalled panel. :has()
@@ -166,7 +181,7 @@ window.__ModuleLoader__.load({
 [data-actions-reveal=hover] [data-clock=end]:has(.dsh-tb-root[aria-expanded=true]){opacity:1}
 }
  @media (forced-colors:active){.dsh-tb-root:focus-visible{outline-color:Highlight}}
- @media (prefers-reduced-motion:reduce){.dsh-tb-seg,.dsh-tb-panel-seg,.dsh-tb-switch-thumb{transition:none}.dsh-tb-panel{animation:none}.dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after{transition:none}.dsh-tb-currency-chevron{transition:none}.dsh-tb-currency-menu{animation:none}}
+ @media (prefers-reduced-motion:reduce){.dsh-tb-seg,.dsh-tb-panel-seg,.dsh-tb-switch-thumb{transition:none}.dsh-tb-panel{animation:none}.dsh-tb-help::after,.dsh-tb-price::after,.dsh-tb-avg::after,.dsh-tb-pricing-label::after{transition:none}.dsh-tb-currency-chevron,.dsh-tb-scope-chevron{transition:none}.dsh-tb-currency-menu,.dsh-tb-scope-menu{animation:none}}
 `
 
     /**
@@ -240,15 +255,388 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Prices are maintained by hand in this table: USD per one million tokens
-     * for each model id (the last path segment, lower-case). The initial rates
-     * mirror the LobeHub DeepSeek V4 Flash reference screenshot; adjust them
-     * here when a provider changes its list price.
+     * Pixel-art model vendor marks, drawn from inline pixel matrices rather than
+     * shipped image files. These are simplified brand cues for identification,
+     * not official artwork; unknown or ambiguous models fall back to the neutral
+     * sparkle. The vendor is chosen for the current Turn on every render from
+     * that Turn's routes and is never written to storage.
      */
+    /** Expand a compact 64×64 run-length grid ('a12.4b3' per row, rows joined by '/'). */
+    function expandVendorRows(rle) {
+      return rle.split('/').map((run) => {
+        let row = ''
+        for (const part of run.match(/[.a-h]\d*/g) ?? []) row += part[0].repeat(Number(part.slice(1)) || 1)
+        return row
+      })
+    }
+
+    /**
+     * 64×64 pixel marks sampled from official vendor vectors (LobeHub Icons
+     * @lobehub/icons 6.21.0; all trademarks remain with their owners).
+     */
+    const VENDOR_ICONS = {
+      deepseek: {
+        label: "DeepSeek", background: '#FFFFFF',
+        palette: { 'a': '#4D6BFE', },
+        rows: expandVendorRows('.64/.64/.64/.64/.64/.64/.64/.64/.44a2.18/.28a6.9a3.18/.25a9.9a3.18/.12a21.9a5.17/.10a22.10a7.13a2/.8a24.10a9.10a3/.7a26.9a10.4a8/.6a28.8a10.1a11/.5a30.8a21/.4a32.7a20.1/.3a35.5a20.1/.2a37.5a18.2/.2a38.5a17.2/.1a40.5a15.3/.1a41.5a13.4/.1a42.5a10.6/a44.3a7.10/a5.6a35.1a7.10/a5.9a40.10/a5.12a17.3a17.10/a5.14a16.3a16.10/a5.15a17.2a15.10/a5.17a12.1a2.3a13.11/a5.18a14.4a12.11/a6.18a13.5a11.11/a6.19a12.5a11.11/a6.20a12.4a10.12/a7.20a25.12/.1a6.20a24.13/.1a6.21a23.13/.1a7.21a21.14/.2a7.20a21.14/.2a7.21a19.15/.3a7.21a18.15/.3a8.10a2.8a17.16/.4a8.8a5.7a15.17/.4a9.8a6.6a13.18/.5a9.7a7.6a11.19/.6a10.6a7.6a12.17/.7a11.4a9.5a13.15/.8a24.5a14.13/.9a42.13/.10a40.14/.12a26.7a1.18/.14a23.27/.16a19.29/.18a14.32/.64/.64/.64/.64/.64/.64/.64/.64/.64'),
+      },
+      openai: {
+        label: "OpenAI", background: '#FFFFFF',
+        palette: { 'a': '#111826', 'b': '#111827', },
+        rows: expandVendorRows('.22b10.32/.20b15.29/.18b18.28/.17b21.4b3.19/.16b8.6b19.15/.15b6.12b18.13/.14b6.13b20.11/.13b6.13b22.10/.13b5.12b9.8b8.9/.12b5.11b9.12b7.8/.12b4.11b8.16b6.7/.12b4.9b8.19b5.7/.11b5.7b9.21b5.6/.9b6.6b9.10b3.10b5.6/.7b8.6b7.11b5.10b5.5/.6b9.5a1b5.11b9.8b5.5/.4b11.5a1b4.10b13.7b4.5/.4b11.5a1b4.9b16.5b4.5/.3b6.2b4.5a1b4.7b9.2b8.4b4.5/.2b6.3b4.5a1b4.5b9.5b9.2b4.5/.2b5.4b4.5a1b4.3b9.9b13.5/.1b5.5b4.5a1b4.2b10.11b11.5/.1b4.6b4.5a1b18.11b9.5/b5.6b4.5a1b20.10b8.5/b5.6b4.5a1b9.4b8.11b7.4/b4.7b4.5a1b7.8b8.11b6.3/b4.7b4.5a1b6.10b9.10b6.2/b4.7b4.5a1b4.14b9.9b5.2/b4.7b4.5a1b4.14b10.9b5.1/b4.7b4.5a1b4.14b12.7b5.1/b4.7b5.4a1b4.14b4a1b8.7b5/b5.6b6.3a1b4.14b4a1.2b7.6b5/b5.6b8.1a1b4.14b4a1.4b5.6b5/.1b4.7b13.14b4a1.5b4.7b4/.1b5.8b11.14b4a1.5b4.7b4/.2b5.9b9.14b4a1.5b4.7b4/.2b6.9b9.12b5a1.5b4.7b4/.3b6.10b9.8b7a1.5b4.7b4/.4b6.11b8.6b8a1.5b4.6b5/.5b7.10b9.2b10a1.5b4.6b5/.5b9.10b19a1.5b4.6b4.1/.5b10.11b12.1b4a1.5b4.5b5.1/.5b12.10b9.3b4a1.5b4.5b5.1/.5b4.1b9.7b9.4b4a1.5b4.4b5.2/.5b4.3b9.3b9.6b4a1.5b4.3b5.3/.5b4.5b17.8b4a1.5b4.1b7.3/.5b4.6b14.10b4a1.5b11.4/.5b4.8b11.10b6.5b10.5/.5b5.9b7.11b6.6b9.6/.6b4.11b3.11b8.6b7.8/.6b5.22b9.6b6.10/.6b6.19b9.8b4.12/.7b6.17b8.10b4.12/.8b6.14b8.11b5.12/.9b7.10b9.12b4.13/.9b11.2b11.13b5.13/.11b20.14b5.14/.12b19.12b6.15/.14b19.8b8.15/.17b8.1b22.16/.27b19.18/.29b16.19/.31b12.21/.34b5.25'),
+      },
+      anthropic: {
+        label: "Anthropic Claude", background: '#FFFFFF',
+        palette: { 'a': '#D97757', },
+        rows: expandVendorRows('.16a5.43/.16a6.14a3.25/.15a7.13a5.24/.14a9.12a5.24/.15a8.11a6.24/.15a9.10a6.24/.15a9.10a6.24/.16a9.9a6.10a4.10/.16a9.9a6.9a6.9/.17a9.8a6.8a7.9/.18a8.8a5.8a9.8/.18a9.6a6.7a9.9/.6a4.9a8.6a6.6a10.9/.5a7.7a9.5a6.5a11.9/.5a8.7a8.5a6.4a11.10/.5a9.6a9.4a6.4a10.11/.5a11.5a8.4a5.4a10.12/.6a11.5a8.3a5.3a11.12/.7a11.4a8.3a5.2a11.13/.8a11.4a8.2a5.2a10.14/.10a11.2a8.2a5.1a10.15/.11a11.2a8.1a4.1a11.15/.12a36.16/.14a33.17/.15a31.18/.17a29.11a6.1/.18a27.7a12/.20a25.2a17/.21a43/.1a3.19a40.1/a18.6a36.4/a55.9/a50.14/.1a45.18/.14a39.11/.25a36.3/.23a40.1/.21a43/.19a25.3a17/.17a28.6a13/.16a9.1a20.9a8.1/.14a10.2a21.12a2.3/.12a10.3a23.16/.11a10.3a6.1a18.15/.9a10.4a6.2a4.1a14.14/.8a10.4a6.3a4.2a7.1a6.13/.7a9.6a6.2a5.2a7.2a6.12/.6a9.6a6.3a5.3a7.2a6.11/.6a7.7a6.4a5.3a8.2a6.10/.7a5.7a6.5a5.4a7.3a6.9/.19a6.5a5.5a7.4a6.7/.18a6.5a5.6a8.4a5.7/.17a6.6a5.7a7.5a5.6/.16a6.7a5.8a7.5a3.7/.15a7.7a5.8a7.15/.15a6.8a5.9a7.14/.14a6.8a6.10a6.14/.14a5.9a6.11a5.14/.14a4.10a6.11a5.14/.28a6.30/.28a6.30/.28a6.30/.28a5.31/.29a3.32'),
+      },
+      google: {
+        label: "Google Gemini", background: '#FFFFFF',
+        palette: { 'a': '#D15865', 'b': '#8472A8', 'c': '#CCAD2F', 'd': '#249CBA', 'e': '#3486FA', 'f': '#2CB172', },
+        rows: expandVendorRows('.64/.64/.31a2.31/.30a4.30/.30a4.30/.30a4.30/.30a4.30/.29a6.29/.29a6.29/.28a8.28/.28a8.28/.27a10.27/.27a10.27/.26a10b2.26/.26a8b4.26/.25a7b7.25/.24a7b9.24/.24a5b11.24/.23a5b12e1.23/.22a4b13e3.22/.21a4b12e6.21/.20a4b12e8.20/.19a4b11e11.19/.18a4b11e13.18/.16c2a4b9e17.16/.15c4a2b8e20.15/.13c6a2b7e23.13/.11c8a1b6e27.11/.9c11b6e29.9/.7c13b5e32.7/.3c17b4d1e36.3/.2c18b4d2e36.2/.2c18b3d3e36.2/.3c17f3d3e35.3/.7c12f4d4e30.7/.9c10f5d4e27.9/.11c8f5d5e24.11/.13c6f5d6e21.13/.15c4f6d6e18.15/.16c3f6d7e16.16/.18c1f7d6e14.18/.19f7d7e12.19/.20f7d7e10.20/.21f6d8e8.21/.22f6d8e6.22/.23f5d9e4.23/.24f5d9e2.24/.24f6d9e1.24/.25f6d8.25/.26f6d6.26/.26f7d5.26/.27f7d3.27/.27f7d3.27/.28f7d1.28/.28f8.28/.29f6.29/.29f6.29/.30f4.30/.30f4.30/.30f4.30/.30f4.30/.31f2.31/.64/.64'),
+      },
+      xai: {
+        label: "xAI", background: '#FFFFFF',
+        palette: { 'a': '#111827', },
+        rows: expandVendorRows('.64/.64/.62a1.1/.61a2.1/.60a2.2/.59a2.3/.58a3.3/.57a3.4/.29a8.19a3.5/.25a16.14a4.5/.23a20.11a4.6/.21a24.8a5.6/.19a28.5a5.7/.18a28.5a6.7/.17a27.6a6.8/.16a15.4a7.7a7.8/.15a12.12a1.8a8.8/.14a10.23a9.8/.13a10.23a10.8/.12a10.23a11.8/.12a9.23a12.8/.11a9.23a13.8/.11a8.23a14.8/.10a8.23a15.8/.10a8.23a15.8/.10a7.23a6.3a7.8/.9a8.22a6.4a7.8/.9a7.22a5.6a8.7/.9a7.21a5.8a7.7/.9a7.20a4.10a7.7/.9a7.19a4.11a7.7/.9a7.18a4.12a7.7/.9a7.17a3.14a7.7/.9a7.16a3.15a7.7/.9a7.15a3.16a7.7/.9a7.14a2.18a7.7/.9a7.13a2.19a7.7/.9a7.12a2.19a8.7/.9a8.10a1.21a7.8/.10a7.9a1.22a7.8/.10a7.31a8.8/.10a8.30a7.9/.11a8.28a8.9/.11a9.26a8.10/.11a9.25a9.10/.11a9.24a9.11/.11a8.24a10.11/.11a6.24a11.12/.11a5.10a1.12a12.13/.10a5.9a7.4a15.14/.10a4.7a28.15/.9a4.6a29.16/.9a3.7a28.17/.8a3.10a24.19/.7a3.13a20.21/.6a3.16a16.23/.5a2.22a7.28/.4a2.58/.3a2.59/.2a2.60/.1a2.61/.1a1.62/.64/.64'),
+      },
+      moonshot: {
+        label: "Moonshot Kimi", background: '#FFFFFF',
+        palette: { 'a': '#111827', 'b': '#1783FF', },
+        rows: expandVendorRows('.55b6.3/.54b8.2/.54b9.1/.53b10.1/.53b11/.53b11/.53b10.1/.53b10.1/.53b9.2/.8a8.22a11.4b8.3/.8a8.21a12.5b5.5/.8a8.20a12.16/.8a8.19a12.17/.8a8.18a12.18/.8a8.17a12.19/.8a8.16a12.20/.8a8.15a12.21/.8a8.14a12.22/.8a8.13a12.23/.8a8.12a12.24/.8a8.11a12.25/.8a8.10a12.26/.8a8.9a12.27/.8a8.8a12.28/.8a8.6a13.29/.8a8.5a13.30/.8a8.4a13.31/.8a8.3a13.32/.8a8.2a13.33/.8a8.1a13.34/.8a22.34/.8a23.33/.8a24.32/.8a26.30/.8a27.29/.8a28.28/.8a30.26/.8a31.25/.8a14.3a16.23/.8a13.5a16.22/.8a12.8a15.21/.8a11.10a16.19/.8a10.12a17.17/.8a9.15a18.14/.8a8.17a18.13/.8a8.18a17.13/.8a8.20a15.13/.8a8.21a14.13/.8a8.22a13.13/.8a8.24a11.13/.8a8.25a10.13/.8a8.27a8.13/.8a8.29a6.13/.8a8.33a1.14/.64/.64/.64/.64/.64/.64/.64/.64/.64/.64'),
+      },
+      qwen: {
+        label: "Alibaba Qwen", background: '#FFFFFF',
+        palette: { 'a': '#082DFF', },
+        rows: expandVendorRows('.24a9.31/.23a11.30/.23a12.29/.22a13.29/.21a15.28/.21a16.27/.20a17.27/.20a34.10/.19a37.8/.19a37.8/.18a39.7/.17a40.7/.17a41.6/.16a43.5/.16a43.5/.16a43.5/.16a43.5/.4a9.4a41.6/.3a11.3a40.7/.2a12.4a39.7/.1a14.3a38.8/.1a14.4a37.8/a16.5a33.10/a17.47/a17.47/a18.46/a18.29a7.10/.1a18.26a11.8/.1a18.26a11.8/.2a18.24a13.7/.3a18.22a15.6/.3a18.22a15.6/.4a18.20a17.5/.4a18.20a17.5/.5a18.18a19.4/.5a18.18a19.4/.6a18.16a21.3/.7a18.14a23.2/.7a18.14a23.2/.8a18.12a25.1/.7a19.12a25.1/.7a20.10a26.1/.6a22.8a27.1/.5a23.8a27.1/.5a24.6a27.2/.4a25.6a26.3/.4a25.5a27.3/.4a26.4a26.4/.4a25.4a26.5/.5a24.3a18.14/.5a23.4a18.14/.6a22.3a18.15/.7a20.4a18.15/.7a19.4a18.16/.9a16.5a18.16/.29a18.17/.29a17.18/.29a17.18/.30a15.19/.30a15.19/.31a13.20/.31a13.20/.32a11.21/.33a9.22'),
+      },
+      zhipu: {
+        label: "Zhipu GLM", background: '#FFFFFF',
+        palette: { 'a': '#3859FF', },
+        rows: expandVendorRows('.31a2.31/.64/.64/.64/.64/.64/.17a3.11a2.11a3.17/.16a4.10a4.10a4.16/.16a4.9a6.9a4.16/.18a1.10a6.10a2.17/.29a6.29/.30a4.30/.31a2.31/.64/.22a5.10a5.22/.5a1.15a7.8a7.15a1.5/.4a2.14a9.6a9.14a2.4/.20a9.6a9.20/.11a4.5a9.6a9.5a4.11/.10a6.4a9.6a9.4a6.10/.10a6.4a9.6a9.4a6.10/.10a6.5a8.7a7.5a6.10/.10a5.7a7.8a5.7a5.10/.12a2.10a5.21a3.11/.26a3.35/.27a7.30/.27a9.28/.15a4.8a10.8a4.15/.14a6.6a12.6a6.14/.13a8.5a12.5a8.13/.3a3.6a9.5a13.4a9.6a3.3/.2a4.6a10.3a14.3a10.6a4.2/.2a4.6a10.3a14.3a10.6a4.2/.3a3.6a9.5a13.4a9.6a3.3/.13a8.5a12.5a8.13/.14a6.6a12.6a6.14/.15a3.9a10.8a4.15/.27a9.28/.27a7.30/.26a3.35/.11a3.11a4.21a3.11/.10a5.7a6.9a5.7a5.10/.10a6.5a7.8a7.5a6.10/.10a6.4a9.6a9.4a6.10/.10a6.4a10.4a10.4a6.10/.11a4.5a24.5a4.11/.20a10.4a10.20/.4a2.14a9.6a9.14a2.4/.5a1.15a7.8a7.15a1.5/.22a5.10a5.22/.64/.31a2.31/.30a4.30/.29a6.29/.17a2.10a6.10a2.17/.16a4.9a6.9a4.16/.16a4.10a4.10a4.16/.17a3.11a2.11a3.17/.64/.64/.64/.64/.64/.31a2.31'),
+      },
+      minimax: {
+        label: "MiniMax", background: '#FFFFFF',
+        palette: { 'a': '#E72472', 'b': '#FD5D3E', 'c': '#EE3661', 'd': '#F34455', 'e': '#FA5546', 'f': '#F74C4E', },
+        rows: expandVendorRows('.64/.64/.64/.64/.64/.26c5.10d2f3.18/.24c8.8d3f4.17/.23c10.6d4f5.16/.23c11.4d5f6.15/.23c4.2c5.4d4.2f5.15/.22c5.3c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.22c4.4c4.4d4.3f4.15/.10a6.6c4.4c4.4d4.3f4.6e3b4.2/.9a8.5c4.4c4.4d4.3f4.5e4b5.1/.8a10.4c4.4c4.4d4.3f4.4e5b6/.8a11.3c4.4c4.4d4.3f4.4e5b6/.7a5.3a4.3c4.4c4.4d4.3f4.4e4.3b4/.7a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/.7a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/.7a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/.7a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/.7a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a3.4a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a4.3a4.4a4.3c4.4c4.4d4.3f4.4e4.3b4/a11.4a4.3c4.4c4.4d4.3f4.4e4.3b4/.1a9.5a4.3c4.4c4.4d4.3f4.4e4.3b4/.1a9.5a4.3c4.4c4.4d4.3f4.4e4.3b4/.3a5.7a4.3c4.4c4.4d4.3f4.4e4.3b4/.15a4.3c4.4c4.4d4.3f4.4e4.3b4/.15a4.3c4.4c4.4d4.3f4.4e4.3b4/.15a4.3c4.4c4.4d4.3f4.4e4.3b4/.15a4.3c4.6c1.5d4.3f4.4e4.4b2.1/.15a4.3c4.12d4.3f4.4e4.7/.15a4.3c4.12d4.3f5.2e5.7/.15a4.3c4.5c2.5d4.4f5e5.8/.15a4.3c4.4c4.4d4.4f5e5.8/.15a4.3c4.4c4.4d4.5f4e4.9/.15a4.3c4.4c4.4d4.7f2e2.11/.15a5c6.4c4.4d4.22/.16a4c5.5c4.4d4.22/.17a3c5.5c4.4d4.22/.18a2c3.7c4.3d5.22/.30c4d1.2d4.23/.31c3d7.23/.31c3d7.23/.32c2d6.24/.34d4.26/.64/.64/.64/.64/.64'),
+      },
+      doubao: {
+        label: "ByteDance Doubao", background: '#FFFFFF',
+        palette: { 'a': '#A569FF', 'b': '#6451FE', 'c': '#2D9DD7', 'd': '#1E37FC', 'e': '#2E57F2', 'f': '#37E1BE', },
+        rows: expandVendorRows('.19a12.33/.17a16.31/.15a20.29/.13a24.27/.12a26.26/.11a27b1.25/.10a28b1d1.24/.9a29b1d2.23/.8a31d3.22/.8a31d4.21/.7a32e1d4.20/.6a33b1d5.19/.6a33b1d6.18/.6a33b1d7.17/.5a35d8.16/.5a35d9.15/.4a36d10.14/.4a36e1d10.13/.4a36b1d11.12/.4a36b1d12.11/.4a27.9f2c2e1d9.10/.4a23.13f7c1e1d6.9/.4a20.16f10c1e1d4.8/.4a18.18f12c1e1d3.7/.4a16b1.19f15e1d2.6/.4a15d1.20f17e1d1.5/.4a13b1d1.21f18c2.4/.4a12b1d2.21f21.3/.4a11b1d2.22f21.3/.4a10b1d3.22f21.3/.4a9b1d3.23f21.3/.4a8b1d4.23f21.3/.4a7b1d4.24f21.3/.4a7d5.24f21.3/.4a6e1d5.24f21.3/.4a5b1d5.25f20.4/.4a5d6.25f20.4/.4a4e1d6.25f20.4/.4a3b1d7.25f19.5/.4a3d8.24f20.5/.4a2b1d8.24f19.6/.4a2d9.24f19.6/.4a1b1d8.25f18.7/.4a1d9.25f17.8/.4b1d9.24f17.9/.4e1d10.23f17.9/.4d11.23f16.10/.4d11.22f16.11/.4d11.22f15.12/.4d11.22f14.13/.4d12.20f13.15/.4d12.20f12.16/.4d13.18f12.17/.4d14.17f11.18/.5d14.14d1c1f9.20/.5d16.9d4f9.21/.6d27c1f7.23/.6d26e1f6.25/.7d24e1f5.27/.8d23f4.29/.9d21c1f2.31/.11d18c1f1.33/.12d16.36/.15d11.38'),
+      },
+      baidu: {
+        label: "Baidu Ernie", background: '#FFFFFF',
+        palette: { 'a': '#2932E1', },
+        rows: expandVendorRows('.64/.64/.24a2.38/.22a6.36/.21a8.11a4.20/.20a10.8a8.18/.20a11.6a10.17/.19a12.6a10.17/.19a12.5a12.16/.19a13.3a13.16/.19a13.3a14.15/.19a13.3a14.15/.19a13.3a14.15/.19a13.2a15.15/.19a12.3a14.16/.19a12.4a13.16/.9a5.5a12.4a13.16/.8a8.4a10.5a12.17/.7a10.4a9.5a11.18/.7a11.3a8.7a10.18/.6a12.5a4.10a7.5a5.10/.6a13.20a4.5a8.8/.5a14.28a10.7/.5a14.27a12.6/.5a14.27a12.6/.5a14.26a13.6/.5a14.11a4.11a14.5/.5a14.8a9.9a14.5/.6a13.7a12.7a14.5/.6a12.7a14.6a14.5/.6a12.6a15.6a14.5/.7a10.6a17.5a14.5/.8a8.6a19.4a14.5/.9a6.7a20.3a13.6/.21a21.4a12.6/.20a23.3a11.7/.19a8.3a14.3a9.8/.18a9.3a15.4a6.9/.17a10.3a16.18/.16a11.3a17.17/.14a13.3a18.16/.13a13.4a19.15/.12a7.11a2.4a6.3a5.14/.11a7.12a2.4a6.3a7.12/.11a6.5a4.4a2.4a6.3a8.11/.10a7.4a6.3a2.4a6.3a8.11/.9a7.4a7.3a2.4a6.3a9.10/.9a7.4a7.3a2.4a6.3a9.10/.9a7.3a8.3a2.4a6.3a10.9/.9a7.3a8.3a2.4a6.3a10.9/.9a7.4a7.3a2.4a6.3a10.9/.9a8.3a7.3a2.4a6.3a10.9/.9a8.4a5.4a2.5a4.4a10.9/.9a9.12a3.12a10.9/.9a10.11a3.12a9.10/.10a11.9a5.10a9.10/.10a44.10/.11a42.11/.12a41.11/.13a39.12/.15a11.11a13.14/.42a5.17/.64/.64'),
+      },
+      tencent: {
+        label: "Tencent Hunyuan", background: '#FFFFFF',
+        palette: { 'a': '#E9EBEE', 'b': '#0055E9', 'c': '#01BAFF', 'd': '#A8DFF5', 'e': '#61B3F3', 'f': '#1474ED', },
+        rows: expandVendorRows('.25d13c1.25/.21d18e1c1f1b1.21/.19d22e1c1f1b1.19/.17d24a1e1c1f1b2.17/.15d27a1d1c2f1b2.15/.14d29a1e1c2f1b2.14/.12d31a2e1c3b3.12/.11d33a2c4b3.11/.10d34a2d1c4b3.10/.9d35a3c5b3.9/.8d36a3e1c4f1b3.8/.7d37a3d1c5b4.7/.6d2e1f3e1d31a4c6b4.6/.6e1b7e1d29a4e1c5b4.6/.5e1b9e1d28a4e1c6b4.5/.4e1b11d28a4e1c6b5.4/.4f1b11e1d27a4e1c6f1b4.4/.3f1b12f1d26a5e1c7b5.3/.3b14d26a5e1c7b5.3/.2b15d25a6c8b6.2/.2b14f1d25a6c8f1b5.2/.1f1b14e1d24a6d1c8f1b6.1/.1b14f1d23a8e1c8f1b6.1/.1b14d22a9d1c9f1b6.1/.1b13e1d20a11e1c9f1b6.1/f1b13d19a12d1c10b8/b13e1d17a14c11b8/b12f1d17a14c12b8/b12e1d17a13c12f1b8/b11f1d17a12d1c13b9/b11e1d16a12e1c14b9/b11d17a9d1e1c15f1b9/b10f1d17a2d5e1c18b10/b10e1d15e2c25f1b10/b10d14e1f1b1c26b11/b9f1d13f1b3c25f1b11/b9f1d12f1b4c24f1b12/b9e1d11f1b5f1c23b13/b9e1d10f1b7c22b14/.1b8e1d9e1b8c21f1b13.1/.1b8e1d9b9f1c19f1b14.1/.1b8e1d8e1b10c18f1b15.1/.1b8e1d8b12c16f1b16.1/.2b7e1d7e1b13c14f1b16.2/.2b7f1d7e1b14f1c11b18.2/.3b6f1d7f1b16f1c6f1b19.3/.3b7d7f1b43.3/.4b6e1d6f1b42.4/.4b6f1d6b43.4/.5b6e1d5b42.5/.5f1b5f1d5f1b40.6/.6b6e1d4f1b40.6/.7b5f1d4e1b39.7/.8b5f1d3e1b38.8/.9b5e1d3b37.9/.10b5e1d2f1b35.10/.11b4f1d2e1b34.11/.12b4f1d2f1b32.12/.13f1b3f1d1e1b30.14/.15b3f1d1f1b28.15/.17b3e1f1b25.17/.19b2e1b23.19/.21b1f1b20.21/.25b14.25'),
+      },
+      mistral: {
+        label: "Mistral AI", background: '#FFFFFF',
+        palette: { 'a': '#FFD700', 'b': '#FFAF00', 'c': '#FF8205', 'd': '#FA500F', 'e': '#F13409', 'f': '#E10500', },
+        rows: expandVendorRows('.64/.64/.64/.64/.64/.64/.64/.64/.64/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9a10.26a10.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9b19.8b19.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9c46.9/.9d1c44d1.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/.9d10.8d10.8d10.9/f9e9f9e1d8e1f9e9f9/f28.8f28/f28.8f28/f28.8f28/f28.8f28/f28.8f28/f28.8f28/f28.8f28/f28.8f28/f28.8f28/.64/.64/.64/.64/.64/.64/.64/.64/.64'),
+      },
+      meta: {
+        label: "Meta Llama", background: '#FFFFFF',
+        palette: { 'a': '#0278F0', 'b': '#0065E0', 'c': '#0768E0', 'd': '#0370E9', 'e': '#007FF8', 'f': '#0082FB', },
+        rows: expandVendorRows('.64/.64/.64/.64/.64/.64/.64/.64/.64/.64/.16b4.24f4.16/.13b11.17f10.13/.11b15.13f14.11/.10b17.11f16.10/.9b19.9f18.9/.8b22.6f20.8/.7b24.4f10.1f11.7/.6b25.3f8.7f9.6/.5b11.5b10c1.1e2f6.10f8.5/.5b9.9b6c4e4f3.12f7.5/.4b9.11b4c5a1e4f1.13f8.4/.4b8.13b2c7a1e3.15f7.4/.3b9.14c9e2.17f7.3/.3b8.16c8d1e1.17f7.3/.2b9.16c10.18f7.2/.2b8.18c9.18f7.2/.2d1b7.18f1d1c8.18f7.1/.1d5b3.18f2e1c9.17f7.1/.1d7b1.18f3a1c8.17f7.1/.1d8.17f5d1c8.16f7.1/.1d7.17f6e1c8.17f7/d8.17f7c9.16f7/d8.16f7.2c9.15f7/a8.15f8.2c9.15f7/a8.15f7.4c9.14f7/a7.15f8.5c8.14f7/a7.15f7.6c9.14f6/e7.14f8.7c9.13f6/e7.13f8.8c9.13f6/e7.13f7.10c9.12f6/e7.12f8.10c7d3.11f6/e7.11f8.12c5d4.10e3f4/e8.9f9.13c3d6.9e5f2/e6f2.9f8.14c1d9.8e7/e4f5.7f8.16d10.6e8/.1e1f8.4f10.17d9a1.4e8.1/.1f22.18d8a7e7.1/.2f20.20d7a7e7.1/.2f19.22d5a9e5.2/.3f17.24d3a11e3.3/.4f15.26d2a11e3.3/.5f13.28a13.5/.6f11.31a10.6/.10f4.37a4.9/.64/.64/.64/.64/.64/.64/.64/.64/.64/.64'),
+      },
+    }
+
+    /** Choose a vendor from the model id first, then the route/provider id. */
+    function vendorOf(usage) {
+      const routes = Array.isArray(usage?.routes) ? usage.routes : []
+      const last = routes.length > 0 ? routes[routes.length - 1] : null
+      const model = typeof last?.model === 'string' ? last.model.toLowerCase() : ''
+      const provider = typeof last?.provider === 'string' ? last.provider.toLowerCase() : ''
+      const rules = [
+        ['deepseek', /deepseek|deep-?seek/],
+        ['openai', /openai|chatgpt|(^|[^a-z])gpt([^a-z]|$)|(^|[^a-z])o[1345]([^a-z]|$)/],
+        ['anthropic', /anthropic|claude/],
+        ['google', /gemini|gemma|google/],
+        ['xai', /(^|[^a-z])xai([^a-z]|$)|(^|[^a-z])grok([^a-z]|$)/],
+        ['moonshot', /moonshot|kimi|(^|[^a-z])k[12]([^a-z]|$)/],
+        ['qwen', /qwen|qwq|tongyi|alibaba|dashscope/],
+        ['zhipu', /zhipu|glm|chatglm/],
+        ['minimax', /minimax|abab/],
+        ['doubao', /doubao|bytedance|volcengine|(^|[^a-z])seed([^a-z]|$)/],
+        ['baidu', /baidu|ernie|wenxin/],
+        ['tencent', /tencent|hunyuan/],
+        ['mistral', /mistral|mixtral|codestral/],
+        ['meta', /meta-?llama|(^|[^a-z])llama([^a-z]|$)/],
+      ]
+      for (const source of [model, provider]) {
+        if (source.length === 0) continue
+        for (const [vendor, pattern] of rules) if (pattern.test(source)) return vendor
+      }
+      return null
+    }
+
+    /** Build one SVG path per palette colour, merging horizontal pixel runs. */
+    function vendorIcon(usage) {
+      const vendor = vendorOf(usage)
+      const icon = vendor === null ? null : VENDOR_ICONS[vendor]
+      if (icon === null || icon === undefined) {
+        return {
+          vendor: null,
+          label: '默认图标',
+          size: 11,
+          background: 'var(--dsw-alias-interactive-bg-hover, #EEF2F7)',
+          paths: [{ color: 'var(--dsw-alias-state-business-primary, #4176E6)', d: 'M5 0h2v1h-2zM3 2h2v1h-2zM1 3h2v2h-2zM3 5h2v3h-2zM5 8h2v1h-2zM8 1h2v2h-2zM8 4h2v3h-2zM7 8h2v2h-2z' }],
+        }
+      }
+      const paths = Object.entries(icon.palette).map(([key, color]) => {
+        let d = ''
+        icon.rows.forEach((row, y) => {
+          let x = 0
+          while (x < row.length) {
+            if (row[x] !== key) { x += 1; continue }
+            const start = x
+            while (x < row.length && row[x] === key) x += 1
+            d += 'M' + start + ' ' + y + 'h' + (x - start) + 'v1h-' + (x - start) + 'z'
+          }
+        })
+        return { color, d }
+      })
+      return { vendor, label: icon.label, size: icon.rows.length, background: icon.background, paths }
+    }
+
+    /** Fallback only; an explicit saved or locale-derived currency wins. */
     const COST_CURRENCY = 'USD'
-    const PRICE_TABLE = {
-      'deepseek-v4.1-flash': { input: 0.3, cacheRead: 0.006, cacheWrite: 0.3, output: 1.2 },
-      'deepseek-v4-flash': { input: 0.3, cacheRead: 0.006, cacheWrite: 0.3, output: 1.2 },
+
+    /**
+     * Two independent, hand-maintained price lists, one per native billing
+     * currency. Add a model under the currency its provider actually bills in,
+     * then list any provider/model aliases in `aliases`. Each entry needs BOTH
+     * a peak and an off-peak rate set (even when they are equal). Rates are
+     * per one million tokens in the table's own currency; no FX conversion is
+     * stored in this table.
+     *
+     * 更新价目时只改这一块：例如每周改 peak/offpeak 的数字和 updatedAt 即可。
+     * 目前只核实并收录了 DeepSeek 中国模型的官方人民币价；美元表等待首批
+     * 美国模型的官方价目，未核实的价格不编造。
+     */
+    const PRICE_TABLES = {
+      CNY: {
+        label: '人民币',
+        updatedAt: '2026-12-31',
+        source: 'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/',
+        models: {
+          'deepseek-v4-pro': {
+            name: 'DeepSeek V4 Pro',
+            peak: { input: 9.0, cacheRead: 0.3, output: 27.0 },
+            offpeak: { input: 4.5, cacheRead: 0.15, output: 13.5 },
+          },
+          'deepseek-v4.1-flash': {
+            name: 'DeepSeek V4.1 Flash',
+            aliases: ['deepseek-flash', 'deepseek-v4-flash'],
+            peak: { input: 2.0, cacheRead: 0.04, output: 8.0 },
+            offpeak: { input: 1.0, cacheRead: 0.02, output: 4.0 },
+          },
+        },
+      },
+      USD: {
+        label: '美元',
+        updatedAt: '',
+        source: '',
+        models: {},
+      },
+    }
+
+    /**
+     * Chinese public holidays (full days, Beijing time) for the years whose
+     * State Council notices have been checked. A missing year makes the peak
+     * classifier return "unknown" rather than silently billing a holiday as a
+     * workday. Make-up working weekends stay cheap because weekends are always
+     * off-peak. Update this once a year when the next notice is published.
+     * Sources (2026 notice): gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html
+     *         (2027 notice): gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html
+     */
+    const CHINA_HOLIDAY_RANGES = {
+      2026: [
+        ['2026-01-01', '2026-01-03'],
+        ['2026-02-15', '2026-02-23'],
+        ['2026-04-04', '2026-04-06'],
+        ['2026-05-01', '2026-05-05'],
+        ['2026-06-19', '2026-06-21'],
+        ['2026-09-25', '2026-09-27'],
+        ['2026-10-01', '2026-10-07'],
+      ],
+      2027: [
+        ['2027-01-01', '2027-01-03'],
+        ['2027-02-05', '2027-02-13'],
+        ['2027-04-03', '2027-04-05'],
+        ['2027-05-01', '2027-05-05'],
+        ['2027-06-09', '2027-06-09'],
+        ['2027-09-15', '2027-09-15'],
+        ['2027-10-01', '2027-10-07'],
+      ],
+    }
+
+    /** Expand the readable ranges above into a lookup set of Beijing dates. */
+    const CHINA_HOLIDAYS = (() => {
+      const years = new Map()
+      const DAY = 86400000
+      for (const [year, ranges] of Object.entries(CHINA_HOLIDAY_RANGES)) {
+        const days = new Set()
+        for (const [from, to] of ranges) {
+          const start = Date.parse(from + 'T00:00:00Z')
+          const end = Date.parse(to + 'T00:00:00Z')
+          for (let t = start; t <= end; t += DAY) {
+            days.add(new Date(t).toISOString().slice(0, 10))
+          }
+        }
+        years.set(Number(year), days)
+      }
+      return years
+    })()
+
+    function priceKey(model) {
+      return String(model).split('/').pop().trim().toLowerCase()
+    }
+
+    /** Normalize one rate set; cacheWrite is optional for providers that do not bill it separately. */
+    function normalizePriceRates(raw) {
+      if (raw === null || typeof raw !== 'object') return null
+      const input = raw.input
+      const cacheRead = raw.cacheRead
+      const output = raw.output
+      const cacheWrite = raw.cacheWrite === undefined ? 0 : raw.cacheWrite
+      if (![input, cacheRead, cacheWrite, output].every((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0)) {
+        return null
+      }
+      return { input, cacheRead, cacheWrite, output }
+    }
+
+    function samePriceRates(left, right) {
+      return left !== null && right !== null &&
+        PRICE_FIELDS.every((key) => left[key] === right[key])
+    }
+
+    /** Token bucket -> price-table field, in the strip's display order. */
+    const PRICE_BUCKETS = [
+      { key: 'input', tokens: 'uncachedInputTokens', label: '未缓存输入', color: BUCKETS[0].color },
+      { key: 'cacheRead', tokens: 'cacheReadTokens', label: '缓存读取', color: BUCKETS[1].color },
+      { key: 'output', tokens: 'outputTokens', label: '输出', color: BUCKETS[2].color },
+      { key: 'cacheWrite', tokens: 'cacheWriteTokens', label: '缓存写入', color: BUCKETS[3].color },
+    ]
+    const PRICE_FIELDS = ['input', 'cacheRead', 'cacheWrite', 'output']
+
+    /** Built from both tables: every canonical model id and alias maps to one record. */
+    const PRICE_INDEX = (() => {
+      const index = new Map()
+      for (const [currency, table] of Object.entries(PRICE_TABLES)) {
+        for (const [model, entry] of Object.entries(table.models)) {
+          const peak = normalizePriceRates(entry.peak)
+          const offpeak = normalizePriceRates(entry.offpeak)
+          if (peak === null || offpeak === null) continue
+          const record = {
+            model,
+            name: entry.name ?? model,
+            currency,
+            tableCurrency: currency,
+            peak,
+            offpeak,
+            uniform: samePriceRates(peak, offpeak),
+            updatedAt: table.updatedAt ?? '',
+            source: table.source ?? '',
+          }
+          for (const key of [model, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]) {
+            index.set(priceKey(key), record)
+          }
+        }
+      }
+      return index
+    })()
+
+    /**
+     * Beijing wall-clock shift: UTC+8 has no DST, so reading UTC fields of
+     * (epoch + 8h) gives the local date/weekday/hour without relying on the
+     * browser time zone or Intl support.
+     */
+    function beijingClock(ms) {
+      const shifted = new Date(ms + 8 * 3600000)
+      return {
+        year: shifted.getUTCFullYear(),
+        weekday: shifted.getUTCDay(),
+        date: shifted.toISOString().slice(0, 10),
+        minutes: shifted.getUTCHours() * 60 + shifted.getUTCMinutes(),
+      }
+    }
+
+    /**
+     * DeepSeek's published schedule: Mon-Fri 09:00-12:00 and 14:00-18:00
+     * Beijing time, excluding Chinese public holidays, are peak; everything
+     * else is off-peak. Returns null when the timestamp or its holiday year is
+     * unknown, so callers can use a clearly labelled conservative fallback.
+     */
+    function peakAt(ms) {
+      if (typeof ms !== 'number' || !Number.isFinite(ms)) return null
+      const clock = beijingClock(ms)
+      const holidays = CHINA_HOLIDAYS.get(clock.year)
+      if (holidays === undefined) return null
+      if (clock.weekday === 0 || clock.weekday === 6) return false
+      if (holidays.has(clock.date)) return false
+      return (clock.minutes >= 9 * 60 && clock.minutes < 12 * 60) ||
+        (clock.minutes >= 14 * 60 && clock.minutes < 18 * 60)
+    }
+
+    /** Human-readable explanation for the active pricing slot. */
+    function pricingPeriod(pricing) {
+      if (pricing === null) return null
+      if (pricing.uniform) return { key: 'standard', label: '标准价', peak: true }
+      if (pricing.estimated) {
+        return { key: 'peak', label: '高峰', peak: true, estimated: true }
+      }
+      return pricing.isPeak
+        ? { key: 'peak', label: '高峰', peak: true }
+        : { key: 'offpeak', label: '空闲', peak: false }
+    }
+
+    /** The single manual price record for this Turn, or null when unknown/mixed. */
+    function pricingFor(usage, startedAt) {
+      const routes = Array.isArray(usage?.routes) ? usage.routes : []
+      const keys = uniqueStrings(
+        routes.map((route) => (typeof route?.model === 'string' ? priceKey(route.model) : null)),
+      )
+      if (keys.length === 0) return null
+      const records = new Set()
+      for (const key of keys) {
+        const candidate = PRICE_INDEX.get(key)
+        if (candidate === undefined) return null
+        records.add(candidate)
+      }
+      // Aliases of the same price table row (e.g. canonical + flash alias) are
+      // one billable model, not a mixed-model Turn; genuinely different rows
+      // still refuse to pick a single rate.
+      if (records.size !== 1) return null
+      const record = records.values().next().value
+      let peak = true
+      let estimated = false
+      if (!record.uniform) {
+        const detected = peakAt(startedAt)
+        peak = detected !== false // unknown time uses peak, the conservative estimate
+        estimated = detected === null
+      }
+      const rates = peak ? record.peak : record.offpeak
+      return {
+        model: record.model,
+        modelName: record.name,
+        nativeCurrency: record.currency,
+        updatedAt: record.updatedAt,
+        source: record.source,
+        ...rates,
+        peak: record.peak,
+        offpeak: record.offpeak,
+        isPeak: peak,
+        estimated,
+        uniform: record.uniform,
+        table: record,
+      }
     }
 
     /**
@@ -374,13 +762,47 @@ window.__ModuleLoader__.load({
       return () => MODE_LISTENERS.delete(listener)
     }
 
-    /** Token bucket -> price-table field, in the strip's display order. */
-    const PRICE_BUCKETS = [
-      { key: 'input', tokens: 'uncachedInputTokens', label: '未缓存输入', color: BUCKETS[0].color },
-      { key: 'cacheRead', tokens: 'cacheReadTokens', label: '缓存读取', color: BUCKETS[1].color },
-      { key: 'output', tokens: 'outputTokens', label: '输出', color: BUCKETS[2].color },
-      { key: 'cacheWrite', tokens: 'cacheWriteTokens', label: '缓存写入', color: BUCKETS[3].color },
+    /**
+     * tok/s and TTFT can describe either the whole Turn or the average of the
+     * session's timed Turns. Every mounted strip follows the latest choice, so
+     * opening another Turn keeps the same grain; the preference persists across
+     * reloads, while an invalid stored value is simply ignored.
+     */
+    const STATS_SCOPES = [
+      { value: 'turn', label: '本轮会话统计', note: '融合多种生成/等待间隔，按整轮统计' },
+      { value: 'session', label: '会话平均统计', note: '汇总本会话已计时的轮次' },
     ]
+    const STATS_SCOPE_STORAGE_KEY = 'dsh-token-bar.stats-scope'
+    const STATS_SCOPE_LISTENERS = new Set()
+    let rememberedScope = null
+
+    function initialScope() {
+      if (STATS_SCOPES.some((item) => item.value === rememberedScope)) return rememberedScope
+      let stored = null
+      try {
+        stored = typeof window !== 'undefined' ? window.localStorage?.getItem(STATS_SCOPE_STORAGE_KEY) : null
+      } catch {}
+      rememberedScope = STATS_SCOPES.some((item) => item.value === stored) ? stored : 'turn'
+      return rememberedScope
+    }
+
+    function rememberScope(value) {
+      if (!STATS_SCOPES.some((item) => item.value === value)) return
+      rememberedScope = value
+      try {
+        if (typeof window !== 'undefined') window.localStorage?.setItem(STATS_SCOPE_STORAGE_KEY, value)
+      } catch {}
+      for (const listener of [...STATS_SCOPE_LISTENERS]) {
+        try {
+          listener(value)
+        } catch {}
+      }
+    }
+
+    function subscribeScope(listener) {
+      STATS_SCOPE_LISTENERS.add(listener)
+      return () => STATS_SCOPE_LISTENERS.delete(listener)
+    }
 
     /**
      * LobeHub's three rate marks, drawn as inline Lucide SVGs (ISC): cached
@@ -497,43 +919,70 @@ window.__ModuleLoader__.load({
       return withSymbol ? info.symbol + amount : amount
     }
 
-    function priceKey(model) {
-      return String(model).split('/').pop().trim().toLowerCase()
+    /** Multiply a native-currency rate by USD-based fixed FX to reach the chosen currency. */
+    function displayRateOf(pricing, currency = COST_CURRENCY) {
+      const native = currencyOf(pricing.nativeCurrency)
+      const target = currencyOf(currency)
+      return target.rate / native.rate
     }
 
-    /** The single manual price row for this Turn, or null when unknown/mixed. */
-    function pricingFor(usage) {
-      const routes = Array.isArray(usage?.routes) ? usage.routes : []
-      const keys = uniqueStrings(
-        routes.map((route) => (typeof route?.model === 'string' ? priceKey(route.model) : null)),
-      )
-      if (keys.length !== 1) return null
-      const entry = PRICE_TABLE[keys[0]]
-      if (entry === null || typeof entry !== 'object') return null
-      return {
-        model: keys[0],
-        input: num(entry.input),
-        cacheRead: num(entry.cacheRead),
-        output: num(entry.output),
-        cacheWrite: num(entry.cacheWrite),
+    /** Tooltip for the active pricing period; names the native table and estimate boundary. */
+    function pricingPeriodTip(pricing) {
+      if (pricing === null) return ''
+      const nativeLabel = currencyOf(pricing.nativeCurrency).label
+      if (pricing.uniform) return `该模型按${nativeLabel}标准价估算，没有峰谷差价`
+      if (pricing.estimated) return `未取得本轮请求时间或该年份节假日未收录，暂按${nativeLabel}高峰价保守估算`
+      if (pricing.isPeak) return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的高峰时段，周一至周五 09:00–12:00、14:00–18:00（不含法定节假日）`
+      return `按本轮开始时间（北京时间）估算：当前为${nativeLabel}价目的空闲时段，高峰以外（含周末、法定节假日）按高峰价一半计`
+    }
+
+    /** Footer note: which native table priced the Turn and whether FX was applied. */
+    function pricingNoteOf(pricing, currency, period) {
+      if (pricing === null) return '费用按人工维护价目表估算'
+      if (period === null) return '费用按人工维护价目表估算'
+      if (pricing.estimated) {
+        return pricing.nativeCurrency === currency
+          ? '时段未知，按高峰价估算'
+          : `${currencyOf(pricing.nativeCurrency).label}高峰价 · 固定汇率换算（时段未知）`
       }
+      const nativeLabel = currencyOf(pricing.nativeCurrency).label
+      const tier = pricing.uniform ? '标准价' : period.label + '价'
+      if (pricing.nativeCurrency === currency) return `${nativeLabel}${tier}估算`
+      return `${nativeLabel}${tier} · 固定汇率换算`
     }
 
     /** Price-line items in the reference order: cached input, input, output. */
     function pricingItemsOf(pricing, currency = COST_CURRENCY) {
       if (pricing === null) return null
       const info = currencyOf(currency)
-      return ['cacheRead', 'input', 'output'].map((key) => ({
-        key,
-        tip: `${PRICE_TIPS[key]} ${formatRateMoney(pricing[key] * info.rate, info.code)}/M`,
-        rate: pricing[key] * info.rate,
-      }))
+      const factor = displayRateOf(pricing, currency)
+      return ['cacheRead', 'input', 'output'].map((key) => {
+        const active = pricing[key] * factor
+        if (pricing.uniform) {
+          return {
+            key,
+            tip: `${PRICE_TIPS[key]} ${formatRateMoney(active, info.code)}/M`,
+            rate: active,
+            peakRate: active,
+            offpeakRate: active,
+          }
+        }
+        const peakRate = pricing.peak[key] * factor
+        const offpeakRate = pricing.offpeak[key] * factor
+        return {
+          key,
+          tip: `${PRICE_TIPS[key]} 高峰 ${formatRateMoney(peakRate, info.code)}/M · 空闲 ${formatRateMoney(offpeakRate, info.code)}/M`,
+          rate: active,
+          peakRate,
+          offpeakRate,
+        }
+      })
     }
 
-    /** Per-bucket cost for this Turn from its counts and the manual price row. */
+    /** Per-bucket cost for this Turn from its counts and the active native rate. */
     function costRowsOf(usage, pricing, currency = COST_CURRENCY) {
       if (pricing === null) return []
-      const info = currencyOf(currency)
+      const factor = displayRateOf(pricing, currency)
       return PRICE_BUCKETS.map((bucket) => {
         const tokens = num(usage?.[bucket.tokens])
         return {
@@ -541,7 +990,7 @@ window.__ModuleLoader__.load({
           label: bucket.label,
           color: bucket.color,
           tokens,
-          cost: (tokens / 1e6) * pricing[bucket.key] * info.rate,
+          cost: (tokens / 1e6) * pricing[bucket.key] * factor,
         }
       }).filter((row) => row.tokens > 0)
     }
@@ -570,6 +1019,7 @@ window.__ModuleLoader__.load({
      * trajectory snapshot and cached, so streaming updates do not rescan.
      */
     const TRAJECTORY_INDEX = new WeakMap()
+    const TRAJECTORY_SESSION_INDEX = new WeakMap()
 
     function trajectoryIndex(snapshot) {
       if (snapshot === null || typeof snapshot !== 'object') return undefined
@@ -587,7 +1037,7 @@ window.__ModuleLoader__.load({
         const hasFirst = timing !== null && typeof timing === 'object' &&
           timing.firstTokenTime !== null && Number.isFinite(first)
         const completed = Number.isFinite(Number(timing?.completedTime)) ? Number(timing.completedTime) : Number(node.time)
-        const current = index.get(turn) ?? { ttft: null, decodeMs: 0, outputTokens: 0, seen: new Set(), routes: [] }
+        const current = index.get(turn) ?? { ttft: null, decodeMs: 0, outputTokens: 0, seen: new Set(), routes: [], startedAt: null }
         const key = typeof node.messageId === 'string' ? node.messageId : `${turn}:${node.step ?? node.seq}`
         if (current.seen.has(key)) continue
         current.seen.add(key)
@@ -596,6 +1046,9 @@ window.__ModuleLoader__.load({
           typeof source?.model === 'string' && source.model.length > 0 &&
           !current.routes.some((route) => route.provider === source.provider && route.model === source.model)) {
           current.routes.push({ provider: source.provider, model: source.model })
+        }
+        if (Number.isFinite(stepStart) && stepStart > 0 && (current.startedAt === null || stepStart < current.startedAt)) {
+          current.startedAt = stepStart
         }
         if (current.ttft === null && hasFirst && timing.stepStartTime !== null && Number.isFinite(stepStart)) {
           current.ttft = Math.max(0, first - stepStart)
@@ -610,20 +1063,49 @@ window.__ModuleLoader__.load({
         index.set(turn, current)
       }
       const result = new Map()
+      let decodeMs = 0
+      let outputTokens = 0
+      let ttftSum = 0
+      let timedTurns = 0
       for (const [turn, item] of index) {
+        const tps = item.decodeMs > 0 && item.outputTokens > 0 ? item.outputTokens / (item.decodeMs / 1000) : null
         result.set(turn, {
-          tps: item.decodeMs > 0 && item.outputTokens > 0 ? item.outputTokens / (item.decodeMs / 1000) : null,
+          tps,
           ttft: item.ttft,
+          startedAt: item.startedAt,
           ...(item.routes.length > 0 ? { routes: item.routes } : {}),
         })
+        // Session figures use the same decoded tokens and generation time as
+        // the per-Turn figures (not an average of Turn speeds). The two rows
+        // have deliberately different denominators: TTFT averages timed Turns,
+        // while tok/s is time-weighted over all generation that reported usage.
+        if (tps !== null) {
+          decodeMs += item.decodeMs
+          outputTokens += item.outputTokens
+        }
+        if (item.ttft !== null) {
+          ttftSum += item.ttft
+          timedTurns += 1
+        }
       }
       TRAJECTORY_INDEX.set(snapshot, result)
+      TRAJECTORY_SESSION_INDEX.set(snapshot, {
+        tps: decodeMs > 0 && outputTokens > 0 ? outputTokens / (decodeMs / 1000) : null,
+        ttft: timedTurns > 0 ? ttftSum / timedTurns : null,
+        timedTurns,
+      })
       return result
     }
 
     function performanceOfTrajectory(snapshot, turn) {
       const index = trajectoryIndex(snapshot)
       return index === undefined ? null : index.get(Number(turn)) ?? null
+    }
+
+    function sessionPerformanceOfTrajectory(snapshot) {
+      if (snapshot === null || typeof snapshot !== 'object') return null
+      trajectoryIndex(snapshot)
+      return TRAJECTORY_SESSION_INDEX.get(snapshot) ?? null
     }
 
     /** Cache hit share of prompt-side input, one decimal, trailing `.0` dropped. */
@@ -692,7 +1174,7 @@ window.__ModuleLoader__.load({
      * @param {object} props.usage - the Turn's token accounting.
      * @param {Array} props.segments - non-empty bucket list, in strip order.
      */
-    function TokenBar({ name, usage, segments, performance, onOpenChange }) {
+    function TokenBar({ name, usage, segments, performance, sessionPerformance, startedAt, onOpenChange }) {
       const [open, setOpen] = useState(false)
       // Let the seat know whether it is worth indexing Trajectory at all.
       useEffect(() => {
@@ -721,6 +1203,70 @@ window.__ModuleLoader__.load({
       const currencyMenuRef = useRef(null)
       const currencyOpenRef = useRef(false)
       const currencyMenuId = useId()
+      const [statsScope, setStatsScope] = useState(initialScope)
+      useEffect(() => subscribeScope((next) => setStatsScope(next)), [])
+      const [scopeOpen, setScopeOpen] = useState(false)
+      const [scopePlacement, setScopePlacement] = useState(null)
+      const [scopeActive, setScopeActive] = useState(null)
+      const scopeTriggerRef = useRef(null)
+      const scopeMenuRef = useRef(null)
+      const scopeOpenRef = useRef(false)
+      const scopeMenuId = useId()
+      const selectedScope = STATS_SCOPES.find((item) => item.value === statsScope) ?? STATS_SCOPES[0]
+      const closeScopeMenu = () => {
+        scopeOpenRef.current = false
+        setScopeOpen(false)
+        setScopePlacement(null)
+        setScopeActive(null)
+      }
+      const openScopeMenu = () => {
+        cancelClose()
+        if (currencyOpenRef.current) closeCurrencyMenu()
+        const index = STATS_SCOPES.findIndex((item) => item.value === statsScope)
+        setScopeActive(index < 0 ? 0 : index)
+        scopeOpenRef.current = true
+        setScopeOpen(true)
+      }
+      const toggleScopeMenu = () => {
+        if (scopeOpenRef.current) closeScopeMenu()
+        else openScopeMenu()
+      }
+      const chooseScope = (value) => {
+        rememberScope(value)
+        setStatsScope(value)
+        closeScopeMenu()
+      }
+      const onScopeKeyDown = (event) => {
+        const key = event.key
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+          event.preventDefault?.()
+          if (!scopeOpenRef.current) {
+            openScopeMenu()
+            return
+          }
+          const delta = key === 'ArrowDown' ? 1 : -1
+          setScopeActive((index) => {
+            const base = index ?? STATS_SCOPES.findIndex((item) => item.value === statsScope)
+            const from = base < 0 ? 0 : base
+            return (from + delta + STATS_SCOPES.length) % STATS_SCOPES.length
+          })
+          return
+        }
+        if (key === 'Home' || key === 'End') {
+          if (!scopeOpenRef.current) return
+          event.preventDefault?.()
+          setScopeActive(key === 'Home' ? 0 : STATS_SCOPES.length - 1)
+          return
+        }
+        if (key === 'Enter' || key === ' ') {
+          event.preventDefault?.()
+          if (scopeOpenRef.current) {
+            chooseScope((STATS_SCOPES[scopeActive] ?? selectedScope).value)
+          } else {
+            openScopeMenu()
+          }
+        }
+      }
       const selectCurrency = (next) => {
         const info = currencyOf(next)
         rememberCurrency(info.code)
@@ -763,6 +1309,7 @@ window.__ModuleLoader__.load({
       }
       const openCurrencyMenu = () => {
         cancelClose()
+        if (scopeOpenRef.current) closeScopeMenu()
         const index = CURRENCIES.findIndex((item) => item.code === currency)
         setCurrencyActive(index < 0 ? 0 : index)
         currencyOpenRef.current = true
@@ -779,7 +1326,10 @@ window.__ModuleLoader__.load({
       // A closed popover never leaves its currency list behind. This also
       // covers opening a sibling strip, which closes this panel via OPEN_PANELS.
       useEffect(() => {
-        if (!open && currencyOpenRef.current) closeCurrencyMenu()
+        if (!open) {
+          if (currencyOpenRef.current) closeCurrencyMenu()
+          if (scopeOpenRef.current) closeScopeMenu()
+        }
       }, [open])
       const onCurrencyKeyDown = (event) => {
         const key = event.key
@@ -841,6 +1391,9 @@ window.__ModuleLoader__.load({
           Boolean(triggerRef.current?.contains(target) || panelRef.current?.contains(target))
         const inCurrencyMenu = (target) =>
           Boolean(currencyOpenRef.current && currencyMenuRef.current?.contains(target))
+        const inScopeMenu = (target) =>
+          Boolean(scopeOpenRef.current && scopeMenuRef.current?.contains(target))
+        const inOpenMenu = (target) => inCurrencyMenu(target) || inScopeMenu(target)
         const onPointerDown = (event) => {
           if (
             currencyOpenRef.current &&
@@ -849,7 +1402,14 @@ window.__ModuleLoader__.load({
           ) {
             closeCurrencyMenu()
           }
-          if (!inside(event.target) && !inCurrencyMenu(event.target)) setOpen(false)
+          if (
+            scopeOpenRef.current &&
+            !inScopeMenu(event.target) &&
+            !scopeTriggerRef.current?.contains(event.target)
+          ) {
+            closeScopeMenu()
+          }
+          if (!inside(event.target) && !inOpenMenu(event.target)) setOpen(false)
         }
         const onFocusIn = (event) => {
           if (
@@ -859,7 +1419,14 @@ window.__ModuleLoader__.load({
           ) {
             closeCurrencyMenu()
           }
-          if (!inside(event.target) && !inCurrencyMenu(event.target)) setOpen(false)
+          if (
+            scopeOpenRef.current &&
+            !scopeTriggerRef.current?.contains(event.target) &&
+            !scopeMenuRef.current?.contains(event.target)
+          ) {
+            closeScopeMenu()
+          }
+          if (!inside(event.target) && !inOpenMenu(event.target)) setOpen(false)
         }
         const onKeyDown = (event) => {
           if (event.key !== 'Escape') return
@@ -868,9 +1435,14 @@ window.__ModuleLoader__.load({
           event.preventDefault()
           event.stopPropagation()
           if (currencyOpenRef.current) {
-            // First Escape only dismisses the currency list, keeping the panel.
+            // First Escape only dismisses the open list, keeping the panel.
             closeCurrencyMenu()
             currencyTriggerRef.current?.focus?.({ preventScroll: true })
+            return
+          }
+          if (scopeOpenRef.current) {
+            closeScopeMenu()
+            scopeTriggerRef.current?.focus?.({ preventScroll: true })
             return
           }
           setOpen(false)
@@ -1001,6 +1573,62 @@ window.__ModuleLoader__.load({
         if (!option) return
         document.getElementById(`${currencyMenuId}-opt-${option.code}`)?.scrollIntoView?.({ block: 'nearest' })
       }, [currencyOpen, currencyActive, currencyMenuId])
+
+      // The scope list uses the same portaled, trigger-aligned geometry as the
+      // currency list, so both footer pickers feel like one control family.
+      useLayoutEffect(() => {
+        if (!scopeOpen) {
+          setScopePlacement(null)
+          return undefined
+        }
+        const place = () => {
+          const trigger = scopeTriggerRef.current
+          const menu = scopeMenuRef.current
+          if (trigger === null || menu === null) return
+          const rect = trigger.getBoundingClientRect()
+          const vw = window.innerWidth
+          const vh = window.innerHeight
+          const margin = 12
+          const width = menu.offsetWidth
+          const height = menu.offsetHeight
+          const left = Math.max(margin, Math.min(rect.right - width, vw - width - margin))
+          let top = rect.top - height - 6
+          if (top < margin) {
+            const below = rect.bottom + 6
+            top = below + height <= vh - margin ? below : Math.max(margin, vh - height - margin)
+          }
+          setScopePlacement((previous) =>
+            previous !== null &&
+            Math.abs(previous.left - left) < 0.5 &&
+            Math.abs(previous.top - top) < 0.5
+              ? previous
+              : { left, top },
+          )
+        }
+        place()
+        window.addEventListener('resize', place)
+        window.addEventListener('scroll', place, true)
+        panelRef.current?.addEventListener('scroll', place)
+        let observer
+        if (typeof ResizeObserver === 'function') {
+          observer = new ResizeObserver(place)
+          if (scopeMenuRef.current !== null) observer.observe(scopeMenuRef.current)
+        }
+        return () => {
+          window.removeEventListener('resize', place)
+          window.removeEventListener('scroll', place, true)
+          panelRef.current?.removeEventListener('scroll', place)
+          observer?.disconnect()
+        }
+      }, [scopeOpen])
+
+      useEffect(() => {
+        if (!scopeOpen || typeof document === 'undefined' || !document.getElementById) return
+        const option = STATS_SCOPES[scopeActive]
+        if (!option) return
+        document.getElementById(`${scopeMenuId}-opt-${option.value}`)?.scrollIntoView?.({ block: 'nearest' })
+      }, [scopeOpen, scopeActive, scopeMenuId])
+
 
       const selectMode = (next) => {
         if (!VIEW_MODES.includes(next)) return
@@ -1154,8 +1782,22 @@ window.__ModuleLoader__.load({
         const total = segments.reduce((sum, segment) => sum + segment.tokens, 0)
         const model = modelNameOf(usage)
         const provider = providerNameOf(usage)
-        const perf = performance ?? { tps: null, ttft: null }
-        const pricing = pricingFor(usage)
+        const perf = (statsScope === 'session' ? sessionPerformance : performance) ?? { tps: null, ttft: null }
+        const perfHelp = statsScope === 'session'
+          ? {
+              tps: '本会话已计时轮次的生成平均速度，按生成时长加权汇总',
+              ttft: '本会话已计时轮次的首 token 延迟平均值',
+            }
+          : {
+              tps: '本轮生成的平均速度，从收到首个 token 后开始计算',
+              ttft: '本轮从发起请求到收到首个 token 的时间',
+            }
+      // Prefer the first model step's clock over the Turn's submission clock:
+      // a long tool run before the first request must not move billing into a
+      // peak window. Turns without trajectory timing fall back to turn.start.
+      const billingAt = performance?.startedAt ?? startedAt ?? null
+        const pricing = pricingFor(usage, billingAt)
+        const period = pricingPeriod(pricing)
         const pricingItems = pricingItemsOf(pricing, currency)
         const costRows = costRowsOf(usage, pricing, currency)
         const costTotal = pricing === null ? null : costRows.reduce((sum, row) => sum + row.cost, 0)
@@ -1172,7 +1814,7 @@ window.__ModuleLoader__.load({
             ? '本轮涉及多个模型，无法按单一价目计算'
             : model === null
               ? '本轮未提供模型信息，无法匹配定价'
-              : '未配置当前模型定价，请在 PRICE_TABLE 中维护'
+              : '未配置当前模型定价，请在 PRICE_TABLES 中维护'
 
         const switchIndex = mode === 'cost' ? 1 : 0
         const thumbOffset = drag.active ? drag.offset : 0
@@ -1249,8 +1891,8 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     className: 'dsh-tb-help',
-                    'aria-label': '本轮生成的平均速度，从收到首个 token 后开始计算',
-                    'data-tip': '本轮生成的平均速度，从收到首个 token 后开始计算',
+                    'aria-label': perfHelp.tps,
+                    'data-tip': perfHelp.tps,
                   },
                   '?',
                 ),
@@ -1269,8 +1911,8 @@ window.__ModuleLoader__.load({
                   {
                     type: 'button',
                     className: 'dsh-tb-help',
-                    'aria-label': '本轮从发起请求到收到首个 token 的时间',
-                    'data-tip': '本轮从发起请求到收到首个 token 的时间',
+                    'aria-label': perfHelp.ttft,
+                    'data-tip': perfHelp.ttft,
                   },
                   '?',
                 ),
@@ -1318,7 +1960,19 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'dsh-tb-pricing' },
-                  h('span', { className: 'dsh-tb-pricing-label' }, '定价'),
+                  h(
+                    'span',
+                    {
+                      className: 'dsh-tb-pricing-label',
+                      'data-period': period?.key,
+                      ...(pricing === null ? {} : {
+                        tabIndex: 0,
+                        'data-tip': pricingPeriodTip(pricing),
+                        'aria-label': pricingPeriodTip(pricing),
+                      }),
+                    },
+                    period === null ? '定价' : period.label,
+                  ),
                   pricingItems === null
                     ? h('span', { className: 'dsh-tb-price' }, '未配置')
                     : [
@@ -1376,6 +2030,47 @@ window.__ModuleLoader__.load({
           ),
         )
 
+        const activeScope = scopeActive === null ? null : STATS_SCOPES[scopeActive] ?? null
+        const scopeControl = h(
+          'span',
+          { className: 'dsh-tb-scope' },
+          h(
+            'button',
+            {
+              ref: scopeTriggerRef,
+              type: 'button',
+              className: 'dsh-tb-scope-trigger',
+              'data-scope': statsScope,
+              'aria-label': `统计范围，当前 ${selectedScope.label}`,
+              'aria-haspopup': 'listbox',
+              'aria-expanded': scopeOpen,
+              'aria-controls': scopeOpen ? scopeMenuId : undefined,
+              'aria-activedescendant': scopeOpen && activeScope !== null ? `${scopeMenuId}-opt-${activeScope.value}` : undefined,
+              title: '统计 tok/s 与 TTFT 的范围',
+              onClick: toggleScopeMenu,
+              onKeyDown: onScopeKeyDown,
+            },
+            h('span', { className: 'dsh-tb-scope-value' }, selectedScope.label),
+            h(
+              'svg',
+              {
+                className: 'dsh-tb-scope-chevron',
+                viewBox: '0 0 24 24',
+                width: 12,
+                height: 12,
+                fill: 'none',
+                stroke: 'currentColor',
+                strokeWidth: 2,
+                strokeLinecap: 'round',
+                strokeLinejoin: 'round',
+                'aria-hidden': 'true',
+                focusable: 'false',
+              },
+              h('path', { d: 'm6 9 6 6 6-6' }),
+            ),
+          ),
+        )
+
         const tokenView = h(
           'div',
           { className: 'dsh-tb-view', 'aria-hidden': mode !== 'token' },
@@ -1385,7 +2080,8 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsh-tb-footer' },
-            h('div', { className: 'dsh-tb-note' }, '融合多种生成/等待间隔，按整轮统计'),
+            h('div', { className: 'dsh-tb-note' }, selectedScope.note),
+            scopeControl,
           ),
         )
 
@@ -1445,14 +2141,78 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-tb-note' },
-              currency === COST_CURRENCY
-                ? '费用按人工维护价目表估算'
-                : '费用按人工价目表与固定汇率估算',
+              pricingNoteOf(pricing, currency, period),
             ),
             currencyControl,
           ),
         )
 
+          const scopeMenu = scopeOpen
+            ? createPortal(
+                h(
+                  'div',
+                  {
+                    ref: scopeMenuRef,
+                    id: scopeMenuId,
+                    role: 'listbox',
+                    'aria-label': '统计范围',
+                    'aria-activedescendant': activeScope !== null ? `${scopeMenuId}-opt-${activeScope.value}` : undefined,
+                    className: 'dsh-tb-scope-menu',
+                    onPointerEnter: (event) => {
+                      if (hoverable(event)) cancelClose()
+                    },
+                    onPointerLeave: (event) => {
+                      if (hoverable(event)) {
+                        setScopeActive(null)
+                        scheduleClose()
+                      }
+                    },
+                    style: {
+                      left: scopePlacement === null ? 0 : scopePlacement.left,
+                      top: scopePlacement === null ? 0 : scopePlacement.top,
+                      visibility: scopePlacement === null ? 'hidden' : 'visible',
+                    },
+                  },
+                  STATS_SCOPES.map((item, index) =>
+                    h(
+                      'div',
+                      {
+                        key: item.value,
+                        id: `${scopeMenuId}-opt-${item.value}`,
+                        role: 'option',
+                        'aria-selected': item.value === statsScope,
+                        'data-scope': item.value,
+                        'data-active': index === scopeActive ? 'true' : undefined,
+                        className: 'dsh-tb-scope-option',
+                        onPointerEnter: () => setScopeActive(index),
+                        onClick: () => chooseScope(item.value),
+                      },
+                      h('span', { className: 'dsh-tb-scope-label' }, item.label),
+                      item.value === statsScope
+                        ? h(
+                            'svg',
+                            {
+                              className: 'dsh-tb-scope-check',
+                              viewBox: '0 0 24 24',
+                              width: 13,
+                              height: 13,
+                              fill: 'none',
+                              stroke: 'currentColor',
+                              strokeWidth: 2.2,
+                              strokeLinecap: 'round',
+                              strokeLinejoin: 'round',
+                              'aria-hidden': 'true',
+                              focusable: 'false',
+                            },
+                            h('path', { d: 'm5 12 4 4 10-10' }),
+                          )
+                        : h('span', { className: 'dsh-tb-scope-check-slot', 'aria-hidden': 'true' }),
+                    ),
+                  ),
+                ),
+                document.body,
+              )
+            : null
           const currencyMenu = currencyOpen
             ? createPortal(
                 h(
@@ -1544,17 +2304,18 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'dsh-tb-head' },
-                  h(
-                    'span',
-                    { className: 'dsh-tb-avatar', 'aria-hidden': 'true' },
-                    BUCKETS.slice(0, 3).map((bucket) =>
-                      h('span', {
-                        key: bucket.key,
-                        className: 'dsh-tb-avatar-bar',
-                        style: { background: bucket.color },
-                      }),
-                    ),
-                  ),
+                  (() => {
+                    const mark = vendorIcon(usage)
+                    return h(
+                      'span',
+                      { className: 'dsh-tb-avatar', 'aria-hidden': 'true', 'data-vendor': mark.vendor ?? 'default', title: mark.label, style: { background: mark.background } },
+                      h(
+                        'svg',
+                        { className: 'dsh-tb-vendor-icon', viewBox: '0 0 ' + mark.size + ' ' + mark.size, shapeRendering: 'crispEdges', focusable: 'false' },
+                        mark.paths.map((path) => h('path', { key: path.color, d: path.d, fill: path.color })),
+                      ),
+                    )
+                  })(),
                   h(
                     'div',
                     { className: 'dsh-tb-head-text' },
@@ -1568,7 +2329,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsh-tb-stage' }, tokenView, costView),
               ),
               document.body,
-          ), currencyMenu)
+          ), currencyMenu, scopeMenu)
       }
       const panel = open ? renderPanel() : null
 
@@ -1663,6 +2424,7 @@ window.__ModuleLoader__.load({
       if (cached !== undefined) return cached
       const index = new Map()
       const usageByTurn = new Map()
+      const startedAtByTurn = new Map()
       const stepsByTurn = new Map()
       const assistantSteps = []
       const store = snapshot.nodes
@@ -1696,13 +2458,17 @@ window.__ModuleLoader__.load({
           const usage = data.tokenUsage ??
             (typeof number === 'number' ? fallbackTurnUsage(stepsByTurn.get(number)) : undefined)
           if (usage === undefined || usage === null) continue
-          if (typeof number === 'number') usageByTurn.set(number, usage)
+          if (typeof number === 'number') {
+            usageByTurn.set(number, usage)
+            const startTime = turn?.start?.time
+            if (typeof startTime === 'number' && Number.isFinite(startTime)) startedAtByTurn.set(number, startTime)
+          }
           const messageId = data.closing?.finalNode?.messageId
           if (messageId !== undefined && messageId !== null && !index.has(messageId)) {
             // First writer wins: the strip must not flicker between Turns that
             // somehow share a closing message. The Turn number rides along so
             // timing can be resolved for the whole Turn in Trajectory.
-            index.set(messageId, { usage, turn: number })
+            index.set(messageId, { usage, turn: number, startedAt: startedAtByTurn.get(number) })
           }
         }
       }
@@ -1716,7 +2482,7 @@ window.__ModuleLoader__.load({
           typeof node.data?.turn === 'number' ? node.data.turn : node.data?.finalNode?.turn
         const usage = usageByTurn.get(number)
         if (usage === undefined || usage === null) continue
-        index.set(messageId, { usage, turn: number })
+        index.set(messageId, { usage, turn: number, startedAt: startedAtByTurn.get(number) })
       }
       // Fallback for snapshots produced before 0.3.0-rc.2. Kept so an older
       // host still renders; current hosts never reach this branch.
@@ -1729,7 +2495,7 @@ window.__ModuleLoader__.load({
           if (node.messageId === undefined || node.messageId === null) continue
           const usage = usageByTurn.get(node.turn)
           if (usage === undefined || usage === null || index.has(node.messageId)) continue
-          index.set(node.messageId, { usage, turn: node.turn })
+          index.set(node.messageId, { usage, turn: node.turn, startedAt: startedAtByTurn.get(node.turn) })
         }
       }
       USAGE_INDEX.set(snapshot, index)
@@ -1757,7 +2523,7 @@ window.__ModuleLoader__.load({
     function sameEntry(left, right) {
       if (left === right) return true
       if (left === undefined || left === null || right === undefined || right === null) return false
-      return left.turn === right.turn && sameUsage(left.usage, right.usage)
+      return left.turn === right.turn && left.startedAt === right.startedAt && sameUsage(left.usage, right.usage)
     }
 
     function sameRoutes(left, right) {
@@ -1771,7 +2537,14 @@ window.__ModuleLoader__.load({
     function samePerformance(left, right) {
       if (left === right) return true
       if (left === undefined || left === null || right === undefined || right === null) return false
-      return left.tps === right.tps && left.ttft === right.ttft && sameRoutes(left.routes, right.routes)
+      return left.tps === right.tps && left.ttft === right.ttft && left.startedAt === right.startedAt &&
+        sameRoutes(left.routes, right.routes) && sameSessionPerformance(left.session, right.session)
+    }
+
+    function sameSessionPerformance(left, right) {
+      if (left === right) return true
+      if (left === undefined || left === null || right === undefined || right === null) return false
+      return left.tps === right.tps && left.ttft === right.ttft
     }
 
     /**
@@ -1804,7 +2577,7 @@ window.__ModuleLoader__.load({
       if (usage === undefined || usage === null) return null
       const segments = segmentsOf(usage)
       if (segments === null) return null
-      return h(TokenBar, { name: '本轮用量', usage, segments, performance: null })
+      return h(TokenBar, { name: '本轮用量', usage, segments, performance: null, startedAt: entry?.startedAt })
     }
 
     /**
@@ -1820,10 +2593,17 @@ window.__ModuleLoader__.load({
       // closed, so streaming updates neither scan the Trajectory event list nor
       // re-render this seat; opening the panel flips the flag and fills it in.
       const [panelOpen, setPanelOpen] = useState(false)
-      const performance = useTrajectory((snapshot) => {
+      const timing = useTrajectory((snapshot) => {
         if (!panelOpen || typeof turn !== 'number') return null
-        return performanceOfTrajectory(snapshot, turn)
+        const turnPerformance = performanceOfTrajectory(snapshot, turn)
+        const session = sessionPerformanceOfTrajectory(snapshot)
+        if (turnPerformance === null && session === null) return null
+        return { ...(turnPerformance ?? { tps: null, ttft: null, startedAt: null }), session }
       }, samePerformance)
+      const performance = timing === null
+        ? null
+        : { tps: timing.tps, ttft: timing.ttft, routes: timing.routes, startedAt: timing.startedAt }
+      const sessionPerformance = timing?.session ?? null
       const usage = entry?.usage
       if (usage === undefined || usage === null) return null
       const segments = segmentsOf(usage)
@@ -1832,7 +2612,15 @@ window.__ModuleLoader__.load({
       const shownUsage = hasRoutes || !Array.isArray(performance?.routes) || performance.routes.length === 0
         ? usage
         : { ...usage, routes: performance.routes }
-      return h(TokenBar, { name: '本轮用量', usage: shownUsage, segments, performance, onOpenChange: setPanelOpen })
+      return h(TokenBar, {
+        name: '本轮用量',
+        usage: shownUsage,
+        segments,
+        performance,
+        sessionPerformance,
+        startedAt: entry?.startedAt,
+        onOpenChange: setPanelOpen,
+      })
     }
 
     return {
