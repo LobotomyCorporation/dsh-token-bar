@@ -3,8 +3,8 @@
 ## 1.0.0
 
 Released 2026-12-31. First stable release, bundling the native capsule hover,
-LobeHub-style detail panel and the features below. 0.2.8 was a local trial and
-was never published to npm, so npm goes from 0.2.6 straight to 1.0.0.
+LobeHub-style detail panel and the features below. 0.2.8 was published as a
+trial earlier on 2026-12-31; 1.0.0 is the first stable release.
 
 - **64×64 vendor pixel marks.** The panel avatar now follows the Turn's model route and shows one of 14 mainstream vendors (DeepSeek, OpenAI, Anthropic Claude, Google Gemini, xAI, Moonshot Kimi, Alibaba Qwen, Zhipu GLM, MiniMax, ByteDance Doubao, Baidu Ernie, Tencent Hunyuan, Mistral AI, Meta Llama). Contours and colours are resampled from official vector logos in LobeHub Icons (MIT; trademarks belong to their owners) into inline 64×64 pixel-grid SVGs; unknown vendors, empty routes and legacy hosts fall back to a neutral star. A third-party gateway still shows the model vendor, the most recent route wins, and no model memory is written to storage.
 - **Statistics scope.** The Token view footer has a themed listbox with "本轮会话统计" (this Turn) and "会话平均统计" (session average), persisted under `dsh-token-bar.stats-scope` and synchronised across mounted strips. Turn tok/s is output tokens over post-first-token generation time across the Turn's steps; Turn TTFT is the first timed model step's time to first token. Session tok/s is time-weighted over timed Turns and session TTFT is the mean of timed Turns. The help bubbles, footer note and keyboard handling follow the selection; untimed Turns are excluded and missing values show "—".
@@ -16,8 +16,9 @@ was never published to npm, so npm goes from 0.2.6 straight to 1.0.0.
 
 ## 0.2.8
 
-Local trial 2026-12-31 (never published to npm); native capsule hover and LobeHub-style detail panel.
-0.2.7 was tagged on GitHub but never reached npm.
+Trial release 2026-12-31; native capsule hover and LobeHub-style detail panel.
+0.2.7 was tagged on GitHub but never reached npm, so npm skipped from 0.2.6
+to 0.2.8.
 
 - **Native capsule hover, non-toggling click.** Hover, focus or click opens the detail panel; clicking the already-open trigger no longer closes it. Hover/open use the shell's subtle interactive fill, with a theme focus ring only for keyboard focus. The panel is centred on the strip instead of right-aligned.
 - **LobeHub-style detail panel.** Model name and provider header, Token / cost radio switch, shared detail strip, optional cache-write bucket, and a fixed four-row summary: cache rate, total, tok/s, TTFT. Speed and TTFT come from this turn's `useTrajectory` aggregation and show `—` until ready.

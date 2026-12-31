@@ -12,7 +12,7 @@ A **persistent token usage strip** and an expandable **detail panel** for the [D
 
 The plugin is presentation-only: no network access, no host routes, no session-log writes, and no modification of official package files. It stores only three display preferences in browser local storage (Token / cost view, display currency, statistics scope) — never session usage or a model memory. Zero runtime dependencies: one hand-written bundle that only borrows the platform-provided React.
 
-> **1.0.0** — this page describes the current release. 0.2.8 was an unpublished trial; npm goes from 0.2.6 straight to 1.0.0.
+> **1.0.0** — this page describes 1.0.0. The previous npm release is the 0.2.8 trial from 2026-12-31.
 
 English | [中文](README.md)
 
