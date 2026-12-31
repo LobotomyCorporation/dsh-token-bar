@@ -5,23 +5,21 @@
 
 A **persistent token usage strip** and an expandable **detail panel** for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) Web UI. The strip rides each completed reply's own icon row — the line that carries copy / branch / usage / timestamp — and draws that turn's cache structure as a segmented bar: grey for uncached input, yellow for cache read, green for output, and an optional blue fourth slice for cache write, followed by an always-on legend with percentages. Hovering, keyboard-focusing or clicking the whole capsule opens a panel with the model vendor's pixel mark, a Token / cost switch and detailed statistics.
 
-![Together in one frame: the expanded Token detail panel above the usage strip, which stays open and keyboard-focused (tinted fill with a blue focus ring). No chat content](docs/screenshot-open.png)
+![The usage strip in a reply's icon row: copy, thumbs up, thumbs down, list and brain icons, then grey = uncached input, yellow = cache read, green = output, followed by a legend with each share, a share icon and the usage/timestamp](docs/screenshot-turn-bar.png)
 
-![The usage strip in a reply's icon row: grey = uncached input, yellow = cache read, green = output, followed by a legend with each share](docs/screenshot-turn-bar.png)
+![Token detail panel: vendor pixel mark, model and provider, segmented bar, per-row token counts, cache rate, total, tok/s, TTFT and statistics scope selector, floating over real chat content with the same turn's usage strip below](docs/screenshot-panel.png)
 
-![Turn detail panel: vendor pixel mark, model and provider, segmented bar, per-row token counts, cache rate, total, tok/s, TTFT and statistics scope selector](docs/screenshot-panel.png)
 ![Cost view: peak/off-peak rates, per-row cost, average unit price, total and currency selector](docs/screenshot-cost.png)
 
 **Dark theme**
 
-![Dark-theme pair: the expanded Token detail panel and the usage strip with its blue focus ring](docs/screenshot-open-dark.png)
-
 ![The usage strip in dark theme](docs/screenshot-turn-bar-dark.png)
 
 ![The Token detail panel in dark theme](docs/screenshot-panel-dark.png)
+
 ![The cost view in dark theme](docs/screenshot-cost-dark.png)
 
-*These eight showcase images cover the light and dark themes. Each was recomposed on a clean canvas from the plugin's real DOM and CSS at 2× resolution, with no chat text in the background.*
+*These six showcase images are cropped from a real DSH page (light and dark themes, 2× resolution). The strip and the cost panel are cropped to their on-screen position; the Token panel keeps the chat text visible around it. Nothing was recomposed or redrawn.*
 
 The plugin is presentation-only: no network access, no host routes, no session-log writes, and no modification of official package files. It stores only three display preferences in browser local storage (Token / cost view, display currency, statistics scope) — never session usage or a model memory. Zero runtime dependencies: one hand-written bundle that only borrows the platform-provided React.
 
