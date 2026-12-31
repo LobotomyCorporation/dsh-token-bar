@@ -7,7 +7,7 @@ A **persistent token usage strip** and an expandable **detail panel** for the [D
 
 ![The usage strip in a reply's icon row: copy, thumbs up, thumbs down, list and brain icons, then grey = uncached input, yellow = cache read, green = output, followed by a legend with each share, a share icon and the usage/timestamp](docs/screenshot-turn-bar.png)
 
-![Token detail panel: vendor pixel mark, model and provider, segmented bar, per-row token counts, cache rate, total, tok/s, TTFT and statistics scope selector, floating over real chat content with the same turn's usage strip below](docs/screenshot-panel.png)
+![Token detail panel: vendor pixel mark, model and provider, segmented bar, per-row token counts, cache rate, total, tok/s, TTFT and statistics scope selector, with the expanded usage strip of the same turn below](docs/screenshot-panel.png)
 
 ![Cost view: peak/off-peak rates, per-row cost, average unit price, total and currency selector](docs/screenshot-cost.png)
 
@@ -19,7 +19,7 @@ A **persistent token usage strip** and an expandable **detail panel** for the [D
 
 ![The cost view in dark theme](docs/screenshot-cost-dark.png)
 
-*These six showcase images are cropped from a real DSH page (light and dark themes, 2× resolution). The strip and the cost panel are cropped to their on-screen position; the Token panel keeps the chat text visible around it. Nothing was recomposed or redrawn.*
+*These six showcase images are screenshots of the current plugin in a real DSH page (light and dark themes, 2× resolution). The host chat background and unrelated chrome were only made temporarily invisible; the panel, strip, icons, fonts and spacing are all rendered live by the page. Nothing was recomposed or redrawn, and no chat text appears in the images.*
 
 The plugin is presentation-only: no network access, no host routes, no session-log writes, and no modification of official package files. It stores only three display preferences in browser local storage (Token / cost view, display currency, statistics scope) — never session usage or a model memory. Zero runtime dependencies: one hand-written bundle that only borrows the platform-provided React.
 
